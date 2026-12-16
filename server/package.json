@@ -1,0 +1,17 @@
+{
+  "name": "karni-auth-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Small standalone auth/profile service for the Karni exam prep site (§23). The static site keeps working without it.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.1"
+  }
+}

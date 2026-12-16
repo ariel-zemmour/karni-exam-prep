@@ -1,0 +1,450 @@
+import { examConfig } from '../config/exam';
+import type { TrackId, TopicId } from '../config/exam';
+import {
+  generateArithmetic,
+  generateFigureQuestion,
+  generateLogic,
+  generateSeries,
+  generateVerbal,
+  generateWordProblem,
+} from '../lib/generators';
+import type { RawQuestion } from '../lib/generators';
+import { makeRng } from '../lib/rng';
+import type { Rng } from '../lib/rng';
+import { generateReadingPassage, generateSentence } from '../lib/textGenerators';
+import { auditQuestion } from '../lib/audit';
+import type { Difficulty, Passage, Question, Quiz } from '../types';
+import { readingStories } from './reading';
+import type { ReadingStory } from './reading';
+
+export interface QuizGroup {
+  passageId?: string;
+  topicId: TopicId;
+  title?: string;
+  questionIds: string[];
+}
+
+function dedupeKey(raw: RawQuestion, passageId: string | undefined): string {
+  if (raw.figure) {
+    // Order-independent: option order changes during correctIndex rebalancing,
+    // so identity is the sorted option set plus the correct option itself.
+    const sigs = raw.options.map((o) =>
+      o.text !== undefined ? `t:${o.text}` : `f:${JSON.stringify(o.figure)}`,
+    );
+    const sorted = [...sigs].sort().join('|');
+    return `fig:${raw.topicId}|${raw.stem}|${JSON.stringify(raw.figure)}|${sorted}|correct:${sigs[raw.correctIndex]}`;
+  }
+  if (passageId) return `pass:${passageId}|${raw.stem}`;
+  return `text:${raw.topicId}|${raw.stem}`;
+}
+
+function hasValidOptions(raw: RawQuestion): boolean {
+  if (raw.options.length !== 4) return false;
+  const sigs = raw.options.map((o) =>
+    o.text !== undefined ? `t:${o.text}` : `f:${JSON.stringify(o.figure)}`,
+  );
+  const distinct = new Set(sigs).size;
+  const hasFigureOptions = raw.options.some((o) => o.figure !== undefined);
+  // Odd-one-out figure questions legitimately show three identical shapes.
+  return hasFigureOptions ? distinct >= 2 : distinct === 4;
+}
+
+function generateForTopic(rng: Rng, topicId: TopicId, difficulty: Difficulty): RawQuestion {
+  switch (topicId) {
+    case 'arithmetic':
+      return generateArithmetic(rng, difficulty);
+    case 'wordproblems':
+      return generateWordProblem(rng, difficulty);
+    case 'series':
+      return generateSeries(rng, difficulty);
+    case 'figures':
+      return generateFigureQuestion(rng, difficulty);
+    case 'verbal':
+      return generateVerbal(rng, difficulty);
+    case 'sentences':
+      return generateSentence(rng, difficulty);
+    case 'logic':
+      return generateLogic(rng, difficulty);
+    case 'reading':
+      // Reading questions are added via passages (hand stories / generated passages).
+      return generateArithmetic(rng, difficulty);
+  }
+}
+
+/** Difficulty plan for a level sheet: level 1 mostly easy, 2 mixed, 3 mostly hard. */
+function planForLevel(rng: Rng, level: Difficulty, count: number): Difficulty[] {
+  const out: Difficulty[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const r = rng.next();
+    if (level === 1) out.push(r < 0.8 ? 1 : 2);
+    else if (level === 2) out.push(r < 0.3 ? 1 : r < 0.8 ? 2 : 3);
+    else out.push(r < 0.2 ? 2 : 3);
+  }
+  return out;
+}
+
+/** Exam chapter plan: starts easy and rises inside the chapter. */
+function planRising(count: number): Difficulty[] {
+  const out: Difficulty[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const ratio = count === 0 ? 0 : i / count;
+    out.push(ratio < 0.35 ? 1 : ratio < 0.7 ? 2 : 3);
+  }
+  return out;
+}
+
+interface Segment {
+  passageId?: string;
+  topicId: TopicId;
+  title?: string;
+  questions: Question[];
+}
+
+export function buildContent(): {
+  passages: Passage[];
+  questions: Question[];
+  quizzes: Quiz[];
+  flaggedIds: Set<string>;
+} {
+  const rng = makeRng('karni-content-v1');
+  const passages: Passage[] = [];
+  const questions: Question[] = [];
+  const quizzes: Quiz[] = [];
+  const usedKeys = new Set<string>();
+  const usedPassageTexts = new Set<string>();
+  let questionCounter = 0;
+  let passageCounter = 0;
+
+  function accept(
+    raw: RawQuestion,
+    track: TrackId,
+    passageId: string | undefined,
+  ): Question | null {
+    if (!hasValidOptions(raw)) return null;
+    if (raw.correctIndex < 0 || raw.correctIndex > 3) return null;
+    const key = dedupeKey(raw, passageId);
+    if (usedKeys.has(key)) return null;
+    usedKeys.add(key);
+    questionCounter += 1;
+    const question: Question = {
+      id: `q-${questionCounter}`,
+      topicId: raw.topicId,
+      track,
+      difficulty: raw.difficulty,
+      stem: raw.stem,
+      passageId,
+      figure: raw.figure,
+      options: raw.options.map((o) => ({ text: o.text, figure: o.figure })),
+      correctIndex: raw.correctIndex,
+      explanation: raw.explanation,
+      relationLabel:
+        raw.relationLabel ?? (raw.topicId === 'reading' ? 'הבנת הנקרא' : undefined),
+    };
+    questions.push(question);
+    return question;
+  }
+
+  function genOne(topicId: TopicId, difficulty: Difficulty, track: TrackId): Question {
+    for (let attempt = 0; attempt < 1200; attempt += 1) {
+      const raw = generateForTopic(rng, topicId, difficulty);
+      const accepted = accept(raw, track, undefined);
+      if (accepted) return accepted;
+    }
+    throw new Error(`Could not generate a unique ${topicId} question at difficulty ${difficulty}`);
+  }
+
+  function genByPlan(
+    topicId: TopicId,
+    plan: Difficulty[],
+    track: TrackId,
+  ): Question[] {
+    return plan.map((d) => genOne(topicId, d, track));
+  }
+
+  function addGeneratedPassage(difficulty: Difficulty, track: TrackId): Segment {
+    for (let attempt = 0; attempt < 600; attempt += 1) {
+      const generated = generateReadingPassage(rng, difficulty);
+      if (usedPassageTexts.has(generated.text)) continue;
+      passageCounter += 1;
+      const passageId = `p-gen-${passageCounter}`;
+      const trialKeys = generated.questions.map((q) => dedupeKey(q, passageId));
+      if (new Set(trialKeys).size !== trialKeys.length) continue;
+      if (trialKeys.some((k) => usedKeys.has(k))) continue;
+      if (!generated.questions.every(hasValidOptions)) continue;
+      usedPassageTexts.add(generated.text);
+      passages.push({ id: passageId, title: generated.title, text: generated.text });
+      const qs: Question[] = [];
+      for (const raw of generated.questions) {
+        const accepted = accept(raw, track, passageId);
+        if (!accepted) throw new Error('Generated reading question was rejected unexpectedly');
+        qs.push(accepted);
+      }
+      return { passageId, topicId: 'reading', questions: qs };
+    }
+    throw new Error('Could not generate a unique reading passage');
+  }
+
+  function addHandStory(story: ReadingStory, track: TrackId): Segment {
+    const passageId = `p-${story.id}`;
+    passages.push({ id: passageId, title: story.title, text: story.text });
+    usedPassageTexts.add(story.text);
+    const qs: Question[] = [];
+    for (const def of story.questions) {
+      const order = rng.shuffle(def.options.map((_, i) => i));
+      const raw: RawQuestion = {
+        topicId: 'reading',
+        difficulty: story.difficulty,
+        stem: def.stem,
+        options: order.map((i) => ({ text: def.options[i] })),
+        correctIndex: order.indexOf(def.correct),
+        explanation: def.explanation,
+      };
+      const accepted = accept(raw, track, passageId);
+      if (!accepted) throw new Error(`Hand story question was rejected: ${story.id}`);
+      qs.push(accepted);
+    }
+    return { passageId, topicId: 'reading', title: story.title, questions: qs };
+  }
+
+  function addQuiz(params: {
+    id: string;
+    kind: 'review' | 'exam';
+    track: TrackId;
+    title: string;
+    description: string;
+    level?: Difficulty;
+    estimatedMinutes: number;
+    timeLimitMinutes?: number;
+    segments: Segment[];
+  }): Quiz {
+    const groups: QuizGroup[] = params.segments.map((s) => ({
+      passageId: s.passageId,
+      topicId: s.topicId,
+      title: s.title,
+      questionIds: s.questions.map((q) => q.id),
+    }));
+    const topicIds = [...new Set(params.segments.map((s) => s.topicId))];
+    const quiz: Quiz = {
+      id: params.id,
+      kind: params.kind,
+      track: params.track,
+      title: params.title,
+      description: params.description,
+      topicIds,
+      questionIds: params.segments.flatMap((s) => s.questions.map((q) => q.id)),
+      estimatedMinutes: params.estimatedMinutes,
+      timeLimitMinutes: params.timeLimitMinutes,
+      level: params.level,
+      groups,
+    };
+    quizzes.push(quiz);
+    return quiz;
+  }
+
+  // ---- Exams: stage A (3 x 100): 40 reading (hand passages first, generated fill the rest) + 60 arithmetic ----
+  let storyOffset = 0;
+  for (let exam = 0; exam < 3; exam += 1) {
+    const segments: Segment[] = [];
+    const handCount = exam === 2 ? 2 : 3;
+    const stories = readingStories.slice(storyOffset, storyOffset + handCount);
+    storyOffset += handCount;
+    for (const story of stories) segments.push(addHandStory(story, 'stage-a'));
+    const generatedDifficulty = (exam + 1) as Difficulty;
+    const generatedCount = (40 - handCount * 10) / 5;
+    for (let g = 0; g < generatedCount; g += 1) segments.push(addGeneratedPassage(generatedDifficulty, 'stage-a'));
+    const arithPlan = planRising(60);
+    segments.push({ topicId: 'arithmetic', questions: genByPlan('arithmetic', arithPlan, 'stage-a') });
+    addQuiz({
+      id: `exam-a-${exam + 1}`,
+      kind: 'exam',
+      track: 'stage-a',
+      title: `מבחן קריאה ומתמטיקה ${exam + 1}`,
+      description: 'הדמיית מבחן כניסה: הבנת הנקרא ברמה גבוהה ומתמטיקה של כיתות ה׳–ו׳.',
+      estimatedMinutes: examConfig.defaultExamMinutes,
+      timeLimitMinutes: examConfig.defaultExamMinutes,
+      segments,
+    });
+  }
+
+  // ---- Exams: stage B (3 x 100): 5 chapters x 20 ----
+  const stageBTopics: TopicId[] = ['verbal', 'sentences', 'wordproblems', 'series', 'figures'];
+  for (let exam = 0; exam < 3; exam += 1) {
+    const segments: Segment[] = stageBTopics.map((topicId) => ({
+      topicId,
+      questions: genByPlan(topicId, planRising(20), 'stage-b'),
+    }));
+    addQuiz({
+      id: `exam-b-${exam + 1}`,
+      kind: 'exam',
+      track: 'stage-b',
+      title: `מבחן חשיבה מתקדם ${exam + 1}`,
+      description: 'הדמיית מבחן כניסה לחטיבה: חמישה פרקי חשיבה ברמת כיתה ו׳.',
+      estimatedMinutes: examConfig.defaultExamMinutes,
+      timeLimitMinutes: examConfig.defaultExamMinutes,
+      segments,
+    });
+  }
+
+  // ---- Combined review sheets (18 x 15): quantitative 6 + verbal 6 + figural 3 ----
+  // Sheets 1-6 קל, 7-12 בינוני, 13-18 מאתגר. Every sheet mixes all three
+  // domains, mirroring the official daily practice structure.
+  for (let sheetNumber = 1; sheetNumber <= 18; sheetNumber += 1) {
+    const level = (sheetNumber <= 6 ? 1 : sheetNumber <= 12 ? 2 : 3) as Difficulty;
+    const segments: Segment[] = [];
+    // Quantitative (6): arithmetic x2, word problems x2, series x2.
+    segments.push({
+      topicId: 'arithmetic',
+      questions: genByPlan('arithmetic', planForLevel(rng, level, 2), 'stage-a'),
+    });
+    segments.push({
+      topicId: 'wordproblems',
+      questions: genByPlan('wordproblems', planForLevel(rng, level, 2), 'stage-b'),
+    });
+    segments.push({
+      topicId: 'series',
+      questions: genByPlan('series', planForLevel(rng, level, 2), 'stage-b'),
+    });
+    // Verbal (6): every third sheet carries a reading passage (5) + 1 verbal;
+    // the others mix verbal x3, sentences x2 and logic x1.
+    if (sheetNumber % 3 === 0) {
+      segments.push(addGeneratedPassage(level, 'stage-a'));
+      segments.push({
+        topicId: 'verbal',
+        questions: genByPlan('verbal', planForLevel(rng, level, 1), 'stage-b'),
+      });
+    } else {
+      segments.push({
+        topicId: 'verbal',
+        questions: genByPlan('verbal', planForLevel(rng, level, 1), 'stage-b'),
+      });
+      segments.push({
+        topicId: 'sentences',
+        questions: genByPlan('sentences', planForLevel(rng, level, 2), 'stage-b'),
+      });
+      segments.push({
+        topicId: 'logic',
+        questions: genByPlan('logic', planForLevel(rng, level, 1), 'stage-b'),
+      });
+      segments.push({
+        topicId: 'verbal',
+        questions: genByPlan('verbal', planForLevel(rng, level, 2), 'stage-b'),
+      });
+    }
+    // Figural (3).
+    segments.push({
+      topicId: 'figures',
+      questions: genByPlan('figures', planForLevel(rng, level, 3), 'stage-b'),
+    });
+    addQuiz({
+      id: `sheet-combined-${sheetNumber}`,
+      kind: 'review',
+      track: 'stage-b',
+      title: `דף חזרה ${sheetNumber}`,
+      description: 'תרגול משולב בכל תחומי המבחן: כמותי, מילולי וצורני.',
+      level,
+      estimatedMinutes: level === 1 ? 12 : level === 2 ? 15 : 18,
+      segments,
+    });
+  }
+
+  // ---- Global correctIndex rebalance: cycle target positions 0,1,2,3 ----
+  // (Offset by one so the distribution cycle starts at position 1.)
+  questions.forEach((question, index) => {
+    const target = (index + 1) % 4;
+    if (question.correctIndex !== target) {
+      const correctOption = question.options[question.correctIndex];
+      question.options[question.correctIndex] = question.options[target];
+      question.options[target] = correctOption;
+      question.correctIndex = target;
+    }
+  });
+
+  // ---- §25: flagged questions stay in the source data but are hidden
+  // from the children's library (quizzes) and replaced with VALID ones.
+  // Nothing is ever deleted by the audit.
+  const flaggedIds = new Set<string>();
+  {
+    const localPassages = new Map(passages.map((p) => [p.id, p]));
+    const byId = new Map(questions.map((q) => [q.id, q]));
+    const verdictOf = new Map<string, string>();
+    const auditOne = (q: Question): string =>
+      auditQuestion(q, q.passageId ? localPassages.get(q.passageId) : undefined).verdict;
+    for (const q of questions) {
+      const verdict = auditOne(q);
+      if (verdict !== 'VALID') {
+        verdictByIdSet(verdictOf, q.id, verdict);
+        flaggedIds.add(q.id);
+      }
+    }
+    function verdictByIdSet(map: Map<string, string>, id: string, verdict: string) {
+      map.set(id, verdict);
+    }
+    if (flaggedIds.size > 0) {
+      for (const quiz of quizzes) {
+        const replacements = new Map<string, string>();
+        quiz.questionIds = quiz.questionIds.map((qid) => {
+          if (!flaggedIds.has(qid)) return qid;
+          const old = byId.get(qid);
+          if (!old) return qid;
+          let replacement: Question | null = null;
+          for (let attempt = 0; attempt < 200 && !replacement; attempt += 1) {
+            const candidate = genOne(old.topicId, old.difficulty, old.track);
+            if (auditOne(candidate) === 'VALID') {
+              replacement = candidate;
+              byId.set(candidate.id, candidate);
+            }
+          }
+          if (!replacement) {
+            throw new Error(`§25: could not find a VALID replacement for ${qid} in ${quiz.id}`);
+          }
+          replacements.set(qid, replacement.id);
+          return replacement.id;
+        });
+        if (quiz.groups) {
+          quiz.groups = quiz.groups.map((group) => ({
+            ...group,
+            questionIds: group.questionIds.map((qid) => replacements.get(qid) ?? qid),
+          }));
+        }
+      }
+    }
+  }
+
+  return { passages, questions, quizzes, flaggedIds };
+}
+
+const bundle = buildContent();
+
+export const passages: Passage[] = bundle.passages;
+export const questions: Question[] = bundle.questions;
+export const quizzes: Quiz[] = bundle.quizzes;
+/** §25: non-VALID questions kept in source data but hidden from quizzes. */
+export const flaggedQuestionIds: Set<string> = bundle.flaggedIds;
+
+export const passageById = new Map(passages.map((p) => [p.id, p]));
+export const questionById = new Map(questions.map((q) => [q.id, q]));
+export const quizById = new Map(quizzes.map((q) => [q.id, q]));
+
+export function getQuiz(quizId: string): Quiz | undefined {
+  return quizById.get(quizId);
+}
+
+export function getQuizQuestions(quiz: Quiz): Question[] {
+  return quiz.questionIds
+    .map((id) => questionById.get(id))
+    .filter((q): q is Question => Boolean(q));
+}
+
+export function getGroups(quiz: Quiz): { passage?: Passage; topicId: TopicId; title?: string; questions: Question[] }[] {
+  if (!quiz.groups || quiz.groups.length === 0) {
+    return [{ topicId: quiz.topicIds[0] ?? 'arithmetic', questions: getQuizQuestions(quiz) }];
+  }
+  return quiz.groups.map((g) => ({
+    passage: g.passageId ? passageById.get(g.passageId) : undefined,
+    topicId: g.topicId,
+    title: g.title,
+    questions: g.questionIds
+      .map((id) => questionById.get(id))
+      .filter((q): q is Question => Boolean(q)),
+  }));
+}

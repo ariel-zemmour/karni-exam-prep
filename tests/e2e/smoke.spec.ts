@@ -1,0 +1,695 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { expect, test } from '@playwright/test';
+
+test('videos library, player, watched badge, mini-quiz and print summary', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: /סרטונים/ }).first().click();
+  await expect(page.locator('.video-card')).toHaveCount(43);
+
+  const bodyText = await page.locator('body').innerText();
+  expect(bodyText).not.toMatch(/[A-Za-z]/);
+
+  await page.locator('.video-card').first().click();
+  await expect(page.locator('.video-player')).toBeVisible();
+
+  await page.locator('.video-big-play').click();
+  await expect(page.locator('.video-captions')).toBeVisible();
+  await expect
+    .poll(async () => Number(await page.locator('.video-progress').inputValue()))
+    .toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: 'השהה' }).click();
+
+  await page.evaluate(() => {
+    const range = document.querySelector<HTMLInputElement>('.video-progress');
+    if (!range) return;
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(range, '30');
+    range.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(page.locator('.video-time')).toContainText('0:30');
+
+  await page.getByRole('button', { name: /סמן כנצפה/ }).click();
+  await expect(page.locator('text=סומן כנצפה')).toBeVisible();
+
+  // בדוק את עצמך: answer all mini-quiz questions and check once.
+  await page.evaluate(() => {
+    document
+      .querySelectorAll('.question-card input[type=radio]')
+      .forEach((input) => (input as HTMLInputElement).click());
+  });
+  await page.getByRole('button', { name: /בדיקה/ }).last().click();
+  await expect(page.locator('.feedback-box').first()).toBeVisible();
+  await expect(page.locator('.results-percent').first()).toBeVisible();
+
+  await page.getByRole('link', { name: /הדפס סיכום/ }).click();
+  await expect(page.locator('.print-sheet')).toBeVisible();
+  await expect(page.locator('.print-sheet')).toContainText('מה למדנו');
+
+  await page.goto('/#/videos');
+  await expect(page.locator('.video-watched-badge').first()).toBeVisible();
+});
+
+test('video frames change across timestamps (worked example)', async ({ page }) => {
+  await page.goto('/#/videos/series-constant-difference');
+  await page.locator('.video-big-play').click();
+  await page.getByRole('button', { name: 'השהה' }).click();
+
+  const seekTo = async (seconds: number) => {
+    await page.evaluate((value) => {
+      const range = document.querySelector<HTMLInputElement>('.video-progress');
+      if (!range) return;
+      const setter = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype,
+        'value',
+      )?.set;
+      setter?.call(range, String(value));
+      range.dispatchEvent(new Event('input', { bubbles: true }));
+    }, seconds);
+    await page.waitForTimeout(250);
+  };
+
+  const hashes: string[] = [];
+  for (const t of [5, 45, 85]) {
+    await seekTo(t);
+    const shot = await page.locator('.video-player').screenshot();
+    hashes.push(createHash('sha256').update(shot).digest('hex').slice(0, 16));
+  }
+  expect(new Set(hashes).size).toBe(3);
+});
+
+test('step player renders step 1 instantly and advances on demand', async ({ page }) => {
+  await page.goto('/#/review/sheet-combined-13/computer');
+  await page.locator('.question-card').first().waitFor();
+
+  await page.evaluate(() => {
+    document
+      .querySelectorAll('.question-card input[type=radio]')
+      .forEach((input) => (input as HTMLInputElement).click());
+  });
+  await page.getByRole('button', { name: /בדיקה/ }).last().click();
+  await expect(page.locator('.feedback-box').first()).toBeVisible();
+
+  await page.getByRole('button', { name: /הצג הסבר מונפש/ }).first().click();
+  await expect(page.locator('.step-player')).toBeVisible();
+  await expect(page.locator('.step-caption')).not.toBeEmpty();
+  await expect(page.locator('.step-counter')).toContainText('שלב 1 מתוך');
+
+  await page.getByRole('button', { name: /הצעד הבא/ }).click();
+  await expect(page.locator('.step-counter')).toContainText('שלב 2 מתוך');
+});
+
+test('hebrew narration speaks steps in lockstep and cancels on pause', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    const utterances: { text: string; lang: string; rate: number }[] = [];
+    w.__utterances = utterances;
+    w.__cancelCount = 0;
+    class MockUtterance {
+      lang = '';
+      rate = 1;
+      volume = 1;
+      voice: { lang: string; name: string } | null = null;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(public text: string) {}
+    }
+    const synthesisMock = {
+      getVoices: () => [{ lang: 'he-IL', name: 'Mock Hebrew' }],
+      speak: (u: MockUtterance) => {
+        utterances.push({ text: u.text, lang: u.lang, rate: u.rate });
+      },
+      cancel: () => {
+        w.__cancelCount = (w.__cancelCount as number) + 1;
+      },
+      speaking: false,
+      pending: false,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    };
+    try {
+      Object.defineProperty(window, 'speechSynthesis', {
+        value: synthesisMock,
+        configurable: true,
+      });
+    } catch {
+      w.speechSynthesis = synthesisMock;
+    }
+    try {
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', {
+        value: MockUtterance,
+        configurable: true,
+        writable: true,
+      });
+    } catch {
+      w.SpeechSynthesisUtterance = MockUtterance;
+    }
+  });
+
+  await page.goto('/#/games/series');
+  await page.getByRole('button', { name: /איך משחקים/ }).click();
+  await expect(page.locator('.step-player')).toBeVisible();
+
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { __utterances: unknown[] }).__utterances.length),
+    )
+    .toBeGreaterThan(0);
+
+  const first = await page.evaluate(
+    () =>
+      (window as unknown as { __utterances: { text: string; lang: string }[] }).__utterances[0],
+  );
+  expect(first.lang).toBe('he-IL');
+  expect(first.text.length).toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: /השהה/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { __cancelCount: number }).__cancelCount),
+    )
+    .toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: /הצעד הבא/ }).click();
+  await page.getByRole('button', { name: /הפעל/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { __utterances: unknown[] }).__utterances.length),
+    )
+    .toBeGreaterThan(1);
+});
+
+test('review page shows combined sheets without topic filters and domain badges', async ({
+  page,
+}) => {
+  await page.goto('/#/review');
+  await expect(page.locator('.quiz-card')).toHaveCount(18);
+  await expect(page.locator('.quiz-card').first()).toContainText('דף חזרה 1');
+  await expect(page.locator('.quiz-card').first()).toContainText('שאלות משולבות');
+  await expect(page.locator('body')).not.toContainText('סינון לפי נושא');
+  await expect(page.locator('body')).not.toContainText('סינון לפי מסלול');
+
+  await page.getByLabel(/רמת קושי/).selectOption('3');
+  await expect(page.locator('.quiz-card')).toHaveCount(6);
+
+  await page.getByRole('link', { name: /פתרון במחשב/ }).first().click();
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await expect(page.locator('.domain-badge').first()).toBeVisible();
+  await expect(page.locator('.domain-badge').first()).toContainText('חשיבה');
+});
+
+test('presenter video: bear bubble, seek changes pose, think pause', async ({ page }) => {
+  await page.goto('/#/videos/series-constant-difference');
+  await expect(page.locator('.presenter-layout')).toBeVisible();
+  await expect(page.locator('.presenter-bear')).toBeVisible();
+  await expect(page.locator('.presenter-bubble')).not.toBeEmpty();
+
+  await page.locator('.video-big-play').click();
+  await page.waitForTimeout(500);
+
+  const normalize = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const bubbleText = normalize(await page.locator('.presenter-bubble').innerText());
+  const captionText = normalize(await page.locator('.video-captions').innerText());
+  expect(bubbleText.length).toBeGreaterThan(0);
+  // The bear's speech bubble always shows the current narration line,
+  // the same text as the caption bar.
+  expect(captionText).toBe(bubbleText);
+
+  await page.getByRole('button', { name: 'השהה' }).click();
+
+  const seekTo = async (seconds: number) => {
+    await page.evaluate((value) => {
+      const range = document.querySelector<HTMLInputElement>('.video-progress');
+      if (!range) return;
+      const setter = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype,
+        'value',
+      )?.set;
+      setter?.call(range, String(value));
+      range.dispatchEvent(new Event('input', { bubbles: true }));
+    }, seconds);
+    await page.waitForTimeout(250);
+  };
+
+  const poses = new Set<string | null>();
+  const bubbles = new Set<string>();
+  const hashes: string[] = [];
+  for (const t of [2, 40, 80]) {
+    await seekTo(t);
+    poses.add(await page.locator('.presenter-bear').getAttribute('data-pose'));
+    bubbles.add(normalize(await page.locator('.presenter-bubble').innerText()));
+    const shot = await page.locator('.video-player').screenshot();
+    hashes.push(createHash('sha256').update(shot).digest('hex').slice(0, 16));
+  }
+  expect(new Set(hashes).size).toBe(3);
+  expect(bubbles.size).toBeGreaterThanOrEqual(2);
+  expect(poses.size).toBeGreaterThanOrEqual(2);
+
+  // Scan for the "שאלה לחשיבה" pause and continue past it.
+  let thinkFound = false;
+  for (let t = 5; t <= 140; t += 5) {
+    await seekTo(t);
+    if (await page.locator('.think-overlay').isVisible()) {
+      thinkFound = true;
+      break;
+    }
+  }
+  expect(thinkFound).toBe(true);
+  await expect(page.locator('.presenter-bear')).toHaveAttribute('data-pose', 'thinking');
+  await page.getByRole('button', { name: 'המשך' }).click();
+  await expect(page.locator('.think-overlay')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'השהה' })).toBeVisible();
+
+  const bodyText = await page.locator('body').innerText();
+  expect(bodyText).not.toMatch(/[A-Za-z]/);
+});
+
+test('review sheet question 15: diamond option ג is correct, pentagon ב is wrong', async ({
+  page,
+}) => {
+  await page.goto('/#/review/sheet-combined-2/computer');
+  const card = page.locator('.question-card').nth(14);
+  await expect(card).toBeVisible();
+
+  // Answer every question first (so checking locks immediately), then set
+  // question 15 to option ג (the filled diamond).
+  await page.evaluate(() => {
+    document.querySelectorAll('.question-card').forEach((element) => {
+      element.querySelector<HTMLInputElement>('input[type=radio]')?.click();
+    });
+  });
+  await card.evaluate((element) => {
+    const inputs = element.querySelectorAll<HTMLInputElement>('input[type=radio]');
+    inputs[2]?.click();
+  });
+
+  await page.getByRole('button', { name: /בדיקה/ }).last().click();
+  await expect(card.locator('.feedback-box')).toBeVisible();
+
+  const options = card.locator('.option-card');
+  await expect(options.nth(2)).toHaveClass(/is-correct/);
+  await expect(options.nth(1)).not.toHaveClass(/is-correct/);
+  await expect(options.nth(2)).toContainText('✓');
+  await expect(card).toContainText('מעוין');
+
+  const bodyText = await page.locator('body').innerText();
+  expect(bodyText).not.toMatch(/[A-Za-z]/);
+});
+
+test('level map and race: runner moves, stars save, next level unlocks', async ({ page }) => {
+  await page.goto('/#/games');
+  await expect(page.locator('.level-node')).toHaveCount(24);
+  await expect(page.locator('.level-node.locked').first()).toBeVisible();
+  await expect(page.locator('.bear-guide')).toBeVisible();
+  await expect(page.locator('.world-section')).toHaveCount(5);
+  expect(await page.locator('body').innerText()).not.toMatch(/[A-Za-z]/);
+
+  await page.locator('.level-node').first().click();
+  await page.getByRole('button', { name: /התחלת המשחק/ }).click();
+  await expect(page.locator('.race-track')).toBeVisible();
+  await expect(page.locator('.runner-child')).toBeVisible();
+  await expect(page.locator('.runner-computer')).toBeVisible();
+  await expect(page.locator('.finish-line')).toBeVisible();
+
+  const childLeft = () =>
+    page.locator('.runner-child').evaluate((el) => (el as HTMLElement).style.left);
+  let previousLeft = await childLeft();
+  let moved = false;
+
+  for (let round = 0; round < 10; round += 1) {
+    if (await page.locator('.results-card').isVisible().catch(() => false)) break;
+    const stemBefore = await page.locator('.question-stem').innerText();
+    const leftBefore = await childLeft();
+    const clicked = await page.evaluate((roundIndex) => {
+      const stem = document.querySelector('.question-stem')?.textContent ?? '';
+      const buttons = [...document.querySelectorAll<HTMLButtonElement>('.game-option')];
+      const match = stem.match(/כמה זה (.+?)\?|מהי התוצאה של (.+?)\?/);
+      if (match) {
+        const expr = (match[1] ?? match[2])
+          .replace(/[×]/g, '*')
+          .replace(/[÷]/g, '/')
+          .replace(/[−–]/g, '-');
+        try {
+          const value = Function(`return (${expr})`)() as number;
+          const targetIndex = buttons.findIndex((b) => b.textContent?.includes(String(value)));
+          if (targetIndex >= 0) {
+            // Round 0 answers wrong on purpose (for the review filter).
+            const pick = roundIndex === 0 ? (targetIndex + 1) % buttons.length : targetIndex;
+            buttons[pick]?.click();
+            return pick;
+          }
+        } catch {
+          /* fall through to first option */
+        }
+      }
+      const fallback = roundIndex === 0 ? 1 : 0;
+      buttons[fallback]?.click();
+      return fallback;
+    }, round);
+    await page.waitForTimeout(250);
+
+    // §20 revised: the chosen option shows ✓/✗ with text immediately;
+    // the correct option is NOT highlighted on a wrong answer; no
+    // explanation (feedback box) appears during play. The runner moves
+    // only when the mark is correct.
+    if (!(await page.locator('.results-card').isVisible().catch(() => false))) {
+      const markInfo = await page.evaluate((pickedIndex) => {
+        const buttons = [...document.querySelectorAll('.game-option')];
+        const chosen = buttons[pickedIndex];
+        return {
+          chosenText: chosen?.textContent ?? '',
+          chosenCorrect: chosen?.classList.contains('is-correct') ?? false,
+          chosenWrong: chosen?.classList.contains('is-wrong') ?? false,
+          anyCorrectHighlight:
+            document.querySelectorAll('.game-option.is-correct').length,
+        };
+      }, clicked);
+      expect(markInfo.chosenCorrect || markInfo.chosenWrong).toBe(true);
+      if (markInfo.chosenCorrect) {
+        expect(markInfo.chosenText).toContain('✓');
+        expect(markInfo.chosenText).toContain('צדקת!');
+      } else {
+        expect(markInfo.chosenText).toContain('✗');
+        expect(markInfo.chosenText).toContain('לא נכון');
+        expect(markInfo.anyCorrectHighlight).toBe(0);
+      }
+      expect(await page.locator('.feedback-box').count()).toBe(0);
+      const nowLeft = await childLeft();
+      expect(nowLeft !== leftBefore).toBe(markInfo.chosenCorrect);
+      if (nowLeft !== previousLeft) {
+        moved = true;
+        previousLeft = nowLeft;
+      }
+      // Auto-advance: the next question arrives with no click at all.
+      await page.waitForFunction(
+        (prev) => document.querySelector('.question-stem')?.textContent !== prev,
+        stemBefore,
+        { timeout: 5000 },
+      );
+    }
+  }
+
+  expect(moved).toBe(true);
+  await expect(page.locator('.results-card')).toBeVisible();
+  const starsText = await page.locator('.stars-display').innerText();
+  expect(starsText).not.toBe('☆☆☆');
+
+  // End-of-game review (§20.2): every question, wrong first, filter works.
+  await expect(page.locator('.game-review-item')).toHaveCount(10);
+  const firstReviewText = await page.locator('.game-review-item').first().innerText();
+  expect(firstReviewText).toContain('✗');
+  await page.locator('.game-review-head button').click();
+  const wrongCount = await page.locator('.game-review-item').count();
+  expect(wrongCount).toBeGreaterThanOrEqual(1);
+  expect(wrongCount).toBeLessThan(10);
+  await expect(page.getByRole('link', { name: /הדפס סיכום/ })).toBeVisible();
+
+  await page.goto('/#/games');
+  await page.reload();
+  await expect(page.locator('.level-node')).toHaveCount(24);
+  const secondUnlocked = await page
+    .locator('.level-node')
+    .nth(1)
+    .evaluate((el) => !el.classList.contains('locked'));
+  expect(secondUnlocked).toBe(true);
+  const firstStars = await page
+    .locator('.level-node')
+    .first()
+    .locator('.level-stars-empty')
+    .innerText();
+  expect(firstStars.length).toBeLessThan(3);
+});
+
+test('settings page: sidebar controls moved, settings persist, reset is modal-gated', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const sidebarText = await page.locator('.sidebar').innerText();
+  expect(sidebarText).not.toContain('קריינות קולית:');
+  expect(sidebarText).not.toContain('צלילי משחק');
+  expect(sidebarText).not.toContain('קצב דיבור');
+  expect(sidebarText).not.toContain('איפוס התקדמות');
+
+  await page.getByRole('link', { name: /הגדרות/ }).click();
+  await expect(page.locator('h1')).toContainText('הגדרות');
+
+  const narrationSwitch = page.getByRole('switch', { name: /קריינות קולית/ });
+  await expect(narrationSwitch).toHaveAttribute('aria-checked', 'true');
+  await narrationSwitch.click();
+  await expect(narrationSwitch).toHaveAttribute('aria-checked', 'false');
+
+  await page.getByRole('button', { name: 'מהיר', exact: true }).click();
+  await page.getByLabel('שם הילד').fill('דנה');
+  await expect(page.locator('.sidebar')).toContainText('דנה');
+
+  await page.reload();
+  await expect(page.getByRole('switch', { name: /קריינות קולית/ })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
+  await expect(page.getByRole('button', { name: 'מהיר', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByLabel('שם הילד')).toHaveValue('דנה');
+
+  // Seed a progress key, then check the reset only happens after confirming.
+  await page.evaluate(() => {
+    localStorage.setItem('karni.v1.quizzes', JSON.stringify({ a: { checked: true } }));
+  });
+  await page.getByRole('button', { name: /איפוס התקדמות/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'לאפס את ההתקדמות?' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'ביטול' }).click();
+  await expect(dialog).toBeHidden();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('karni.v1.quizzes')))
+    .not.toBeNull();
+
+  await page.getByRole('button', { name: /איפוס התקדמות/ }).click();
+  await page.getByRole('button', { name: 'כן, לאפס הכול' }).click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('karni.v1.quizzes')))
+    .toBeNull();
+  // Name and settings survive a progress-only reset.
+  await expect(page.getByLabel('שם הילד')).toHaveValue('דנה');
+  await expect(page.getByRole('switch', { name: /קריינות קולית/ })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
+
+  // Latin scan (§21 as amended by §22): language names in their own
+  // scripts are the one intentional exception inside the selector.
+  const bodyText = await page.evaluate(() => {
+    document.querySelector('#setting-language')?.closest('.settings-row')?.remove();
+    document.querySelectorAll('.settings-row-note').forEach((n) => n.remove());
+    return document.body.innerText;
+  });
+  expect(bodyText).not.toMatch(/[A-Za-z]/);
+});
+
+test('profile circle: sign-up, verify, setup, panel, sign-out', async ({ page }) => {
+  await page.goto('/');
+  const circle = page.getByRole('button', { name: 'פרופיל' });
+  await expect(circle.locator('.profile-question-mark')).toBeVisible();
+
+  await circle.click();
+  const dialog = page.getByRole('dialog', { name: 'התחברות או יצירת חשבון' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /משרד החינוך/ })).toBeDisabled();
+  // Focus is trapped inside the modal and Escape closes it.
+  const focusInside = await page.evaluate(() =>
+    Boolean(document.activeElement?.closest('[role="dialog"]')),
+  );
+  expect(focusInside).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+
+  await circle.click();
+  await page.getByRole('button', { name: /יצירת חשבון עם אימייל/ }).click();
+  const email = `e2e-${Date.now()}@test.local`;
+  await page.getByLabel('אימייל', { exact: true }).fill(email);
+  await page.getByLabel('סיסמה', { exact: true }).fill('e2e password 9');
+  await page.getByLabel('אימות סיסמה').fill('e2e password 9');
+  await page.getByRole('button', { name: 'יצירת חשבון' }).click();
+  await expect(page.getByText('שלחנו לך מייל לאישור')).toBeVisible();
+
+  // Read the verification token from the test mailbox (server outbox).
+  const outbox = JSON.parse(readFileSync('test-results/api-outbox.json', 'utf8')) as {
+    to: string;
+    kind: string;
+    token: string;
+  }[];
+  const entry = [...outbox].reverse().find((e) => e.to === email && e.kind === 'verify');
+  expect(entry).toBeTruthy();
+  await page.goto(`/#/auth/confirm?token=${entry?.token}`);
+  await expect(page.getByText('האימייל אושר בהצלחה')).toBeVisible();
+
+  // First sign-in lands on profile setup: name → avatar → role.
+  await page.getByRole('button', { name: 'פרופיל' }).click();
+  await expect(page.getByRole('dialog', { name: 'השלמת הפרופיל' })).toBeVisible();
+  await page.getByLabel('שם', { exact: true }).fill('דנה');
+  await page.getByRole('button', { name: 'הבא', exact: true }).click();
+  await page.locator('.avatar-option').nth(4).click();
+  await page.getByRole('button', { name: 'הבא', exact: true }).click();
+  await page.getByRole('radio', { name: 'ילד/ה' }).click();
+  await page.getByRole('button', { name: 'שמירת הפרופיל' }).click();
+
+  // The circle now shows the chosen avatar; the panel shows the details.
+  await expect(circle.locator('img')).toBeVisible();
+  const panel = page.getByRole('dialog', { name: 'דנה' });
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText(email);
+  await expect(panel).toContainText('סיכום התקדמות');
+
+  await page.keyboard.press('Escape');
+  await circle.click();
+  await expect(page.getByRole('dialog', { name: 'דנה' })).toBeVisible();
+  await page.getByRole('button', { name: /התנתקות/ }).click();
+  await expect(circle.locator('.profile-question-mark')).toBeVisible();
+});
+
+test('game tutorial demo opens the step player', async ({ page }) => {
+  await page.goto('/#/games/series');
+  await page.getByRole('button', { name: /איך משחקים/ }).click();
+  await expect(page.locator('.step-player')).toBeVisible();
+  await expect(page.locator('.step-counter')).toContainText('שלב 1 מתוך');
+
+  await page.locator('.step-dot').nth(1).click();
+  await expect(page.locator('.step-counter')).toContainText('שלב 2 מתוך');
+});
+
+test('interface language: English UI, Hebrew exam content, sidebar stays left, persists', async ({
+  page,
+}) => {
+  await page.goto('/#/settings');
+  await page.locator('#setting-language').selectOption('en');
+
+  // Menu labels switch immediately, without a reload.
+  await expect(page.locator('.sidebar')).toContainText('Home');
+  await expect(page.locator('.sidebar')).toContainText('Settings');
+  const dir = await page.evaluate(() => document.documentElement.dir);
+  expect(dir).toBe('ltr');
+  const lang = await page.evaluate(() => document.documentElement.lang);
+  expect(lang).toBe('en');
+
+  // The sidebar stays on the physical right (§24).
+  const sidebarRight = await page.evaluate(
+    () => getComputedStyle(document.querySelector('.sidebar') as Element).right,
+  );
+  expect(sidebarRight).toBe('0px');
+
+  // Exam list shows the Hebrew-content note; questions stay Hebrew.
+  await page.goto('/#/exams');
+  await expect(page.locator('.hebrew-content-note')).toContainText(
+    'The exam questions are in Hebrew',
+  );
+  await page.goto('/#/exams/exam-a-1/computer');
+  await page.locator('.question-card').first().waitFor();
+  const stem = await page.locator('.question-stem').first().innerText();
+  expect(stem).toMatch(/[\u05D0-\u05EA]/);
+
+  // English persists across reload.
+  await page.reload();
+  await expect(page.locator('.sidebar')).toContainText('Home');
+
+  // Switch back to Hebrew.
+  await page.goto('/#/settings');
+  await page.locator('#setting-language').selectOption('he');
+  await expect(page.locator('.sidebar')).toContainText('דף הבית');
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dir))
+    .toBe('rtl');
+});
+
+test('visual: home and settings in he/en/ar at 360px with no horizontal overflow', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const code of ['he', 'en', 'ar'] as const) {
+    await page.goto('/#/settings');
+    await page.locator('#setting-language').selectOption(code);
+    await page.waitForTimeout(300);
+
+    await page.goto('/#/');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `test-results/i18n/${code}-home.png` });
+    const homeOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    expect(homeOverflow).toBeLessThanOrEqual(361);
+
+    await page.goto('/#/settings');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `test-results/i18n/${code}-settings.png` });
+    const settingsOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    expect(settingsOverflow).toBeLessThanOrEqual(361);
+    const sidebarRight = await page.evaluate(
+      () => getComputedStyle(document.querySelector('.sidebar') as Element).right,
+    );
+    expect(sidebarRight).toBe('0px');
+  }
+});
+
+test('sidebar on the right, profile top-left, mobile drawer from the right', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const sidebarBox = await page.locator('.sidebar').boundingBox();
+  expect(sidebarBox).not.toBeNull();
+  expect(sidebarBox!.x + sidebarBox!.width).toBeGreaterThanOrEqual(1435);
+  const profileBox = await page.locator('.profile-circle').boundingBox();
+  expect(profileBox).not.toBeNull();
+  expect(profileBox!.x).toBeLessThan(200);
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  await page.locator('.menu-button').click();
+  await page.waitForTimeout(500);
+  const openBox = await page.locator('.sidebar').boundingBox();
+  expect(openBox).not.toBeNull();
+  expect(openBox!.x + openBox!.width).toBeGreaterThanOrEqual(355);
+  expect(openBox!.x).toBeGreaterThanOrEqual(100);
+
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  const focusReturned = await page.evaluate(() =>
+    document.activeElement?.classList.contains('menu-button'),
+  );
+  expect(focusReturned).toBe(true);
+});
+
+test('visual: sidebar right at 1440/1024/768/360 on home, sheet, game and video', async ({
+  page,
+}) => {
+  const pages: [string, string, string][] = [
+    ['home', '/#/', 'h1'],
+    ['sheet', '/#/review/sheet-combined-2/computer', '.question-card'],
+    ['game', '/#/games/mathRace?level=1', '.game-title-icon'],
+    ['video', '/#/videos/series-constant-difference', '.video-player'],
+  ];
+  for (const width of [1440, 1024, 768, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [name, url, readySelector] of pages) {
+      await page.goto(url);
+      await page.locator(readySelector).first().waitFor({ timeout: 15000 });
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `test-results/sidebar/${width}-${name}.png` });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(overflow, `${name} at ${width}px`).toBeLessThanOrEqual(width + 1);
+      if (width >= 1024) {
+        const right = await page.evaluate(
+          () => getComputedStyle(document.querySelector('.sidebar') as Element).right,
+        );
+        expect(right).toBe('0px');
+        const box = await page.locator('.sidebar').boundingBox();
+        expect(box!.x + box!.width).toBeGreaterThanOrEqual(width - 5);
+      } else {
+        const box = await page.locator('.sidebar').boundingBox();
+        expect(box!.x).toBeGreaterThanOrEqual(width - 5);
+      }
+    }
+  }
+});

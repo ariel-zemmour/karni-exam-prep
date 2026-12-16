@@ -1,0 +1,579 @@
+import { externalVideos } from '../content/videos/external';
+import { he } from '../i18n/he';
+import { buildStructuredExplanation } from '../lib/explanation';
+import {
+  generateArithmetic,
+  generateFigureQuestion,
+  generateLogic,
+  generateSeries,
+  generateVerbal,
+  generateWordProblem,
+} from '../lib/generators';
+import type { RawQuestion } from '../lib/generators';
+import { makeRng } from '../lib/rng';
+import { generateReadingPassage, generateSentence } from '../lib/textGenerators';
+import { captionDurationMs } from '../lib/videoTimeline';
+import type { Difficulty, FigureSpec, Question } from '../types';
+import { questions } from './content';
+import { VIDEO_OUTLINE, VIDEO_SERIES } from './videosOutline';
+import type { VideoOutlineEntry, VideoSeriesDef } from './videosOutline';
+import type { TopicId } from '../config/exam';
+
+export { VIDEO_SERIES };
+export type { VideoSeriesDef };
+
+export type VideoAudience = 'kids' | 'parents';
+export type VideoTrack = 'stage-a' | 'stage-b' | 'general';
+export type VideoSourceType = 'builtin' | 'file' | 'external';
+
+export type VideoFormat = 'animated' | 'presenter';
+export type BearPose = 'happy' | 'thinking' | 'cheering' | 'explaining' | 'sleepy';
+
+export interface SceneCommon {
+  caption: string;
+  duration: number;
+  /** Stable scene id, e.g. "series-constant-difference-sc07" (audio file naming). */
+  id?: string;
+  /** Spoken narration line (presenter format). Falls back to caption. */
+  narration?: string;
+  /** Bear pose for presenter scenes. */
+  pose?: BearPose;
+}
+
+export type VideoScene =
+  | (SceneCommon & { kind: 'title'; text: string; subtext?: string })
+  | (SceneCommon & { kind: 'speech'; text: string })
+  | (SceneCommon & { kind: 'bullets'; title?: string; items: string[] })
+  | (SceneCommon & { kind: 'checklist'; title?: string; items: string[] })
+  | (SceneCommon & { kind: 'recap'; items: string[] })
+  | (SceneCommon & { kind: 'example'; title?: string; lines: string[]; ltr?: boolean })
+  | (SceneCommon & {
+      kind: 'analogy';
+      a: string;
+      b: string;
+      c: string;
+      answer: string;
+      relation: string;
+      revealAnswer?: boolean;
+    })
+  | (SceneCommon & { kind: 'figureSeries'; figure: FigureSpec; nextFigure?: FigureSpec })
+  | (SceneCommon & { kind: 'compare'; good: string[]; bad: string[] })
+  | (SceneCommon & { kind: 'clock'; text: string })
+  | (SceneCommon & { kind: 'closing'; text: string })
+  | (SceneCommon & {
+      kind: 'workedExample';
+      problem: string;
+      figure?: FigureSpec;
+      stepLabel: string;
+      stepIndex: number;
+      stepCount: number;
+    })
+  | (SceneCommon & {
+      kind: 'eliminate';
+      options: { text?: string; figure?: FigureSpec }[];
+      correctIndex: number;
+      wrongIndex: number;
+    })
+  | (SceneCommon & {
+      kind: 'thinkPause';
+      problem?: string;
+      lines?: string[];
+      figure?: FigureSpec;
+      analogy?: { a: string; b: string; c: string };
+    });
+
+export type VideoSource =
+  | { type: 'builtin' }
+  | { type: 'file'; src: string; poster?: string; captionsUrl?: string }
+  | { type: 'external'; embedUrl: string; videoId: string };
+
+export interface VideoEntry {
+  id: string;
+  title: string;
+  description: string;
+  seriesId: string;
+  audience: VideoAudience;
+  track: VideoTrack;
+  icon: string;
+  durationSeconds: number;
+  takeaways: string[];
+  bullets: string[];
+  transcript: string;
+  practiceQuizIds: string[];
+  quizQuestionIds: string[];
+  source: VideoSource;
+  scenes: VideoScene[];
+  /** "animated" = classic built-in scenes; "presenter" = bear + slide slideshow. */
+  format: VideoFormat;
+}
+
+const SERIES_RECAP: Record<string, string[]> = {
+  s1: [
+    'המבחן בודק חשיבה ולא שינון של חומר',
+    'אפשר לדלג על שאלה קשה ולחזור אליה בסוף',
+    'הערך שלכם אינו תלוי בציון אחד',
+  ],
+  s2: [
+    'קוראים לאט ומבינים לפני שבוחרים',
+    'מפסלים אפשרויות ומשאירים את הסבירות',
+    'מנהלים את הזמן ומסמנים שאלות לדילוג',
+  ],
+  s3: [
+    'קוראים את הקטע כולו לפני שעונים',
+    'מחפשים ראיה מפורשת בכל שאלה',
+    'מסיקים רק מה שנובע מן הנתונים שבקטע',
+  ],
+  s4: [
+    'פותרים שלב אחר שלב ובודקים בדרך',
+    'אחוזים הם חלק מן הכמות הכוללת',
+    'כותבים קודם תרגיל מסודר ורק אז מחשבים',
+  ],
+  s5: [
+    'לכל שאלה יש חוקיות אחת שצריך למצוא',
+    'מנסחים את החוק במילים לפני הבחירה',
+    'בודקים שהתשובה מתאימה לכל הנתונים',
+  ],
+  s6: [
+    'תרגול קצר וקבוע עדיף על לחץ מתמשך',
+    'מחזקים מאמץ ולא רק תשובה נכונה',
+    'בודקים פרטים רשמיים באתר משרד החינוך',
+  ],
+};
+
+function difficultyForSeries(seriesId: string): Difficulty {
+  if (seriesId === 's5') return 3;
+  if (seriesId === 's1' || seriesId === 's2') return 1;
+  return 2;
+}
+
+function shortLabel(text: string): string {
+  const head = text.split(/[,;:—]/)[0].trim();
+  const base = head.length > 0 ? head : text.trim();
+  if (base.length <= 38) return base;
+  const cut = base.slice(0, 38);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
+function sceneDuration(caption: string, audience: VideoAudience): number {
+  const base = captionDurationMs(caption, audience === 'kids' ? 750 : 380);
+  // Child scenes stay on screen at least 7 seconds so every caption can
+  // be read fully; the caption karaoke highlight changes every word.
+  return (audience === 'kids' ? Math.max(base, 7000) : base) / 1000;
+}
+
+function parseAnalogy(
+  raw: RawQuestion,
+): { a: string; b: string; c: string; answer: string } | null {
+  const correctText = raw.options[raw.correctIndex]?.text;
+  if (!correctText) return null;
+  if (raw.stem.includes('אנלוגיה:')) {
+    const pairText = raw.stem.split('אנלוגיה:')[1]?.split('—')[0]?.trim() ?? '';
+    const [a, b] = pairText.split(':').map((s) => s.trim());
+    const [c, answer] = correctText.split(':').map((s) => s.trim());
+    if (a && b && c && answer) return { a, b, c, answer };
+    return null;
+  }
+  if (raw.stem.includes('=')) {
+    const [left, right] = raw.stem.split('=');
+    const [a, b] = left.split(':').map((s) => s.trim());
+    const [c] = right.split(':').map((s) => s.trim());
+    if (a && b && c) return { a, b, c, answer: correctText };
+  }
+  return null;
+}
+
+function generateWorkedQuestion(entry: VideoOutlineEntry): {
+  question: Question;
+  passageText?: string;
+} {
+  const difficulty = difficultyForSeries(entry.seriesId);
+  const rng = makeRng(`video-worked-${entry.id}`);
+  let raw: RawQuestion;
+  let passageText: string | undefined;
+
+  switch (entry.quizTopic) {
+    case 'arithmetic':
+      raw = generateArithmetic(rng, difficulty);
+      break;
+    case 'wordproblems':
+      raw = generateWordProblem(rng, difficulty);
+      break;
+    case 'series':
+      raw = generateSeries(rng, difficulty);
+      break;
+    case 'figures':
+      raw = generateFigureQuestion(rng, difficulty);
+      break;
+    case 'sentences':
+      raw = generateSentence(rng, difficulty);
+      break;
+    case 'logic':
+      raw = generateLogic(rng, difficulty);
+      break;
+    case 'reading': {
+      const passage = generateReadingPassage(rng, difficulty);
+      passageText = passage.text;
+      raw = passage.questions[0];
+      break;
+    }
+    case 'verbal':
+    default:
+      raw = generateVerbal(rng, difficulty);
+      break;
+  }
+
+  return {
+    passageText,
+    question: {
+      id: `video-q-${entry.id}`,
+      topicId: raw.topicId,
+      track: 'stage-b',
+      difficulty: raw.difficulty,
+      stem: raw.stem,
+      passageId: raw.passageId,
+      figure: raw.figure,
+      options: raw.options,
+      correctIndex: raw.correctIndex,
+      explanation: raw.explanation,
+      relationLabel:
+        raw.relationLabel ?? (raw.topicId === 'reading' ? 'הבנת הנקרא' : undefined),
+    },
+  };
+}
+
+/** Every built-in video's worked-example question, for the answer audit (§18). */
+export const videoWorkedQuestions: {
+  videoId: string;
+  question: Question;
+  passageText?: string;
+}[] = VIDEO_OUTLINE.map((entry) => {
+  const generated = generateWorkedQuestion(entry);
+  return {
+    videoId: entry.id,
+    question: generated.question,
+    passageText: generated.passageText,
+  };
+});
+
+function buildWorkedScenes(
+  entry: VideoOutlineEntry,
+  audience: VideoAudience,
+  presenter: boolean,
+): VideoScene[] {
+  const { question, passageText } = generateWorkedQuestion(entry);
+  const structured = buildStructuredExplanation(question);
+  const dur = (caption: string) => sceneDuration(caption, audience);
+  const scenarios: VideoScene[] = [];
+
+  const analogy = parseAnalogy(question);
+  const problemText = passageText
+    ? passageText.slice(0, 220)
+    : question.stem;
+
+  // Problem scene.
+  if (question.figure) {
+    scenarios.push({
+      kind: 'figureSeries',
+      figure: question.figure,
+      caption: structured.goal,
+      duration: dur(structured.goal),
+    });
+  } else if (analogy) {
+    scenarios.push({
+      kind: 'analogy',
+      a: analogy.a,
+      b: analogy.b,
+      c: analogy.c,
+      answer: analogy.answer,
+      relation: question.explanation,
+      revealAnswer: false,
+      caption: structured.goal,
+      duration: dur(structured.goal),
+    });
+  } else {
+    scenarios.push({
+      kind: 'example',
+      lines: [problemText],
+      caption: structured.goal,
+      duration: dur(structured.goal),
+    });
+  }
+
+  // Presenter format: the bear asks the child to think before the solution.
+  if (presenter) {
+    const thinkScene: VideoScene = question.figure
+      ? {
+          kind: 'thinkPause',
+          figure: question.figure,
+          caption: he.presenter.thinkPrompt,
+          duration: 5,
+        }
+      : analogy
+        ? {
+            kind: 'thinkPause',
+            analogy: { a: analogy.a, b: analogy.b, c: analogy.c },
+            caption: he.presenter.thinkPrompt,
+            duration: 5,
+          }
+        : {
+            kind: 'thinkPause',
+            lines: [problemText],
+            caption: he.presenter.thinkPrompt,
+            duration: 5,
+          };
+    scenarios.push(thinkScene);
+  }
+
+  // Step-by-step scenes (problem card + highlighted step label).
+  const stepScenes = structured.steps.slice(0, 3);
+  stepScenes.forEach((stepText, i) => {
+    scenarios.push({
+      kind: 'workedExample',
+      problem: problemText,
+      figure: question.figure,
+      stepLabel: shortLabel(stepText),
+      stepIndex: i,
+      stepCount: stepScenes.length,
+      caption: stepText,
+      duration: dur(stepText),
+    });
+  });
+
+  // Why the tempting wrong answer is wrong.
+  scenarios.push({
+    kind: 'eliminate',
+    options: question.options,
+    correctIndex: question.correctIndex,
+    wrongIndex: structured.wrongIndex,
+    caption: structured.eliminate,
+    duration: dur(structured.eliminate),
+  });
+
+  // Answer scene.
+  const correctText = question.options[question.correctIndex]?.text;
+  scenarios.push({
+    kind: 'example',
+    lines: [correctText ?? 'הצורה המסומנת בתשובה הנכונה'],
+    caption: structured.conclusion,
+    duration: dur(structured.conclusion),
+  });
+
+  return scenarios;
+}
+
+const POSE_BY_KIND: Record<VideoScene['kind'], BearPose> = {
+  title: 'happy',
+  speech: 'explaining',
+  bullets: 'explaining',
+  checklist: 'explaining',
+  example: 'explaining',
+  analogy: 'explaining',
+  figureSeries: 'explaining',
+  compare: 'explaining',
+  clock: 'explaining',
+  workedExample: 'explaining',
+  eliminate: 'explaining',
+  thinkPause: 'thinking',
+  recap: 'happy',
+  closing: 'cheering',
+};
+
+function buildScenes(
+  entry: VideoOutlineEntry,
+): { scenes: VideoScene[]; takeaways: string[]; format: VideoFormat } {
+  // The "מכירים את המבחן" concept series keeps the animated format; every
+  // skill-teaching series uses the presenter (bear + slide) format.
+  const format: VideoFormat = entry.seriesId === 's1' ? 'animated' : 'presenter';
+  const audience: VideoAudience = entry.seriesId === 's6' ? 'parents' : 'kids';
+  const dur = (caption: string) => sceneDuration(caption, audience);
+  const recapItems = SERIES_RECAP[entry.seriesId] ?? SERIES_RECAP.s1;
+
+  const scenes: VideoScene[] = [
+    {
+      kind: 'title',
+      text: entry.title,
+      subtext: entry.desc,
+      caption: entry.hook,
+      duration: dur(entry.hook),
+    },
+    {
+      kind: 'speech',
+      text: he.videos.tryFirst,
+      caption: entry.intro,
+      duration: dur(entry.intro),
+    },
+  ];
+
+  for (const bullet of entry.bullets) {
+    const caption = `חשוב לזכור: ${bullet}`;
+    scenes.push({
+      kind: 'bullets',
+      items: [shortLabel(bullet)],
+      caption,
+      duration: dur(caption),
+    });
+  }
+
+  scenes.push(...buildWorkedScenes(entry, audience, format === 'presenter'));
+
+  const recapCaption = `בואו נסכם במילים אחרות את מה שלמדנו היום. ${recapItems[0]}`;
+  scenes.push({
+    kind: 'recap',
+    items: recapItems,
+    caption: recapCaption,
+    duration: dur(recapCaption),
+  });
+
+  const closingText =
+    audience === 'parents'
+      ? 'תודה על הצפייה. מומלץ לצפות יחד עם המתבגר ולתרגל בנחת ובקביעות.'
+      : 'כל הכבוד! עכשיו נסו בעצמכם בדפי התרגול.';
+  const closingCaption =
+    audience === 'parents'
+      ? 'תודה שהקשבתם עד הסוף. כדאי לצפות שוב יחד עם ילדכם ולתרגל בקצב נעים.'
+      : 'כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.';
+  scenes.push({
+    kind: 'closing',
+    text: closingText,
+    caption: closingCaption,
+    duration: dur(closingCaption),
+  });
+
+  if (format === 'presenter') {
+    scenes.forEach((scene, index) => {
+      scene.id = `${entry.id}-sc${String(index + 1).padStart(2, '0')}`;
+      scene.narration = scene.caption;
+      scene.pose = POSE_BY_KIND[scene.kind];
+    });
+  }
+
+  return { scenes, takeaways: recapItems, format };
+}
+
+function quizIdsForTopic(topic: TopicId, seedText: string): string[] {
+  const pool = questions.filter((q) => q.topicId === topic);
+  if (pool.length === 0) return [];
+  let seed = 0;
+  for (let i = 0; i < seedText.length; i += 1) seed += seedText.charCodeAt(i) * (i + 3);
+  const picked: string[] = [];
+  let cursor = seed % pool.length;
+  while (picked.length < 3 && picked.length < pool.length) {
+    const candidate = pool[cursor % pool.length];
+    if (!picked.includes(candidate.id)) picked.push(candidate.id);
+    cursor += 13;
+  }
+  return picked;
+}
+
+function diceId(seedText: string): number {
+  const rng = makeRng(seedText);
+  return rng.int(1, 100000);
+}
+
+const LEGACY_SHEET_ALIASES: Record<string, string> = {
+  'sheet-a-reading-1': 'sheet-combined-3',
+  'sheet-a-reading-2': 'sheet-combined-9',
+  'sheet-a-reading-3': 'sheet-combined-15',
+  'sheet-a-reading-4': 'sheet-combined-18',
+  'sheet-a-arith-l1-v1': 'sheet-combined-1',
+  'sheet-a-arith-l1-v2': 'sheet-combined-2',
+  'sheet-a-arith-l2-v1': 'sheet-combined-7',
+  'sheet-a-arith-l2-v2': 'sheet-combined-8',
+  'sheet-a-arith-l2-v3': 'sheet-combined-9',
+  'sheet-a-arith-l3-v1': 'sheet-combined-13',
+  'sheet-a-arith-l3-v2': 'sheet-combined-14',
+  'sheet-a-mixed-1': 'sheet-combined-4',
+  'sheet-a-mixed-2': 'sheet-combined-10',
+  'sheet-a-mixed-3': 'sheet-combined-16',
+  'sheet-b-verbal-l1': 'sheet-combined-5',
+  'sheet-b-verbal-l2': 'sheet-combined-11',
+  'sheet-b-verbal-l3': 'sheet-combined-17',
+  'sheet-b-sentences-l2': 'sheet-combined-8',
+  'sheet-b-sentences-l3': 'sheet-combined-14',
+  'sheet-b-wordproblems-l2': 'sheet-combined-10',
+  'sheet-b-wordproblems-l3': 'sheet-combined-16',
+  'sheet-b-series-l2': 'sheet-combined-11',
+  'sheet-b-series-l3': 'sheet-combined-17',
+  'sheet-b-figures-l2': 'sheet-combined-12',
+  'sheet-b-figures-l3': 'sheet-combined-18',
+  'sheet-b-mixed-1': 'sheet-combined-9',
+  'sheet-b-mixed-2': 'sheet-combined-15',
+  'sheet-b-logic-1': 'sheet-combined-4',
+};
+
+function mapLegacySheetId(quizId: string): string {
+  return LEGACY_SHEET_ALIASES[quizId] ?? quizId;
+}
+
+function buildBuiltinEntry(entry: VideoOutlineEntry): VideoEntry {
+  const { scenes, takeaways, format } = buildScenes(entry);
+  const durationSeconds = Math.round(scenes.reduce((sum, s) => sum + s.duration, 0));
+  const audience: VideoAudience = entry.seriesId === 's6' ? 'parents' : 'kids';
+  return {
+    id: entry.id,
+    title: entry.title,
+    description: entry.desc,
+    seriesId: entry.seriesId,
+    audience,
+    track: entry.track,
+    icon: entry.icon,
+    durationSeconds,
+    takeaways,
+    bullets: entry.bullets,
+    transcript: scenes.map((s) => s.caption).join('\n'),
+    practiceQuizIds: entry.practiceQuizIds.map(mapLegacySheetId),
+    quizQuestionIds: quizIdsForTopic(entry.quizTopic, `${entry.id}-${diceId(entry.id)}`),
+    source: { type: 'builtin' },
+    scenes,
+    format,
+  };
+}
+
+const builtinVideos: VideoEntry[] = VIDEO_OUTLINE.map(buildBuiltinEntry);
+
+// External entries ship empty (see src/content/videos/external.ts).
+// They are mapped here only so that verified future entries appear
+// in the catalog with the same shape as built-in entries.
+const externalEntries: VideoEntry[] = externalVideos.map((ext) => ({
+  id: ext.id,
+  title: ext.title,
+  description: ext.description,
+  seriesId: ext.seriesId,
+  audience: ext.audience,
+  track: ext.track,
+  icon: ext.icon,
+  durationSeconds: ext.durationSeconds,
+  takeaways: ext.takeaways,
+  bullets: [],
+  transcript: ext.transcript,
+  practiceQuizIds: ext.practiceQuizIds,
+  quizQuestionIds: ext.quizQuestionIds,
+  source: { type: 'external', embedUrl: ext.embedUrl, videoId: ext.id },
+  scenes: [],
+  format: 'animated',
+}));
+
+export const videos: VideoEntry[] = [...builtinVideos, ...externalEntries];
+
+export const videoById = new Map(videos.map((v) => [v.id, v]));
+
+export function getVideo(videoId: string): VideoEntry | undefined {
+  return videoById.get(videoId);
+}
+
+export function getSeriesVideos(seriesId: string): VideoEntry[] {
+  return videos.filter((v) => v.seriesId === seriesId);
+}
+
+export function getAdjacentVideos(video: VideoEntry): {
+  prev?: VideoEntry;
+  next?: VideoEntry;
+} {
+  const siblings = getSeriesVideos(video.seriesId);
+  const index = siblings.findIndex((v) => v.id === video.id);
+  return {
+    prev: index > 0 ? siblings[index - 1] : undefined,
+    next: index >= 0 && index < siblings.length - 1 ? siblings[index + 1] : undefined,
+  };
+}

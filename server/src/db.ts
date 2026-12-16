@@ -1,0 +1,104 @@
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+export interface UserRecord {
+  id: string;
+  email: string;
+  passwordHash: string;
+  salt: string;
+  emailVerified: boolean;
+  verifyTokenHash: string | null;
+  resetTokenHash: string | null;
+  resetTokenExpiresAt: number | null;
+  provider: 'email' | 'ministry';
+  createdAt: number;
+  profile: {
+    name: string | null;
+    avatarId: string | null;
+    pictureDataUrl: string | null;
+    role: 'child' | 'parent' | null;
+    ageGroup: string | null;
+    setupComplete: boolean;
+  };
+}
+
+export interface ProgressEntry {
+  value: unknown;
+  updatedAt: number;
+}
+
+export interface DbShape {
+  users: Record<string, UserRecord>;
+  usersByEmail: Record<string, string>;
+  sessions: Record<string, { userId: string; createdAt: number }>;
+  progress: Record<string, Record<string, ProgressEntry>>;
+}
+
+const EMPTY: DbShape = { users: {}, usersByEmail: {}, sessions: {}, progress: {} };
+
+export class JsonDb {
+  data: DbShape;
+  private readonly filePath: string;
+
+  constructor(filePath: string) {
+    this.filePath = filePath;
+    if (existsSync(filePath)) {
+      try {
+        const parsed = JSON.parse(readFileSync(filePath, 'utf8')) as DbShape;
+        this.data = { ...EMPTY, ...parsed };
+      } catch {
+        this.data = structuredClone(EMPTY);
+      }
+    } else {
+      this.data = structuredClone(EMPTY);
+    }
+  }
+
+  save(): void {
+    mkdirSync(dirname(this.filePath), { recursive: true });
+    const tmp = `${this.filePath}.tmp`;
+    writeFileSync(tmp, JSON.stringify(this.data, null, 2), 'utf8');
+    renameSync(tmp, this.filePath);
+  }
+
+  userByEmail(email: string): UserRecord | null {
+    const id = this.data.usersByEmail[email.toLowerCase()];
+    return id ? (this.data.users[id] ?? null) : null;
+  }
+
+  userById(id: string): UserRecord | null {
+    return this.data.users[id] ?? null;
+  }
+}
+
+export interface OutboxEntry {
+  to: string;
+  kind: 'verify' | 'reset';
+  token: string;
+  at: number;
+}
+
+export function appendOutbox(outboxPath: string, entry: OutboxEntry): void {
+  mkdirSync(dirname(outboxPath), { recursive: true });
+  let items: OutboxEntry[] = [];
+  if (existsSync(outboxPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(outboxPath, 'utf8')) as unknown;
+      if (Array.isArray(parsed)) items = parsed as OutboxEntry[];
+    } catch {
+      items = [];
+    }
+  }
+  items.push(entry);
+  writeFileSync(outboxPath, JSON.stringify(items, null, 2), 'utf8');
+}
+
+export function readOutbox(outboxPath: string): OutboxEntry[] {
+  if (!existsSync(outboxPath)) return [];
+  try {
+    const parsed = JSON.parse(readFileSync(outboxPath, 'utf8')) as unknown;
+    return Array.isArray(parsed) ? (parsed as OutboxEntry[]) : [];
+  } catch {
+    return [];
+  }
+}

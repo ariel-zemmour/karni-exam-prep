@@ -1,0 +1,1073 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { examConfig } from '../src/config/exam';
+import { passages, questions, quizzes } from '../src/data/content';
+import { narrationManifest } from '../src/data/narrationManifest';
+import { videoWorkedQuestions, videos, VIDEO_SERIES } from '../src/data/videos';
+import { GAME_IDS, GAME_META, GAME_WORLDS, LEVEL_ORDER, MECHANIC_ELEMENTS } from '../src/games/meta';
+import type { GameId } from '../src/games/meta';
+import {
+  buildGameQuestions,
+  buildMemoryDeck,
+  buildWordPuzzles,
+  memoryPairCount,
+} from '../src/games/questions';
+import { ANTONYM_PAIRS, SYNONYM_PAIRS } from '../src/lib/generators';
+import { auditQuestion } from '../src/lib/audit';
+import type { VideoScene } from '../src/data/videos';
+import { he, heBase, LANGUAGES } from '../src/i18n/he';
+import arStrings from '../src/i18n/ar';
+import enStrings from '../src/i18n/en';
+import esStrings from '../src/i18n/es';
+import frStrings from '../src/i18n/fr';
+import ruStrings from '../src/i18n/ru';
+import { domainOfTopic } from '../src/lib/domains';
+import { buildTimeline } from '../src/lib/videoTimeline';
+
+const errors: string[] = [];
+const latin = /[A-Za-z]/;
+
+function checkNoLatin(value: string, where: string): void {
+  // Template placeholders such as {name} are replaced before display.
+  const rendered = value.replace(/\{[A-Za-z]+\}/g, '');
+  if (latin.test(rendered)) errors.push(`Latin letters in ${where}: ${value.slice(0, 80)}`);
+}
+
+function collectStrings(value: unknown, path: string, out: { path: string; value: string }[]): void {
+  if (typeof value === 'string') {
+    out.push({ path, value });
+  } else if (Array.isArray(value)) {
+    value.forEach((v, i) => collectStrings(v, `${path}[${i}]`, out));
+  } else if (value && typeof value === 'object') {
+    for (const [k, v] of Object.entries(value)) collectStrings(v, `${path}.${k}`, out);
+  }
+}
+
+// --- ids & refs ---
+const questionIds = new Set<string>();
+for (const q of questions) {
+  if (questionIds.has(q.id)) errors.push(`Duplicate question id ${q.id}`);
+  questionIds.add(q.id);
+}
+const passageIds = new Set<string>();
+for (const p of passages) {
+  if (passageIds.has(p.id)) errors.push(`Duplicate passage id ${p.id}`);
+  passageIds.add(p.id);
+}
+const quizIds = new Set<string>();
+for (const quiz of quizzes) {
+  if (quizIds.has(quiz.id)) errors.push(`Duplicate quiz id ${quiz.id}`);
+  quizIds.add(quiz.id);
+  for (const qid of quiz.questionIds) {
+    if (!questionIds.has(qid)) errors.push(`Quiz ${quiz.id} references missing question ${qid}`);
+  }
+}
+for (const q of questions) {
+  if (q.passageId && !passageIds.has(q.passageId)) errors.push(`Question ${q.id} references missing passage ${q.passageId}`);
+}
+
+// --- reuse across quizzes ---
+const owner = new Map<string, string>();
+for (const quiz of quizzes) {
+  for (const qid of quiz.questionIds) {
+    const prev = owner.get(qid);
+    if (prev && prev !== quiz.id) errors.push(`Question ${qid} reused in ${prev} and ${quiz.id}`);
+    owner.set(qid, quiz.id);
+  }
+}
+
+// --- question shape ---
+for (const q of questions) {
+  if (q.options.length !== 4) errors.push(`Question ${q.id} has ${q.options.length} options`);
+  if (q.correctIndex < 0 || q.correctIndex > 3) errors.push(`Question ${q.id} correctIndex out of range`);
+  if (!q.stem.trim()) errors.push(`Question ${q.id} has empty stem`);
+  if (!q.explanation.trim()) errors.push(`Question ${q.id} has empty explanation`);
+  if (q.figure && q.figure.cells.length !== q.figure.rows * q.figure.cols) {
+    errors.push(`Question ${q.id} figure cells ${q.figure.cells.length} != rows*cols ${q.figure.rows * q.figure.cols}`);
+  }
+  for (const opt of q.options) {
+    if (opt.figure && opt.figure.cells.length !== opt.figure.rows * opt.figure.cols) {
+      errors.push(`Question ${q.id} option figure cells mismatch`);
+    }
+  }
+}
+
+// --- exams & sheets ---
+const questionById = new Map(questions.map((q) => [q.id, q]));
+for (const quiz of quizzes) {
+  if (quiz.kind === 'exam') {
+    if (quiz.questionIds.length !== 100) errors.push(`Exam ${quiz.id} has ${quiz.questionIds.length} questions, expected 100`);
+    const counts = new Map<string, number>();
+    for (const qid of quiz.questionIds) {
+      const q = questionById.get(qid);
+      if (q) counts.set(q.topicId, (counts.get(q.topicId) ?? 0) + 1);
+    }
+    for (const expected of examConfig.examComposition[quiz.track]) {
+      const actual = counts.get(expected.topicId) ?? 0;
+      if (actual !== expected.count) {
+        errors.push(`Exam ${quiz.id} topic ${expected.topicId}: ${actual}, expected ${expected.count}`);
+      }
+    }
+  } else {
+    if (quiz.questionIds.length < 12 || quiz.questionIds.length > 15) {
+      errors.push(`Sheet ${quiz.id} has ${quiz.questionIds.length} questions, expected 12-15`);
+    }
+    if (!quiz.id.startsWith('sheet-combined')) {
+      errors.push(`Review sheet ${quiz.id} is not a combined multi-topic sheet`);
+    }
+    const domainCounts: Record<string, number> = {
+      quantitative: 0,
+      verbal: 0,
+      figural: 0,
+    };
+    for (const qid of quiz.questionIds) {
+      const question = questionById.get(qid);
+      if (question) domainCounts[domainOfTopic(question.topicId)] += 1;
+    }
+    if (domainCounts.quantitative === 0 || domainCounts.verbal === 0 || domainCounts.figural === 0) {
+      errors.push(
+        `Sheet ${quiz.id} must contain all 3 domains, got quant=${domainCounts.quantitative} verbal=${domainCounts.verbal} figural=${domainCounts.figural}`,
+      );
+    }
+    if (domainCounts.quantitative < 5 || domainCounts.quantitative > 6) {
+      errors.push(`Sheet ${quiz.id} quantitative count ${domainCounts.quantitative} outside 5-6`);
+    }
+    if (domainCounts.verbal < 5 || domainCounts.verbal > 6) {
+      errors.push(`Sheet ${quiz.id} verbal count ${domainCounts.verbal} outside 5-6`);
+    }
+    if (domainCounts.figural < 2 || domainCounts.figural > 3) {
+      errors.push(`Sheet ${quiz.id} figural count ${domainCounts.figural} outside 2-3`);
+    }
+  }
+}
+const sheets = quizzes.filter((q) => q.kind === 'review');
+if (sheets.length < 18) errors.push(`Only ${sheets.length} review sheets, expected at least 18`);
+for (const level of [1, 2, 3]) {
+  const n = sheets.filter((q) => q.level === level).length;
+  if (n < 6) errors.push(`Level ${level} has ${n} combined sheets, expected at least 6`);
+}
+
+// --- duplicates ---
+const seen = new Map<string, string>();
+for (const q of questions) {
+  let key: string;
+  if (q.figure) {
+    const sigs = q.options.map((o) => JSON.stringify(o.figure ?? o.text));
+    const sorted = [...sigs].sort().join('|');
+    key = `fig|${q.topicId}|${q.stem}|${JSON.stringify(q.figure)}|${sorted}|correct:${sigs[q.correctIndex]}`;
+  } else if (q.passageId) {
+    key = `pass|${q.passageId}|${q.stem}`;
+  } else {
+    key = `text|${q.topicId}|${q.stem}`;
+  }
+  const prev = seen.get(key);
+  if (prev) errors.push(`Duplicate question content: ${q.id} duplicates ${prev}`);
+  seen.set(key, q.id);
+}
+
+// --- balance ---
+const balance = [0, 0, 0, 0];
+for (const q of questions) balance[q.correctIndex] += 1;
+const total = questions.length || 1;
+balance.forEach((n, i) => {
+  if ((n / total) * 100 < 15) errors.push(`correctIndex bucket ${i} has only ${Math.round((n / total) * 100)}%`);
+});
+
+// --- Latin scan (user-facing) ---
+for (const p of passages) {
+  checkNoLatin(p.title, `passage ${p.id} title`);
+  checkNoLatin(p.text, `passage ${p.id} text`);
+}
+for (const q of questions) {
+  checkNoLatin(q.stem, `question ${q.id} stem`);
+  checkNoLatin(q.explanation, `question ${q.id} explanation`);
+  for (const opt of q.options) {
+    if (opt.text) checkNoLatin(opt.text, `question ${q.id} option`);
+  }
+}
+for (const quiz of quizzes) {
+  checkNoLatin(quiz.title, `quiz ${quiz.id} title`);
+  checkNoLatin(quiz.description, `quiz ${quiz.id} description`);
+}
+const heStrings: { path: string; value: string }[] = [];
+collectStrings(he, 'he', heStrings);
+for (const s of heStrings) checkNoLatin(s.value, s.path);
+for (const t of examConfig.topics) {
+  checkNoLatin(t.name, `topic ${t.id} name`);
+  checkNoLatin(t.description, `topic ${t.id} description`);
+}
+for (const t of examConfig.tracks) {
+  checkNoLatin(t.name, `track ${t.id} name`);
+  checkNoLatin(t.description, `track ${t.id} description`);
+}
+checkNoLatin(examConfig.siteName, 'siteName');
+checkNoLatin(examConfig.tagline, 'tagline');
+
+// --- videos ---
+function sceneStrings(scene: VideoScene): string[] {
+  const out: string[] = [scene.caption];
+  switch (scene.kind) {
+    case 'title':
+      out.push(scene.text);
+      if (scene.subtext) out.push(scene.subtext);
+      break;
+    case 'speech':
+    case 'clock':
+    case 'closing':
+      out.push(scene.text);
+      break;
+    case 'bullets':
+    case 'checklist':
+    case 'recap':
+      out.push(...scene.items);
+      break;
+    case 'example':
+      out.push(...scene.lines);
+      if (scene.title) out.push(scene.title);
+      break;
+    case 'analogy':
+      out.push(scene.a, scene.b, scene.c, scene.answer, scene.relation);
+      break;
+    case 'compare':
+      out.push(...scene.good, ...scene.bad);
+      break;
+    case 'figureSeries':
+      break;
+    case 'workedExample':
+      out.push(scene.problem, scene.stepLabel);
+      break;
+    case 'eliminate':
+      for (const option of scene.options) {
+        if (option.text) out.push(option.text);
+      }
+      break;
+    case 'thinkPause':
+      if (scene.problem) out.push(scene.problem);
+      if (scene.lines) out.push(...scene.lines);
+      if (scene.analogy) out.push(scene.analogy.a, scene.analogy.b, scene.analogy.c);
+      break;
+  }
+  return out;
+}
+
+function slideLabelCount(scene: VideoScene): number {
+  switch (scene.kind) {
+    case 'title':
+      return (scene.text ? 1 : 0) + (scene.subtext ? 1 : 0);
+    case 'speech':
+    case 'clock':
+    case 'closing':
+      return 1;
+    case 'bullets':
+    case 'checklist':
+    case 'recap':
+      return scene.items.length;
+    case 'example':
+      return scene.lines.length;
+    case 'analogy':
+      return 5;
+    case 'figureSeries':
+      return 1;
+    case 'compare':
+      return scene.good.length + scene.bad.length;
+    case 'workedExample':
+      return 2;
+    case 'eliminate':
+      return scene.options.length;
+    case 'thinkPause':
+      if (scene.figure) return 1;
+      if (scene.analogy) return 3;
+      return (scene.lines?.length ?? 0) + (scene.problem ? 1 : 0);
+    default:
+      return 0;
+  }
+}
+
+function normalizeVideoText(text: string): string {
+  return text
+    .trim()
+    .replace(/[.!?,:;'"]/g, '')
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+function maxStaticGapSeconds(scene: VideoScene): number {
+  const points = new Set<number>([0, 1]);
+  const words = scene.caption.trim().split(/\s+/).filter(Boolean).length;
+  for (let i = 1; i < words; i += 1) points.add(i / words);
+  const addRevealPoints = (count: number) => {
+    for (let i = 1; i < count; i += 1) points.add(i / count);
+  };
+  switch (scene.kind) {
+    case 'bullets':
+    case 'checklist':
+    case 'recap':
+      addRevealPoints(scene.items.length);
+      break;
+    case 'example':
+      addRevealPoints(scene.lines.length);
+      break;
+    case 'compare':
+      addRevealPoints(Math.max(scene.good.length, scene.bad.length));
+      break;
+    case 'analogy':
+      points.add(0.35);
+      if (scene.revealAnswer !== false) points.add(0.65);
+      break;
+    case 'figureSeries':
+      if (scene.nextFigure) points.add(0.6);
+      break;
+    case 'eliminate': {
+      const wrongCount = Math.max(0, scene.options.length - 1);
+      for (let i = 1; i <= wrongCount; i += 1) points.add(i / Math.max(1, wrongCount));
+      break;
+    }
+    default:
+      break;
+  }
+  const sorted = [...points].sort((a, b) => a - b);
+  let maxGap = 0;
+  for (let i = 1; i < sorted.length; i += 1) {
+    maxGap = Math.max(maxGap, sorted[i] - sorted[i - 1]);
+  }
+  return maxGap * scene.duration;
+}
+
+const seriesIds = new Set(VIDEO_SERIES.map((s) => s.id));
+for (const series of VIDEO_SERIES) {
+  checkNoLatin(series.title, `video series ${series.id} title`);
+  checkNoLatin(series.description, `video series ${series.id} description`);
+}
+const videoIds = new Set<string>();
+for (const video of videos) {
+  if (videoIds.has(video.id)) errors.push(`Duplicate video id ${video.id}`);
+  videoIds.add(video.id);
+  if (!video.title.trim()) errors.push(`Video ${video.id} has empty title`);
+  if (!video.description.trim()) errors.push(`Video ${video.id} has empty description`);
+  checkNoLatin(video.title, `video ${video.id} title`);
+  checkNoLatin(video.description, `video ${video.id} description`);
+  if (!seriesIds.has(video.seriesId)) errors.push(`Video ${video.id} references missing series ${video.seriesId}`);
+  if (video.takeaways.length < 3) errors.push(`Video ${video.id} has fewer than 3 takeaways`);
+  for (const takeaway of video.takeaways) checkNoLatin(takeaway, `video ${video.id} takeaway`);
+  checkNoLatin(video.transcript, `video ${video.id} transcript`);
+  if (!['builtin', 'file', 'external'].includes(video.source.type)) {
+    errors.push(`Video ${video.id} has invalid source type`);
+  }
+  for (const quizId of video.practiceQuizIds) {
+    if (!quizIds.has(quizId)) errors.push(`Video ${video.id} practice link references missing quiz ${quizId}`);
+  }
+  for (const qid of video.quizQuestionIds) {
+    if (!questionIds.has(qid)) errors.push(`Video ${video.id} quiz references missing question ${qid}`);
+  }
+
+  if (video.source.type === 'builtin') {
+    if (video.format === 'presenter') {
+      if (video.audience === 'kids' && (video.durationSeconds < 90 || video.durationSeconds > 180)) {
+        errors.push(`Presenter kids video ${video.id} duration ${video.durationSeconds} outside 90-180`);
+      }
+      if (video.audience === 'parents' && video.durationSeconds > 240) {
+        errors.push(`Presenter parents video ${video.id} duration ${video.durationSeconds} exceeds 240`);
+      }
+      if (video.seriesId === 's1') {
+        errors.push(`Presenter video ${video.id} is in the animated concept series s1`);
+      }
+    } else {
+      if (video.audience === 'kids' && (video.durationSeconds < 90 || video.durationSeconds > 150)) {
+        errors.push(`Kids video ${video.id} duration ${video.durationSeconds} outside 90-150`);
+      }
+      if (video.audience === 'parents' && video.durationSeconds > 180) {
+        errors.push(`Parents video ${video.id} duration ${video.durationSeconds} exceeds 180`);
+      }
+      if (video.seriesId !== 's1') {
+        errors.push(`Animated video ${video.id} is not in the s1 concept series (skill videos must be presenter)`);
+      }
+    }
+    const workedCount = video.scenes.filter(
+      (s) => s.kind === 'workedExample' || s.kind === 'example' || s.kind === 'analogy' || s.kind === 'figureSeries',
+    ).length;
+    if (workedCount < 2 || !video.scenes.some((s) => s.kind === 'workedExample')) {
+      errors.push(`Video ${video.id} has no complete worked example (worked scenes: ${workedCount})`);
+    }
+    if (!video.scenes.some((s) => s.kind === 'eliminate')) {
+      errors.push(`Video ${video.id} has no why-wrong (eliminate) scene`);
+    }
+    if (video.format === 'presenter') {
+      const firstWorked = video.scenes.findIndex((s) => s.kind === 'workedExample');
+      const thinkIndex = video.scenes.findIndex((s) => s.kind === 'thinkPause');
+      if (thinkIndex < 0) {
+        errors.push(`Presenter video ${video.id} has no "שאלה לחשיבה" pause`);
+      } else if (firstWorked >= 0 && thinkIndex > firstWorked) {
+        errors.push(`Presenter video ${video.id} think pause must come before the worked-example steps`);
+      }
+      if (firstWorked >= 0) {
+        // The worked example block runs from the problem scene up to (but
+        // not including) the eliminate scene: problem → think pause →
+        // step scenes. It must span 3–6 scenes, one visual step per scene.
+        const eliminateIndex = video.scenes.findIndex((s) => s.kind === 'eliminate');
+        const problemIndex = video.scenes.findIndex(
+          (s) => s.kind === 'example' || s.kind === 'figureSeries' || s.kind === 'analogy',
+        );
+        const blockEnd = eliminateIndex >= 0 ? eliminateIndex : video.scenes.length;
+        const blockStart = problemIndex >= 0 ? problemIndex : 0;
+        const blockCount = blockEnd - blockStart;
+        if (blockCount < 3 || blockCount > 6) {
+          errors.push(`Presenter video ${video.id} worked example spans ${blockCount} scenes, expected 3-6`);
+        }
+      }
+      const recap = video.scenes.find(
+        (s): s is Extract<VideoScene, { kind: 'recap' }> => s.kind === 'recap',
+      );
+      if (!recap || recap.items.length !== 3) {
+        errors.push(`Presenter video ${video.id} recap must have exactly 3 takeaways`);
+      }
+      if (video.scenes[0]?.kind !== 'title') {
+        errors.push(`Presenter video ${video.id} must open with a hook (title) scene`);
+      }
+      let identicalNarration = 0;
+      for (const scene of video.scenes) {
+        if (!scene.narration?.trim()) {
+          errors.push(`Presenter video ${video.id} scene ${scene.kind} has no narration text`);
+          continue;
+        }
+        const labels = slideLabelCount(scene);
+        if (labels === 0) {
+          errors.push(`Presenter video ${video.id} scene ${scene.kind} has no slide content`);
+        } else if (labels > 5) {
+          errors.push(`Presenter video ${video.id} scene ${scene.kind} has ${labels} slide labels, max 5`);
+        }
+        const slideTexts = sceneStrings(scene).slice(1);
+        const normalizedNarration = normalizeVideoText(scene.narration);
+        const joinedSlide = normalizeVideoText(slideTexts.join(' '));
+        const identical =
+          slideTexts.some((text) => normalizeVideoText(text) === normalizedNarration) ||
+          (joinedSlide.length > 0 && joinedSlide === normalizedNarration);
+        if (identical) identicalNarration += 1;
+      }
+      if (video.scenes.length > 0 && identicalNarration > video.scenes.length / 2) {
+        errors.push(
+          `Presenter video ${video.id} narration repeats slide text in ${identicalNarration}/${video.scenes.length} scenes (over 50%)`,
+        );
+      }
+    }
+    for (const scene of video.scenes) {
+      const gap = maxStaticGapSeconds(scene);
+      if (gap > 4.01) {
+        errors.push(`Video ${video.id} has a silent/static gap of ${gap.toFixed(2)}s in a ${scene.kind} scene`);
+      }
+    }
+    let identicalCaptions = 0;
+    for (const scene of video.scenes) {
+      const onscreen = sceneStrings(scene).slice(1);
+      const normalizedCaption = normalizeVideoText(scene.caption);
+      const joined = normalizeVideoText(onscreen.join(' '));
+      const identical =
+        onscreen.some((text) => normalizeVideoText(text) === normalizedCaption) ||
+        (joined.length > 0 && joined === normalizedCaption);
+      if (identical) identicalCaptions += 1;
+    }
+    if (video.scenes.length > 0 && identicalCaptions > video.scenes.length / 2) {
+      errors.push(
+        `Video ${video.id} captions copy on-screen text in ${identicalCaptions}/${video.scenes.length} scenes (over 50%)`,
+      );
+    }
+    const normalizedBullets = new Set(video.bullets.map(normalizeVideoText));
+    for (const takeaway of video.takeaways) {
+      if (normalizedBullets.has(normalizeVideoText(takeaway))) {
+        errors.push(`Video ${video.id} recap repeats a bullet word for word: ${takeaway.slice(0, 50)}`);
+      }
+    }
+    if (video.quizQuestionIds.length < 2 || video.quizQuestionIds.length > 3) {
+      errors.push(`Builtin video ${video.id} has ${video.quizQuestionIds.length} quiz questions, expected 2-3`);
+    }
+    if (!video.transcript.trim()) errors.push(`Builtin video ${video.id} has empty transcript`);
+    const timeline = buildTimeline(video.scenes);
+    const total = timeline.length > 0 ? timeline[timeline.length - 1].end : 0;
+    if (Math.abs(total - video.durationSeconds) > 1) {
+      errors.push(`Video ${video.id} durationSeconds ${video.durationSeconds} != scene total ${total}`);
+    }
+    let expectedStart = 0;
+    for (const segment of timeline) {
+      if (segment.start !== expectedStart) errors.push(`Video ${video.id} captions have a gap at ${segment.start}`);
+      if (segment.duration <= 0) errors.push(`Video ${video.id} scene ${segment.index} has non-positive duration`);
+      if (!segment.caption.trim()) errors.push(`Video ${video.id} scene ${segment.index} has empty caption`);
+      expectedStart = segment.end;
+    }
+    for (const scene of video.scenes) {
+      for (const text of sceneStrings(scene)) {
+        checkNoLatin(text, `video ${video.id} scene text`);
+      }
+    }
+  }
+
+  if (video.source.type === 'file') {
+    const dir = join(process.cwd(), 'public', 'videos');
+    const hasFile =
+      existsSync(join(dir, `${video.id}.mp4`)) || existsSync(join(dir, `${video.id}.webm`));
+    if (!hasFile) {
+      console.warn(`WARNING: video ${video.id} is a file source but no file was found in public/videos/`);
+    }
+  }
+
+  if (video.source.type === 'external') {
+    const embedUrl = (video.source as { embedUrl?: string }).embedUrl ?? '';
+    if (!embedUrl.startsWith('https://www.youtube-nocookie.com/embed/')) {
+      errors.push(`External video ${video.id} does not use a youtube-nocookie embed URL`);
+    }
+  }
+}
+if (videos.filter((v) => v.source.type === 'builtin').length < 36) {
+  errors.push('Fewer than 36 built-in videos in the catalog');
+}
+const presenterVideos = videos.filter(
+  (v) => v.source.type === 'builtin' && v.format === 'presenter',
+);
+if (presenterVideos.length < 30) {
+  errors.push(`Only ${presenterVideos.length} presenter videos, expected at least 30 (all skill series)`);
+}
+
+// --- presenter narration files & recording script ---
+for (const [manifestVideoId, scenes] of Object.entries(narrationManifest)) {
+  const video = videos.find((v) => v.id === manifestVideoId);
+  if (!video || video.format !== 'presenter') {
+    errors.push(`Narration manifest references non-presenter video ${manifestVideoId}`);
+    continue;
+  }
+  for (const [sceneId, info] of Object.entries(scenes)) {
+    if (!video.scenes.some((s) => s.id === sceneId)) {
+      errors.push(`Narration manifest references missing scene ${manifestVideoId}/${sceneId}`);
+    }
+    if (!(info.duration > 0)) {
+      errors.push(`Narration manifest ${manifestVideoId}/${sceneId} has no positive duration`);
+    }
+    const filePath = join(process.cwd(), 'public', info.src.replace(/^\//, ''));
+    if (!existsSync(filePath)) {
+      errors.push(`Narration manifest ${manifestVideoId}/${sceneId} file missing: ${info.src}`);
+    }
+  }
+}
+const narrationScriptPath = join(process.cwd(), 'scripts', 'build-narration.md');
+if (!existsSync(narrationScriptPath)) {
+  errors.push('Missing scripts/build-narration.md (presenter narration recording script)');
+} else {
+  const scriptText = readFileSync(narrationScriptPath, 'utf8');
+  for (const video of presenterVideos) {
+    for (const scene of video.scenes) {
+      const narration = scene.narration?.trim() ?? '';
+      if (narration.length > 0 && !scriptText.includes(narration)) {
+        errors.push(
+          `scripts/build-narration.md does not list narration for ${video.id} scene ${scene.id ?? scene.kind}`,
+        );
+      }
+    }
+  }
+}
+
+// --- mascot: bear everywhere, owl nowhere ---
+const owlWord = /\bowl\b/i;
+const binaryExt = /\.(mp3|m4a|mp4|webm|png|jpg|jpeg|gif|woff2?|ico)$/i;
+function scanForOwl(dir: string): void {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (owlWord.test(entry) || entry.includes('ינשוף')) {
+      errors.push(`Owl asset/name found: ${full}`);
+    }
+    if (statSync(full).isDirectory()) {
+      scanForOwl(full);
+    } else if (!binaryExt.test(entry)) {
+      const text = readFileSync(full, 'utf8');
+      if (owlWord.test(text) || text.includes('ינשוף')) {
+        errors.push(`Owl reference found in ${full}`);
+      }
+    }
+  }
+}
+scanForOwl(join(process.cwd(), 'src'));
+scanForOwl(join(process.cwd(), 'public'));
+const indexHtml = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
+if (owlWord.test(indexHtml) || indexHtml.includes('ינשוף')) {
+  errors.push('Owl reference found in index.html');
+}
+const mascotComponentPath = join(process.cwd(), 'src', 'components', 'Mascot.tsx');
+if (!existsSync(mascotComponentPath)) {
+  errors.push('Missing src/components/Mascot.tsx (shared bear component)');
+}
+const mascotPages: [string, RegExp][] = [
+  ['src/components/Layout.tsx', /<Mascot[\s/>]/],
+  ['src/pages/HomePage.tsx', /<Mascot[\s/>]/],
+  ['src/pages/NotFoundPage.tsx', /<Mascot[\s/>]/],
+  ['src/pages/VideosListPage.tsx', /<Mascot[\s/>]/],
+  ['src/pages/GamesHubPage.tsx', /<Mascot[\s/>]/],
+  ['src/pages/GamePage.tsx', /<Mascot[\s/>]/],
+  ['src/pages/PrintPage.tsx', /<Mascot[\s/>]/],
+  ['src/pages/VideoPrintPage.tsx', /<Mascot[\s/>]/],
+  ['src/components/VideoScenes.tsx', /<Mascot[\s/>]/],
+  ['src/components/VideoPlayer.tsx', /<Mascot[\s/>]/],
+  ['src/components/VideoThumb.tsx', /#a06a42/],
+];
+for (const [relative, pattern] of mascotPages) {
+  const full = join(process.cwd(), relative);
+  if (!existsSync(full) || !pattern.test(readFileSync(full, 'utf8'))) {
+    errors.push(`Bear mascot missing from ${relative}`);
+  }
+}
+if (!existsSync(join(process.cwd(), 'public', 'favicon.svg'))) {
+  errors.push('Missing public/favicon.svg (bear favicon)');
+}
+
+// --- §18/§25 answer audit: CONTRADICTORY fails, UNDERSPECIFIED warns ---
+const passageByIdForAudit = new Map(passages.map((p) => [p.id, p]));
+for (const question of questions) {
+  const outcome = auditQuestion(
+    question,
+    question.passageId ? passageByIdForAudit.get(question.passageId) : undefined,
+  );
+  if (outcome.verdict === 'CONTRADICTORY') {
+    errors.push(
+      `ANSWER AUDIT CONTRADICTORY question ${question.id} (${question.topicId}, ${outcome.solver}): ${outcome.problems.join('; ')}`,
+    );
+  } else if (outcome.verdict === 'UNDERSPECIFIED') {
+    console.warn(
+      `WARNING: §25 UNDERSPECIFIED question ${question.id} queued for repair (hidden from library, not deleted): ${outcome.problems.join('; ')}`,
+    );
+  }
+}
+for (const { videoId, question, passageText } of videoWorkedQuestions) {
+  const outcome = auditQuestion(
+    question,
+    question.passageId
+      ? passageByIdForAudit.get(question.passageId)
+      : passageText
+        ? { id: `video-passage-${videoId}`, title: '', text: passageText }
+        : undefined,
+  );
+  if (outcome.verdict === 'CONTRADICTORY') {
+    errors.push(
+      `ANSWER AUDIT CONTRADICTORY video ${videoId} worked example (${question.topicId}, ${outcome.solver}): ${outcome.problems.join('; ')}`,
+    );
+  } else if (outcome.verdict === 'UNDERSPECIFIED') {
+    console.warn(
+      `WARNING: §25 UNDERSPECIFIED video ${videoId} worked example queued for repair: ${outcome.problems.join('; ')}`,
+    );
+  }
+}
+// §25: the audit must never delete a question.
+for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/auditAnswers.ts']) {
+  const text = readFileSync(join(process.cwd(), relative), 'utf8');
+  if (/(questions|data\.questions)\s*\.\s*(splice|filter)\s*\(|\.delete\([^)]*question|questions\.length\s*=(?!=)/i.test(text)) {
+    errors.push(`§25: audit code in ${relative} contains a deletion operation on question data`);
+  }
+}
+
+// --- §19 games: honest mechanics, Karni-bank topics, audited questions ---
+{
+  const allowedMechanics = new Set(Object.keys(MECHANIC_ELEMENTS));
+  const allowedTopics = new Set([
+    'reading',
+    'arithmetic',
+    'verbal',
+    'sentences',
+    'wordproblems',
+    'series',
+    'figures',
+  ]);
+  const bankShapeKinds = new Set([
+    'circle',
+    'square',
+    'triangle',
+    'star',
+    'diamond',
+    'pentagon',
+    'hexagon',
+  ]);
+  const nameMechanicRules: [string, string][] = [
+    ['מירוץ', 'race'],
+    ['סולם', 'ladder'],
+    ['זוגות', 'memory'],
+  ];
+  for (const gameId of GAME_IDS as GameId[]) {
+    const meta = GAME_META[gameId];
+    const gameStrings = he.games.list[gameId];
+    if (!allowedMechanics.has(meta.mechanic)) {
+      errors.push(`Game ${gameId} has undeclared mechanic ${meta.mechanic}`);
+    }
+    if (meta.topics.length === 0) {
+      errors.push(`Game ${gameId} declares no Karni topics`);
+    }
+    for (const topic of meta.topics) {
+      if (!allowedTopics.has(topic)) {
+        errors.push(`Game ${gameId} declares non-Karni topic ${topic}`);
+      }
+    }
+    for (const [keyword, mechanic] of nameMechanicRules) {
+      if (gameStrings.name.includes(keyword) && meta.mechanic !== mechanic) {
+        errors.push(
+          `Game ${gameId} name "${gameStrings.name}" implies mechanic ${mechanic} but declares ${meta.mechanic}`,
+        );
+      }
+    }
+    for (const difficulty of [1, 2, 3] as const) {
+      if (gameId === 'memory') {
+        const deck = buildMemoryDeck(difficulty, 7);
+        if (deck.cards.length !== memoryPairCount(difficulty) * 2) {
+          errors.push(`Memory deck difficulty ${difficulty} has wrong card count`);
+        }
+        const byPair = new Map<number, string[]>();
+        for (const card of deck.cards) {
+          if (!bankShapeKinds.has(card.figure.cells[0]?.shapes[0]?.kind ?? '')) {
+            errors.push(`Memory deck card uses non-bank shape`);
+          }
+          byPair.set(card.pairId, [...(byPair.get(card.pairId) ?? []), JSON.stringify(card.figure)]);
+        }
+        for (const [pairId, figs] of byPair) {
+          if (figs.length !== 2 || figs[0] !== figs[1]) {
+            errors.push(`Memory pair ${pairId} difficulty ${difficulty} is not an identical pair`);
+          }
+        }
+        continue;
+      }
+      if (gameId === 'words') {
+        const partners = new Set([
+          ...SYNONYM_PAIRS.map((p) => p[1]),
+          ...ANTONYM_PAIRS.map((p) => p[1]),
+        ]);
+        const puzzles = buildWordPuzzles(difficulty, 7);
+        if (puzzles.length === 0) {
+          errors.push(`Words game difficulty ${difficulty} produced no puzzles`);
+        }
+        for (const puzzle of puzzles) {
+          if (!partners.has(puzzle.word)) {
+            errors.push(`Words puzzle word "${puzzle.word}" is not from the Karni verbal bank`);
+          }
+          if (!puzzle.hint.includes(puzzle.sourceWord)) {
+            errors.push(`Words puzzle hint does not name its source word`);
+          }
+        }
+        continue;
+      }
+      const raws = buildGameQuestions(gameId, difficulty, 7);
+      if (raws.length !== 10) {
+        errors.push(`Game ${gameId} difficulty ${difficulty} produced ${raws.length} questions, expected 10`);
+      }
+      for (const raw of raws) {
+        if (!meta.topics.includes(raw.topicId)) {
+          errors.push(
+            `Game ${gameId} drew ${raw.topicId} question outside its declared topics ${meta.topics.join(',')}`,
+          );
+        }
+        const outcome = auditQuestion({
+          id: `game-${gameId}-${difficulty}`,
+          topicId: raw.topicId,
+          track: 'stage-b',
+          difficulty: raw.difficulty,
+          stem: raw.stem,
+          passageId: raw.passageId,
+          figure: raw.figure,
+          options: raw.options,
+          correctIndex: raw.correctIndex,
+          explanation: raw.explanation,
+          relationLabel: raw.relationLabel,
+        });
+        if (outcome.status === 'fail') {
+          errors.push(
+            `Game ${gameId} question failed the §18 audit (${outcome.solver}): ${outcome.problems.join('; ')} — stem: ${raw.stem.slice(0, 60)}`,
+          );
+        }
+      }
+    }
+  }
+  const worldsGames = GAME_WORLDS.flatMap((w) => w.gameIds);
+  if (new Set(worldsGames).size !== GAME_IDS.length || worldsGames.length !== GAME_IDS.length) {
+    errors.push('Game worlds do not cover every game exactly once');
+  }
+  if (LEVEL_ORDER.length !== GAME_IDS.length * 3) {
+    errors.push(`Level order has ${LEVEL_ORDER.length} levels, expected ${GAME_IDS.length * 3}`);
+  }
+}
+
+// --- §20 (revised) games: immediate mark, auto-advance, no advance buttons,
+//     and no explanation or correct-option highlight before the end screen ---
+{
+  const engineFiles = [
+    'src/games/GenericGame.tsx',
+    'src/games/RaceGame.tsx',
+    'src/games/MemoryGame.tsx',
+    'src/games/WordsGame.tsx',
+  ];
+  for (const relative of engineFiles) {
+    const text = readFileSync(join(process.cwd(), relative), 'utf8');
+    if (text.includes('he.games.next') || text.includes('הבא')) {
+      errors.push(`§20: ${relative} contains a הבא (next) button`);
+    }
+    if (text.includes('he.games.resume') || text.includes('המשך')) {
+      errors.push(`§20: ${relative} contains a המשך (continue) button`);
+    }
+    if (text.includes('he.games.skipQuestion') || text.includes('דילוג')) {
+      errors.push(`§20: ${relative} contains a דילוג (skip) button`);
+    }
+    if (text.includes('feedback-box')) {
+      errors.push(`§20: ${relative} shows an explanation/feedback box during play`);
+    }
+    if (text.includes('buildStructuredExplanation')) {
+      errors.push(`§20: ${relative} builds explanations during play`);
+    }
+    if (!text.includes('answer-mark') && !text.includes('answer-feedback')) {
+      errors.push(`§20: ${relative} shows no immediate ✓/✗ mark after an answer`);
+    }
+  }
+  const gamePageText = readFileSync(join(process.cwd(), 'src', 'pages', 'GamePage.tsx'), 'utf8');
+  if (gamePageText.includes('he.games.next')) {
+    errors.push('§20: GamePage contains a הבא (next) button');
+  }
+  if (gamePageText.includes('onFeedback')) {
+    errors.push('§20: GamePage wires correctness feedback into games');
+  }
+  const gameReviewText = readFileSync(join(process.cwd(), 'src', 'games', 'GameReview.tsx'), 'utf8');
+  if (!gameReviewText.includes('game-review-item')) {
+    errors.push('§20: GameReview component is missing from the end screen');
+  }
+  const gamesConfig = readFileSync(join(process.cwd(), 'src', 'config', 'games.ts'), 'utf8');
+  if (!gamesConfig.includes('minMs: 800')) {
+    errors.push('§20: feedback delay floor (0.8s) missing from src/config/games.ts');
+  }
+}
+
+// --- §21 settings page: sidebar clean, no language selector, modal-gated reset ---
+{
+  const layoutText = readFileSync(join(process.cwd(), 'src', 'components', 'Layout.tsx'), 'utf8');
+  for (const label of ['קריינות קולית: ', 'צלילי משחק', 'קצב דיבור', 'איפוס התקדמות']) {
+    if (layoutText.includes(label)) {
+      errors.push(`§21: sidebar still contains removed control label "${label}"`);
+    }
+  }
+  if (!layoutText.includes('/settings')) {
+    errors.push('§21: sidebar has no הגדרות (settings) link');
+  }
+  const settingsPath = join(process.cwd(), 'src', 'pages', 'SettingsPage.tsx');
+  if (!existsSync(settingsPath)) {
+    errors.push('§21: SettingsPage.tsx is missing');
+  } else {
+    const settingsText = readFileSync(settingsPath, 'utf8');
+    // §22 supersedes §21 here: the settings page MUST contain the
+    // interface-language selector (exactly one).
+    const languageSelectors = settingsText.split('id="setting-language"').length - 1;
+    if (languageSelectors !== 1) {
+      errors.push(`§22: settings page must contain exactly one language selector, found ${languageSelectors}`);
+    }
+    if (!settingsText.includes('<Modal') || !settingsText.includes('setResetOpen(true)')) {
+      errors.push('§21: reset does not open the confirmation modal first');
+    }
+    const resetCalls = settingsText.split('resetProgress({').length - 1;
+    if (resetCalls !== 1) {
+      errors.push(`§21: resetProgress must be called exactly once (inside the modal), found ${resetCalls}`);
+    }
+  }
+}
+
+// --- §22 interface languages: key parity, dirs, scripts, review flags ---
+{
+  const translations: Record<string, Record<string, unknown>> = {
+    en: enStrings as Record<string, unknown>,
+    ar: arStrings as Record<string, unknown>,
+    ru: ruStrings as Record<string, unknown>,
+    fr: frStrings as Record<string, unknown>,
+    es: esStrings as Record<string, unknown>,
+  };
+  const expectedDirs: Record<string, string> = {
+    he: 'rtl',
+    en: 'ltr',
+    ar: 'rtl',
+    ru: 'ltr',
+    fr: 'ltr',
+    es: 'ltr',
+  };
+  function flattenKeys(value: unknown, prefix: string, out: Map<string, unknown>): void {
+    if (Array.isArray(value)) {
+      value.forEach((item, i) => flattenKeys(item, `${prefix}[${i}]`, out));
+    } else if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) {
+        flattenKeys(v, prefix ? `${prefix}.${k}` : k, out);
+      }
+    } else {
+      out.set(prefix, value);
+    }
+  }
+  const baseKeys = new Map<string, unknown>();
+  flattenKeys(heBase, '', baseKeys);
+
+  for (const lang of LANGUAGES) {
+    if (expectedDirs[lang.code] && lang.dir !== expectedDirs[lang.code]) {
+      errors.push(`§22: language ${lang.code} dir is ${lang.dir}, expected ${expectedDirs[lang.code]}`);
+    }
+    if (lang.code === 'he') continue;
+    const strings = translations[lang.code];
+    if (!strings) {
+      errors.push(`§22: language ${lang.code} is in the selector but its file is missing`);
+      continue;
+    }
+    if (!lang.reviewed) {
+      console.warn(`WARNING: §22 language ${lang.code} is marked reviewed: false`);
+    }
+    const flat = new Map<string, unknown>();
+    flattenKeys(strings, '', flat);
+    const missing = [...baseKeys.keys()].filter((key) => !flat.has(key));
+    if (missing.length > 0) {
+      console.warn(
+        `WARNING: §22 language ${lang.code} is missing ${missing.length} keys (falls back to Hebrew): ${missing.slice(0, 5).join(', ')}`,
+      );
+    }
+    for (const key of flat.keys()) {
+      if (!baseKeys.has(key)) {
+        errors.push(`§22: language ${lang.code} has unknown key ${key} (not in he.ts)`);
+      }
+    }
+    for (const [key, value] of flat) {
+      if (typeof value !== 'string') continue;
+      const rendered = value.replace(/\{[A-Za-z]+\}/g, '');
+      if ((lang.code === 'en' || lang.code === 'fr' || lang.code === 'es') && /[\u05D0-\u05EA]/.test(rendered)) {
+        errors.push(`§22: ${lang.code} string ${key} contains Hebrew letters`);
+      }
+      if ((lang.code === 'ar' || lang.code === 'ru') && /[A-Za-z]/.test(rendered)) {
+        errors.push(`§22: ${lang.code} string ${key} contains Latin letters`);
+      }
+    }
+  }
+  if (LANGUAGES.length !== 6) {
+    errors.push(`§22: expected 6 starter languages, found ${LANGUAGES.length}`);
+  }
+}
+
+// --- §23 profile circle, auth providers, client password hygiene ---
+{
+  const layoutText2 = readFileSync(join(process.cwd(), 'src', 'components', 'Layout.tsx'), 'utf8');
+  if (!layoutText2.includes('<ProfileButton')) {
+    errors.push('§23: profile circle button is missing from the header (Layout)');
+  }
+  if (!he.profile.aria.includes('פרופיל')) {
+    errors.push('§23: profile circle aria-label must be Hebrew ("פרופיל")');
+  }
+  const profileButtonText = readFileSync(
+    join(process.cwd(), 'src', 'components', 'ProfileButton.tsx'),
+    'utf8',
+  );
+  if (!profileButtonText.includes('profile-question-mark')) {
+    errors.push('§23: signed-out circle icon must contain the question-mark element');
+  }
+  for (const relative of ['src/auth/providers/ministry.ts', 'server/src/ministry.ts']) {
+    const text = readFileSync(join(process.cwd(), relative), 'utf8');
+    if (/https?:\/\//.test(text)) {
+      errors.push(`§23: ${relative} hard-codes a URL (configuration must come from env vars)`);
+    }
+    if (/client_?id\s*[:=]\s*['"`][^'"`]+['"`]/i.test(text)) {
+      errors.push(`§23: ${relative} hard-codes a client ID`);
+    }
+    const readsEnv = relative.startsWith('server')
+      ? text.includes('process.env')
+      : text.includes('import.meta.env');
+    if (!readsEnv) {
+      errors.push(`§23: ${relative} does not read configuration from environment variables`);
+    }
+  }
+  // No passwords stored on the client: scan client sources for storage of
+  // password values and for server-only hashing in the browser bundle.
+  const clientFiles: string[] = [];
+  const collectClient = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) collectClient(full);
+      else if (/\.(ts|tsx)$/.test(entry)) clientFiles.push(full);
+    }
+  };
+  collectClient(join(process.cwd(), 'src'));
+  for (const file of clientFiles) {
+    const text = readFileSync(file, 'utf8');
+    if (/\bscrypt\b/.test(text)) {
+      errors.push(`§23: server-only password hashing found in client file ${file}`);
+    }
+    if (/(localStorage|setJSON|setItem)[^\n]*password/i.test(text)) {
+      errors.push(`§23: password appears to be stored on the client in ${file}`);
+    }
+    if (/console\.log[^\n]*password/i.test(text)) {
+      errors.push(`§23: password appears in a log call in ${file}`);
+    }
+  }
+  if (!existsSync(join(process.cwd(), 'server', 'src', 'app.ts'))) {
+    errors.push('§23: standalone auth server is missing (server/src/app.ts)');
+  }
+  const avatarDir = join(process.cwd(), 'src', 'assets', 'avatars');
+  const avatarCount = existsSync(avatarDir)
+    ? readdirSync(avatarDir).filter((f) => f.endsWith('.svg')).length
+    : 0;
+  if (avatarCount < 12) {
+    errors.push(`§23: expected at least 12 avatars in src/assets/avatars, found ${avatarCount}`);
+  }
+}
+
+// --- §24 sidebar on the physical right, profile top-left ---
+{
+  const css = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');
+  const blockAfter = (marker: string, fromIndex = 0): string => {
+    const at = css.indexOf(marker, fromIndex);
+    if (at < 0) return '';
+    const open = css.indexOf('{', at);
+    const close = css.indexOf('}', open);
+    return close > open ? css.slice(open + 1, close) : '';
+  };
+  const sidebarBase = blockAfter('.sidebar {');
+  if (!sidebarBase.includes('right: 0') || sidebarBase.includes('left: 0')) {
+    errors.push('§24: sidebar must use physical right positioning (right: 0, no left: 0)');
+  }
+  const mainColumnBase = blockAfter('.main-column {');
+  if (!mainColumnBase.includes('margin-right: var(--sidebar-width)')) {
+    errors.push('§24: content area must have margin-right equal to the sidebar width on desktop');
+  }
+  const mobileAt = css.indexOf('@media (max-width: 899px)');
+  const mobileSidebar = mobileAt >= 0 ? blockAfter('.sidebar {', mobileAt) : '';
+  if (!mobileSidebar.includes('right: 0') || !mobileSidebar.includes('translateX(105%)')) {
+    errors.push('§24: mobile drawer must slide in from the right edge (right: 0 + translateX(105%))');
+  }
+  const profileBlock = blockAfter('.topbar-profile {');
+  if (!profileBlock.includes('margin-right: auto') || profileBlock.includes('margin-left: auto')) {
+    errors.push('§24: profile circle must sit at the physical top-left (margin-right: auto)');
+  }
+  const printAt = css.indexOf('@media print');
+  const printSegment = printAt >= 0 ? css.slice(printAt, printAt + 800) : '';
+  if (!printSegment.includes('.sidebar')) {
+    errors.push('§24: print views must hide the sidebar');
+  }
+  const layoutText24 = readFileSync(join(process.cwd(), 'src', 'components', 'Layout.tsx'), 'utf8');
+  if (!layoutText24.includes('drawer-close-btn')) {
+    errors.push('§24: mobile drawer close button is missing');
+  }
+}
+
+// --- minimum stage font sizes at a 360px stage width ---
+const cssText = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');
+function cssMinFontPx(selector: string): number | null {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = cssText.match(
+    new RegExp(`${escaped}\\s*\\{[^}]*?font-size:\\s*clamp\\((\\d+)px`),
+  );
+  return match ? Number(match[1]) : null;
+}
+const fontChecks: [string, number][] = [
+  ['.scene-list', 20],
+  ['.video-captions', 20],
+  ['.presenter-bubble', 20],
+  ['.scene h3', 26],
+];
+for (const [selector, minimum] of fontChecks) {
+  const actual = cssMinFontPx(selector);
+  if (actual === null || actual < minimum) {
+    errors.push(`CSS ${selector} minimum font size ${actual ?? 'none'} is below ${minimum}px at phone width`);
+  }
+}
+
+if (errors.length > 0) {
+  console.error(`VALIDATION FAILED (${errors.length} errors):`);
+  for (const e of errors.slice(0, 100)) console.error(` - ${e}`);
+  process.exit(1);
+}
+
+console.log(
+  `VALIDATION PASSED: ${questions.length} questions, ${passages.length} passages, ${quizzes.length} quizzes (${sheets.length} sheets, ${quizzes.length - sheets.length} exams), balance ${balance.join('/')}`,
+);

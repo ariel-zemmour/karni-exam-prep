@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="דובי ידידותי">
+  <ellipse cx="100" cy="168" rx="56" ry="40" fill="#8b5e3c"/>
+  <ellipse cx="100" cy="172" rx="32" ry="26" fill="#f3d9b8"/>
+  <ellipse cx="42" cy="140" rx="13" ry="26" fill="#8b5e3c" transform="rotate(18 42 140)"/>
+  <ellipse cx="158" cy="140" rx="13" ry="26" fill="#8b5e3c" transform="rotate(-18 158 140)"/>
+  <circle cx="46" cy="56" r="27" fill="#8b5e3c"/>
+  <circle cx="154" cy="56" r="27" fill="#8b5e3c"/>
+  <circle cx="46" cy="56" r="13" fill="#d9a066"/>
+  <circle cx="154" cy="56" r="13" fill="#d9a066"/>
+  <circle cx="100" cy="104" r="68" fill="#a06a42"/>
+  <ellipse cx="100" cy="132" rx="34" ry="24" fill="#f3d9b8"/>
+  <ellipse cx="100" cy="121" rx="10" ry="7" fill="#3b2416"/>
+  <path class="bear-mouth" d="M84 138 Q100 152 116 138" fill="none" stroke="#3b2416" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="72" cy="96" r="6" fill="#241d4f"/>
+  <circle cx="128" cy="96" r="6" fill="#241d4f"/>
+  <circle cx="74" cy="94" r="2" fill="#ffffff"/>
+  <circle cx="130" cy="94" r="2" fill="#ffffff"/>
+</svg>

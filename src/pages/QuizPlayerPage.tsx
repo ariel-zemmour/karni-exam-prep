@@ -1,0 +1,493 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import Confetti from '../components/Confetti';
+import Modal from '../components/Modal';
+import QuestionCard, { OPTION_LETTERS } from '../components/QuestionCard';
+import { topicName, trackName } from '../config/exam';
+import type { TopicId } from '../config/exam';
+import { getGroups, getQuiz, getQuizQuestions } from '../data/content';
+import { format, he } from '../i18n/he';
+import { computeDomainBreakdown } from '../lib/domains';
+import { buildPassageNarrationText } from '../lib/explanation';
+import NarrateButton from '../components/NarrateButton';
+import { countCorrect, formatClock, percent, scoreBand } from '../lib/scoring';
+import {
+  getQuizProgress,
+  recordQuizResult,
+  saveQuizProgress,
+  setResume,
+} from '../lib/storage';
+import type { Question } from '../types';
+import NotFoundPage from './NotFoundPage';
+
+const PAGE_SIZE = 10;
+
+interface VisibleItem {
+  question: Question;
+  number: number;
+  passage?: { title: string; text: string };
+}
+
+export default function QuizPlayerPage() {
+  const { id } = useParams();
+  const location = useLocation();
+  const quiz = id ? getQuiz(id) : undefined;
+
+  const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const onlyMistakes = searchParams.get('only') === '1';
+  const withClock = searchParams.get('clock') === '1';
+
+  const playerKey = quiz ? (onlyMistakes ? `practice-${quiz.id}` : quiz.id) : 'unknown';
+
+  const allQuestions = useMemo<Question[]>(() => {
+    if (!quiz) return [];
+    const full = getQuizQuestions(quiz);
+    if (!onlyMistakes) return full;
+    const saved = getQuizProgress(quiz.id);
+    return full.filter((q) => saved.answers[q.id] !== q.correctIndex);
+  }, [quiz, onlyMistakes]);
+
+  const isExam = quiz?.kind === 'exam' && !onlyMistakes;
+
+  const [answers, setAnswers] = useState<Record<string, number>>(() => {
+    if (!quiz) return {};
+    return { ...getQuizProgress(playerKey).answers };
+  });
+  const [flagged, setFlagged] = useState<string[]>(() => {
+    if (!quiz) return [];
+    return [...getQuizProgress(playerKey).flagged];
+  });
+  const [hadSavedAnswers] = useState<boolean>(() => {
+    if (!quiz) return false;
+    return Object.keys(getQuizProgress(playerKey).answers).length > 0;
+  });
+  const [checked, setChecked] = useState(false);
+  const [page, setPage] = useState(0);
+  const [unansweredOpen, setUnansweredOpen] = useState(false);
+  const [timeUpOpen, setTimeUpOpen] = useState(false);
+  const [clockOn, setClockOn] = useState(withClock && quiz?.kind === 'exam' && !onlyMistakes);
+  const [secondsLeft, setSecondsLeft] = useState(() => (quiz?.timeLimitMinutes ?? 70) * 60);
+  const [elapsedSeconds, setElapsedSeconds] = useState<number | null>(null);
+  const startedAtRef = useRef<number>(Date.now());
+
+  const totalPages = isExam ? Math.max(1, Math.ceil(allQuestions.length / PAGE_SIZE)) : 1;
+
+  useEffect(() => {
+    setPage(0);
+  }, [onlyMistakes]);
+
+  // Reset local state when switching between the full quiz and mistakes-only practice.
+  useEffect(() => {
+    const progress = getQuizProgress(playerKey);
+    setAnswers({ ...progress.answers });
+    setFlagged([...progress.flagged]);
+    setChecked(false);
+    setPage(0);
+    setElapsedSeconds(null);
+    startedAtRef.current = Date.now();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playerKey]);
+
+  // Autosave answers/flags + resume pointer.
+  useEffect(() => {
+    if (!quiz || checked) return;
+    saveQuizProgress(playerKey, { answers, flagged, checked: false });
+    if (!onlyMistakes) setResume({ kind: quiz.kind, id: quiz.id, ts: Date.now() });
+  }, [answers, flagged, checked, quiz, playerKey, onlyMistakes]);
+
+  // Exam countdown.
+  useEffect(() => {
+    if (!clockOn || checked || timeUpOpen) return;
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          setTimeUpOpen(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [clockOn, checked, timeUpOpen]);
+
+  if (!quiz) return <NotFoundPage />;
+
+  const answeredCount = allQuestions.filter((q) => answers[q.id] !== undefined).length;
+  const unansweredCount = allQuestions.length - answeredCount;
+  const correctCount = countCorrect(answers, allQuestions);
+  const resultPercent = percent(correctCount, allQuestions.length);
+  const band = scoreBand(resultPercent);
+
+  const groupsByQuestionId = new Map<string, { title: string; text: string }>();
+  if (!onlyMistakes && !isExam) {
+    for (const group of getGroups(quiz)) {
+      if (group.passage) {
+        for (const q of group.questions) {
+          groupsByQuestionId.set(q.id, group.passage);
+        }
+      }
+    }
+  } else if (!onlyMistakes && isExam) {
+    for (const group of getGroups(quiz)) {
+      if (group.passage) {
+        for (const q of group.questions) {
+          groupsByQuestionId.set(q.id, group.passage);
+        }
+      }
+    }
+  }
+
+  const pageQuestions = isExam
+    ? allQuestions.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE)
+    : allQuestions;
+
+  const visibleItems: VisibleItem[] = pageQuestions.map((question, i) => ({
+    question,
+    number: isExam ? page * PAGE_SIZE + i + 1 : i + 1,
+    passage: groupsByQuestionId.get(question.id),
+  }));
+
+  const selectAnswer = (questionId: string, optionIndex: number) => {
+    if (checked) return;
+    setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
+  };
+
+  const toggleFlag = (questionId: string) => {
+    setFlagged((prev) =>
+      prev.includes(questionId) ? prev.filter((x) => x !== questionId) : [...prev, questionId],
+    );
+  };
+
+  const doCheck = () => {
+    setChecked(true);
+    setUnansweredOpen(false);
+    setTimeUpOpen(false);
+    setElapsedSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
+    saveQuizProgress(playerKey, { answers, flagged, checked: true });
+    if (!onlyMistakes) recordQuizResult(quiz.id, resultPercent);
+  };
+
+  const tryAgain = () => {
+    setAnswers({});
+    setFlagged([]);
+    setChecked(false);
+    setPage(0);
+    setElapsedSeconds(null);
+    startedAtRef.current = Date.now();
+    saveQuizProgress(playerKey, { answers: {}, flagged: [], checked: false });
+    if (isExam && withClock) {
+      setClockOn(true);
+      setSecondsLeft((quiz.timeLimitMinutes ?? 70) * 60);
+    }
+  };
+
+  const onCheckClick = () => {
+    if (unansweredCount > 0) {
+      setUnansweredOpen(true);
+    } else {
+      doCheck();
+    }
+  };
+
+  const breakdown = (() => {
+    const map = new Map<string, { correct: number; total: number }>();
+    for (const q of allQuestions) {
+      const entry = map.get(q.topicId) ?? { correct: 0, total: 0 };
+      entry.total += 1;
+      if (answers[q.id] === q.correctIndex) entry.correct += 1;
+      map.set(q.topicId, entry);
+    }
+    return [...map.entries()];
+  })();
+
+  const mistakes = allQuestions.filter((q) => answers[q.id] !== q.correctIndex);
+  const printPath =
+    quiz.kind === 'exam' ? `/exams/${quiz.id}/print` : `/review/${quiz.id}/print`;
+  const listPath = quiz.kind === 'exam' ? '/exams' : '/review';
+  const onLastPage = !isExam || page >= totalPages - 1;
+
+  const jumpToQuestion = (index: number) => {
+    const targetPage = Math.floor(index / PAGE_SIZE);
+    setPage(targetPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div>
+      <p>
+        <Link to={quiz.kind === 'exam' ? `/exams/${quiz.id}` : `/review/${quiz.id}`}>
+          ← {quiz.title}
+        </Link>{' '}
+        · {quiz.id.startsWith('sheet-combined') ? he.review.domainsPill : trackName(quiz.track)}
+        {onlyMistakes ? ` · ${he.quiz.practiceMistakes}` : ''}
+      </p>
+      <h1 className="page-title">{quiz.title}</h1>
+
+      {hadSavedAnswers && !checked ? (
+        <div className="resume-notice" role="status">
+          💾 {he.quiz.resumeNotice}
+        </div>
+      ) : null}
+
+      <div className="quiz-sticky-bar" aria-live="polite">
+        <span>{format(he.quiz.answeredOf, { answered: answeredCount, total: allQuestions.length })}</span>
+        <div className="progress-track" aria-hidden="true">
+          <div
+            className="progress-fill"
+            style={{
+              width: `${allQuestions.length ? Math.round((answeredCount / allQuestions.length) * 100) : 0}%`,
+            }}
+          />
+        </div>
+        {isExam && clockOn && !checked ? (
+          <span>⏱️ {format(he.quiz.timeLeft, { time: formatClock(secondsLeft) })}</span>
+        ) : null}
+        {isExam ? (
+          <span>
+            {format(he.quiz.unansweredSummary, { n: unansweredCount })} ·{' '}
+            {format(he.quiz.flaggedSummary, { n: flagged.length })}
+          </span>
+        ) : null}
+      </div>
+
+      {checked ? (
+        <section className="card results-card" aria-live="polite">
+          <Confetti active={resultPercent >= 70} />
+          <h2>{he.quiz.results}</h2>
+          <div className="results-percent">{format(he.quiz.percent, { n: resultPercent })}</div>
+          <p>{format(he.quiz.correctOf, { correct: correctCount, total: allQuestions.length })}</p>
+          <p>
+            <strong>{he.quiz.scoreBand[band]}</strong>
+          </p>
+          {quiz.kind === 'review'
+            ? (() => {
+                const b = computeDomainBreakdown(allQuestions, answers);
+                return (
+                  <p>
+                    <strong>
+                      {format(he.domains.breakdown, {
+                        qCorrect: b.quantitative.correct,
+                        qTotal: b.quantitative.total,
+                        vCorrect: b.verbal.correct,
+                        vTotal: b.verbal.total,
+                        fCorrect: b.figural.correct,
+                        fTotal: b.figural.total,
+                      })}
+                    </strong>
+                  </p>
+                );
+              })()
+            : null}
+          {elapsedSeconds !== null ? (
+            <p>
+              {he.quiz.timeTaken}: {formatClock(elapsedSeconds)}
+            </p>
+          ) : null}
+          {isExam ? (
+            <div style={{ textAlign: 'start', marginTop: 16 }}>
+              <h3>{he.quiz.breakdown}</h3>
+              {breakdown.map(([topicId, entry]) => {
+                const pct = percent(entry.correct, entry.total);
+                return (
+                  <div key={topicId} className="breakdown-row">
+                    <span>{topicName(topicId as TopicId)}</span>
+                    <div className="progress-track">
+                      <div className="progress-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                    <span>{pct}%</span>
+                  </div>
+                );
+              })}
+              <h3>{he.quiz.mistakesTitle}</h3>
+              {mistakes.length === 0 ? (
+                <p>{he.quiz.noMistakes}</p>
+              ) : (
+                <ul>
+                  {mistakes.map((q) => (
+                    <li key={q.id}>
+                      {topicName(q.topicId)}: {q.stem}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : null}
+          <p>{he.quiz.lockedNotice}</p>
+          <div className="results-actions">
+            <button type="button" className="button primary" onClick={tryAgain}>
+              ↻ {he.common.tryAgain}
+            </button>
+            {mistakes.length > 0 ? (
+              <Link className="button" to={`${location.pathname}?only=1`}>
+                {he.quiz.practiceMistakes}
+              </Link>
+            ) : null}
+            <Link className="button" to={printPath}>
+              🖨️ {he.quiz.printResults}
+            </Link>
+            <Link className="button" to={listPath}>
+              ← {he.common.backToList}
+            </Link>
+          </div>
+        </section>
+      ) : null}
+
+      {visibleItems.map((item, idx) => {
+        const showPassage =
+          item.passage &&
+          (idx === 0 || visibleItems[idx - 1].passage?.title !== item.passage.title);
+        return (
+          <div key={item.question.id}>
+            {showPassage && item.passage ? (
+              <section className="card passage-card">
+                <h2>📖 {item.passage.title}</h2>
+                <p className="passage-text">{item.passage.text}</p>
+                <NarrateButton
+                  text={buildPassageNarrationText(item.passage.title, item.passage.text)}
+                  label={he.narration.readPassage}
+                />
+              </section>
+            ) : null}
+            <QuestionCard
+              question={item.question}
+              number={item.number}
+              selected={answers[item.question.id]}
+              onSelect={(optionIndex) => selectAnswer(item.question.id, optionIndex)}
+              locked={checked}
+              flagged={flagged.includes(item.question.id)}
+              onToggleFlag={isExam && !checked ? () => toggleFlag(item.question.id) : undefined}
+            />
+          </div>
+        );
+      })}
+
+      {isExam && !checked ? (
+        <section className="card">
+          <h2>{he.quiz.navigator}</h2>
+          <div className="navigator">
+            {allQuestions.map((q, index) => {
+              const state = answers[q.id] !== undefined ? 'answered' : '';
+              const current = page === Math.floor(index / PAGE_SIZE) ? 'current' : '';
+              const flaggedCell = flagged.includes(q.id) ? 'flagged-cell' : '';
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  className={`${state} ${current} ${flaggedCell}`.trim()}
+                  aria-label={`${format(he.quiz.questionNumber, { n: index + 1 })} – ${
+                    answers[q.id] !== undefined ? he.quiz.answered : he.quiz.unanswered
+                  }`}
+                  onClick={() => jumpToQuestion(index)}
+                >
+                  {index + 1}
+                </button>
+              );
+            })}
+          </div>
+          <div className="pager-row">
+            <button
+              type="button"
+              className="button"
+              disabled={page <= 0}
+              onClick={() => {
+                setPage((p) => Math.max(0, p - 1));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              ← {he.quiz.prevPage}
+            </button>
+            <span>{format(he.quiz.pageOf, { page: page + 1, pages: totalPages })}</span>
+            <button
+              type="button"
+              className="button"
+              disabled={page >= totalPages - 1}
+              onClick={() => {
+                setPage((p) => Math.min(totalPages - 1, p + 1));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              {he.quiz.nextPage} ←
+            </button>
+          </div>
+          <p>
+            {unansweredCount === 0 ? he.quiz.allAnswered : format(he.quiz.unansweredSummary, { n: unansweredCount })}
+            {' · '}
+            {format(he.quiz.flaggedSummary, { n: flagged.length })}
+          </p>
+          {onLastPage ? (
+            <button type="button" className="button primary" onClick={onCheckClick}>
+              ✓ {he.quiz.checkAnswers}
+            </button>
+          ) : null}
+        </section>
+      ) : null}
+
+      {!isExam && !checked ? (
+        <div className="pager-row">
+          <span>{format(he.quiz.answeredOf, { answered: answeredCount, total: allQuestions.length })}</span>
+          <button type="button" className="button primary" onClick={onCheckClick}>
+            ✓ {he.quiz.checkAnswers}
+          </button>
+        </div>
+      ) : null}
+
+      <Modal
+        open={unansweredOpen}
+        title={he.quiz.unansweredTitle}
+        onClose={() => setUnansweredOpen(false)}
+        footer={
+          <>
+            <button type="button" className="button primary" onClick={() => setUnansweredOpen(false)}>
+              {he.quiz.backToComplete}
+            </button>
+            <button type="button" className="button" onClick={doCheck}>
+              {he.quiz.checkAnyway}
+            </button>
+          </>
+        }
+      >
+        <p>{format(he.quiz.unansweredBody, { n: unansweredCount })}</p>
+        {isExam ? (
+          <p>
+            {format(he.quiz.unansweredSummary, { n: unansweredCount })} ·{' '}
+            {format(he.quiz.flaggedSummary, { n: flagged.length })}
+          </p>
+        ) : null}
+      </Modal>
+
+      <Modal
+        open={timeUpOpen}
+        title={he.quiz.timeUpTitle}
+        onClose={() => {
+          setTimeUpOpen(false);
+          setClockOn(false);
+        }}
+        footer={
+          <>
+            <button
+              type="button"
+              className="button primary"
+              onClick={() => {
+                setTimeUpOpen(false);
+                setClockOn(false);
+              }}
+            >
+              {he.quiz.continuePractice}
+            </button>
+            <button type="button" className="button" onClick={doCheck}>
+              {he.quiz.checkNow}
+            </button>
+          </>
+        }
+      >
+        <p>{he.quiz.timeUpBody}</p>
+      </Modal>
+
+      {/* Keep letter helper referenced for screen-reader text in results */}
+      <span className="no-print" hidden>
+        {OPTION_LETTERS.join(' ')}
+      </span>
+    </div>
+  );
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="דובי חושב">
+  <ellipse cx="100" cy="168" rx="56" ry="40" fill="#8b5e3c"/>
+  <ellipse cx="100" cy="172" rx="32" ry="26" fill="#f3d9b8"/>
+  <ellipse cx="42" cy="142" rx="13" ry="25" fill="#8b5e3c" transform="rotate(18 42 142)"/>
+  <ellipse cx="156" cy="146" rx="12" ry="22" fill="#8b5e3c" transform="rotate(-30 156 146)"/>
+  <circle cx="46" cy="56" r="27" fill="#8b5e3c"/>
+  <circle cx="154" cy="56" r="27" fill="#8b5e3c"/>
+  <circle cx="46" cy="56" r="13" fill="#d9a066"/>
+  <circle cx="154" cy="56" r="13" fill="#d9a066"/>
+  <circle cx="100" cy="104" r="68" fill="#a06a42"/>
+  <ellipse cx="100" cy="132" rx="34" ry="24" fill="#f3d9b8"/>
+  <ellipse cx="100" cy="121" rx="10" ry="7" fill="#3b2416"/>
+  <ellipse class="bear-mouth" cx="112" cy="144" rx="6" ry="4.5" fill="#3b2416"/>
+  <ellipse cx="126" cy="152" rx="13" ry="10" fill="#a06a42" transform="rotate(-18 126 152)"/>
+  <circle cx="72" cy="96" r="6" fill="#241d4f"/>
+  <circle cx="130" cy="94" r="6" fill="#241d4f"/>
+  <path d="M62 82 Q72 76 82 81" fill="none" stroke="#3b2416" stroke-width="4" stroke-linecap="round"/>
+  <path d="M118 80 Q130 74 140 80" fill="none" stroke="#3b2416" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="74" cy="94" r="2" fill="#ffffff"/>
+  <circle cx="132" cy="92" r="2" fill="#ffffff"/>
+</svg>

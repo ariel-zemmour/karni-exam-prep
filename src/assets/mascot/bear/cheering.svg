@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="דובי שמח">
+  <ellipse cx="100" cy="170" rx="56" ry="38" fill="#8b5e3c"/>
+  <ellipse cx="100" cy="174" rx="32" ry="24" fill="#f3d9b8"/>
+  <ellipse cx="38" cy="108" rx="13" ry="28" fill="#8b5e3c" transform="rotate(38 38 108)"/>
+  <ellipse cx="162" cy="108" rx="13" ry="28" fill="#8b5e3c" transform="rotate(-38 162 108)"/>
+  <circle cx="46" cy="56" r="27" fill="#8b5e3c"/>
+  <circle cx="154" cy="56" r="27" fill="#8b5e3c"/>
+  <circle cx="46" cy="56" r="13" fill="#d9a066"/>
+  <circle cx="154" cy="56" r="13" fill="#d9a066"/>
+  <circle cx="100" cy="104" r="68" fill="#a06a42"/>
+  <ellipse cx="100" cy="132" rx="34" ry="24" fill="#f3d9b8"/>
+  <ellipse cx="100" cy="121" rx="10" ry="7" fill="#3b2416"/>
+  <ellipse class="bear-mouth" cx="100" cy="143" rx="11" ry="8" fill="#3b2416"/>
+  <path d="M60 98 Q72 86 84 98" fill="none" stroke="#241d4f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M116 98 Q128 86 140 98" fill="none" stroke="#241d4f" stroke-width="5" stroke-linecap="round"/>
+</svg>

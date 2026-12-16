@@ -1,0 +1,145 @@
+/**
+ * Single source of truth for the exam structure, tracks and topics.
+ * Change the target age, grade level and topic list here.
+ */
+
+export type TrackId = 'stage-a' | 'stage-b';
+
+export interface TopicConfig {
+  id: TopicId;
+  name: string;
+  description: string;
+  icon: string;
+  color: string;
+}
+
+export type TopicId = 'reading' | 'arithmetic' | 'verbal' | 'sentences' | 'wordproblems' | 'series' | 'figures' | 'logic';
+
+export interface TrackConfig {
+  id: TrackId;
+  name: string;
+  shortName: string;
+  description: string;
+}
+
+export const examConfig = {
+  siteName: 'מתכוננים למבחן קרני',
+  tagline: 'תרגול מתקדם לקראת מבחן הכניסה לחטיבה',
+  targetAgeLabel: 'גילאי 11–13',
+  gradesLabel: 'כיתות ו׳–ז׳',
+  questionCountPerExam: 100,
+  defaultExamMinutes: 90,
+
+  tracks: [
+    {
+      id: 'stage-a',
+      name: 'קריאה ומתמטיקה',
+      shortName: 'קריאה ומתמטיקה',
+      description: 'הבנת הנקרא ברמה גבוהה ומתמטיקה של כיתות ה׳–ו׳: שברים, אחוזים, משוואות וגאומטרייה.',
+    },
+    {
+      id: 'stage-b',
+      name: 'חשיבה מתקדמת',
+      shortName: 'חשיבה מתקדמת',
+      description: 'מבחן הכניסה לחטיבה: אנלוגיות, השלמת משפטים, בעיות מילוליות, סדרות חשבוניות וסדרות צורניות ברמת כיתה ו׳.',
+    },
+  ] as TrackConfig[],
+
+  topics: [
+    {
+      id: 'reading',
+      name: 'הבנת הנקרא',
+      description: 'קטעי קריאה מגוונים ברמה גבוהה: הסקה, אוצר מילים וניתוח טקסט.',
+      icon: '📖',
+      color: 'var(--topic-reading)',
+    },
+    {
+      id: 'arithmetic',
+      name: 'מתמטיקה',
+      description: 'שברים, מספרים עשרוניים, אחוזים והפכיהם, משוואות, ממוצעים, הסתברות וגאומטרייה.',
+      icon: '🔢',
+      color: 'var(--topic-math)',
+    },
+    {
+      id: 'verbal',
+      name: 'אנלוגיות מילוליות',
+      description: 'זיהוי קשר בין זוגות מילים, אוצר מילים, נרדפים והפכים, ויוצא דופן.',
+      icon: '💬',
+      color: 'var(--topic-verbal)',
+    },
+    {
+      id: 'sentences',
+      name: 'השלמת משפטים',
+      description: 'משפטים מורכבים בקישוריות, סיבה ותוצאה, ניגוד והסקה.',
+      icon: '✏️',
+      color: 'var(--topic-sentence)',
+    },
+    {
+      id: 'wordproblems',
+      name: 'בעיות מילוליות',
+      description: 'בעיות רב־שלביות: יחס, אחוזים, מהירות ומרחק, ממוצעים ומחירים.',
+      icon: '🧮',
+      color: 'var(--topic-math)',
+    },
+    {
+      id: 'series',
+      name: 'סדרות חשבוניות',
+      description: 'חוקיות מורכבת: כפל וחילוק, חוקים משולבים, מספרים ראשוניים וריבועים.',
+      icon: '📈',
+      color: 'var(--topic-series)',
+    },
+    {
+      id: 'figures',
+      name: 'סדרות צורניות',
+      description: 'מטריצות, סדרות צורניות, סיבוב ושיקוף, קיפולי נייר ורשתות קובייה.',
+      icon: '🔷',
+      color: 'var(--topic-shape)',
+    },
+    {
+      id: 'logic',
+      name: 'הגיון וחשיבה',
+      description: 'הסקה לוגית, סידור ודירוג על סמך רמזים חלקיים.',
+      icon: '🧠',
+      color: 'var(--topic-logic)',
+    },
+  ] as TopicConfig[],
+
+  /** Composition of a full exam per track (question counts). */
+  examComposition: {
+    'stage-a': [
+      { topicId: 'reading' as TopicId, count: 40 },
+      { topicId: 'arithmetic' as TopicId, count: 60 },
+    ],
+    'stage-b': [
+      { topicId: 'verbal' as TopicId, count: 20 },
+      { topicId: 'sentences' as TopicId, count: 20 },
+      { topicId: 'wordproblems' as TopicId, count: 20 },
+      { topicId: 'series' as TopicId, count: 20 },
+      { topicId: 'figures' as TopicId, count: 20 },
+    ],
+  } satisfies Record<TrackId, { topicId: TopicId; count: number }[]>,
+
+  /** Chapters used when building review sheets, per track. */
+  trackChapters: {
+    'stage-a': ['reading', 'arithmetic'] as TopicId[],
+    'stage-b': ['verbal', 'sentences', 'wordproblems', 'series', 'figures'] as TopicId[],
+  } satisfies Record<TrackId, TopicId[]>,
+
+  levels: [
+    { value: 1, name: 'רמה 1', short: 'קל' },
+    { value: 2, name: 'רמה 2', short: 'בינוני' },
+    { value: 3, name: 'רמה 3', short: 'מאתגר' },
+  ],
+
+  storage: {
+    prefix: 'karni.v1.',
+  },
+} as const;
+
+export function topicName(topicId: TopicId): string {
+  return examConfig.topics.find((t) => t.id === topicId)?.name ?? topicId;
+}
+
+export function trackName(trackId: TrackId): string {
+  return examConfig.tracks.find((t) => t.id === trackId)?.name ?? trackId;
+}
