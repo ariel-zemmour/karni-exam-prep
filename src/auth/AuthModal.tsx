@@ -122,18 +122,14 @@ export default function AuthModal({ open, onClose, onSignedIn }: AuthModalProps)
           <button type="button" className="button auth-option" onClick={() => { setView('signup'); setError(null); }}>
             📬 {he.profile.emailSignUp}
           </button>
-          <button
-            type="button"
-            className="button auth-option"
-            disabled={!ministryConfigured}
-            onClick={() => void handleMinistry()}
-          >
-            🏛️ {he.profile.ministry}
-          </button>
-          {!ministryConfigured ? (
-            <p className="field-hint" role="note">
-              {he.profile.ministryNotConfigured}
-            </p>
+          {ministryConfigured ? (
+            <button
+              type="button"
+              className="button auth-option"
+              onClick={() => void handleMinistry()}
+            >
+              🏛️ {he.profile.ministry}
+            </button>
           ) : null}
           <button type="button" className="button auth-option" onClick={onClose}>
             👤 {he.profile.continueWithout}

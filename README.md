@@ -392,7 +392,8 @@ Build-time configuration:
 - `MINISTRY_CLIENT_ID`, `MINISTRY_REDIRECT_URL`, `MINISTRY_AUTHORIZE_URL`,
   `MINISTRY_TOKEN_URL`, `MINISTRY_USERINFO_URL` — the owner fills these
   in after agreeing with the Ministry; until all are set, the Ministry
-  button stays visible but disabled with a Hebrew notice. Nothing is
+  option is not rendered at all (§26 — no status text in the UI; a
+  single dev-only console warning is logged instead). Nothing is
   hard-coded.
 - Server: `PORT`, `AUTH_DB_PATH`, `AUTH_OUTBOX_PATH`, `PUBLIC_BASE_URL`,
   `ALLOWED_ORIGIN`.

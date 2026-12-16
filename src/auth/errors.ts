@@ -23,8 +23,6 @@ export function authErrorText(error: unknown): string {
         return he.profile.pictureTooLarge;
       case 'token_invalid':
         return he.profile.verifyFailed;
-      case 'ministry_not_configured':
-        return he.profile.ministryNotConfigured;
       case 'unauthorized':
         return he.profile.wrongCredentials;
       default:

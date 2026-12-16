@@ -537,7 +537,6 @@ export default {
     emailSignIn: 'Iniciar sesión con correo electrónico',
     emailSignUp: 'Crear una cuenta con correo electrónico',
     ministry: 'Iniciar sesión o registrarse a través del Ministerio de Educación',
-    ministryNotConfigured: 'El inicio de sesión a través del Ministerio de Educación aún no está configurado. Pueden usar el correo electrónico.',
     continueWithout: 'Continuar sin cuenta',
     continueWithoutBody: 'Tu progreso queda solo en el navegador, como funciona hoy el sitio.',
     email: 'Correo electrónico',

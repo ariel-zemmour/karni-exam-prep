@@ -18,6 +18,23 @@ function envValue(name: string): string {
   }
 }
 
+let devWarningShown = false;
+
+/** Developer-only heads-up, logged once in dev builds and never shown in the UI. */
+export function warnMinistryNotConfiguredInDev(): void {
+  if (devWarningShown) return;
+  devWarningShown = true;
+  try {
+    if (import.meta.env.DEV && !isMinistryConfigured()) {
+      console.warn('[ministry] Ministry sign-in is not configured (VITE_MINISTRY_* env vars missing).');
+    }
+  } catch {
+    /* env access unavailable */
+  }
+}
+
+warnMinistryNotConfiguredInDev();
+
 export function isMinistryConfigured(): boolean {
   return Boolean(
     envValue('VITE_MINISTRY_CLIENT_ID') &&

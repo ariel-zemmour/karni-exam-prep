@@ -1040,6 +1040,36 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §26 ministry option hidden until configured; no internal status text ---
+{
+  const authModalText = readFileSync(join(process.cwd(), 'src', 'auth', 'AuthModal.tsx'), 'utf8');
+  if (!authModalText.includes('ministryConfigured ? (') || authModalText.includes('ministryNotConfigured')) {
+    errors.push('§26: Ministry button must render only when configured, with no status sentence');
+  }
+  const ministryText = readFileSync(join(process.cwd(), 'src', 'auth', 'providers', 'ministry.ts'), 'utf8');
+  if (!ministryText.includes('console.warn') || !ministryText.includes('import.meta.env.DEV')) {
+    errors.push('§26: dev-only console warning for unconfigured Ministry sign-in is missing');
+  }
+  const bannedUiWords = /לא מוגדר|מוגדרת|תצורה|configuration|environment|disabled|לא זמין/i;
+  const scanValues = (value: unknown, where: string): void => {
+    if (typeof value === 'string') {
+      if (bannedUiWords.test(value)) {
+        errors.push(`§26: user-facing string in ${where} contains internal status wording: ${value.slice(0, 60)}`);
+      }
+    } else if (Array.isArray(value)) {
+      value.forEach((item) => scanValues(item, where));
+    } else if (value && typeof value === 'object') {
+      Object.values(value).forEach((item) => scanValues(item, where));
+    }
+  };
+  scanValues(heBase, 'he');
+  scanValues(enStrings, 'en');
+  scanValues(arStrings, 'ar');
+  scanValues(ruStrings, 'ru');
+  scanValues(frStrings, 'fr');
+  scanValues(esStrings, 'es');
+}
+
 // --- minimum stage font sizes at a 360px stage width ---
 const cssText = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');
 function cssMinFontPx(selector: string): number | null {

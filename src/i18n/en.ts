@@ -537,7 +537,6 @@ export default {
     emailSignIn: 'Sign in with email',
     emailSignUp: 'Create an account with email',
     ministry: 'Sign in or register through the Ministry of Education',
-    ministryNotConfigured: 'Sign-in through the Ministry of Education is not set up yet. You can use email.',
     continueWithout: 'Continue without an account',
     continueWithoutBody: 'Your progress stays in the browser only, as the site works today.',
     email: 'Email',

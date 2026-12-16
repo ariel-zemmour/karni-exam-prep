@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Arabic interface strings (§22). Exam content stays in Hebrew in every
  * language; only the interface is translated here.
  * reviewed: false — a native speaker has not reviewed this translation yet.
@@ -537,7 +537,6 @@ export default {
     emailSignIn: 'تسجيل الدخول بالبريد الإلكتروني',
     emailSignUp: 'إنشاء حساب بالبريد الإلكتروني',
     ministry: 'تسجيل الدخول أو التسجيل عبر وزارة التربية',
-    ministryNotConfigured: 'تسجيل الدخول عبر وزارة التربية غير مُعدّ بعد. يمكن استخدام البريد الإلكتروني.',
     continueWithout: 'المتابعة دون حساب',
     continueWithoutBody: 'سيبقى تقدمكم في المتصفح فقط، كما يعمل الموقع اليوم.',
     email: 'البريد الإلكتروني',

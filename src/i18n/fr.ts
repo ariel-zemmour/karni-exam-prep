@@ -537,7 +537,6 @@ export default {
     emailSignIn: 'Se connecter avec un e-mail',
     emailSignUp: 'Créer un compte avec un e-mail',
     ministry: 'Se connecter ou s\'inscrire via le ministère de l\'Éducation',
-    ministryNotConfigured: 'La connexion via le ministère de l\'Éducation n\'est pas encore configurée. Vous pouvez utiliser l\'e-mail.',
     continueWithout: 'Continuer sans compte',
     continueWithoutBody: 'Votre progression reste dans le navigateur uniquement, comme aujourd\'hui.',
     email: 'E-mail',

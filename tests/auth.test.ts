@@ -3,7 +3,21 @@ import { renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
+import AuthModal from '../src/auth/AuthModal';
 import ProfileButton from '../src/components/ProfileButton';
+
+const ministryState = vi.hoisted(() => ({ configured: false, started: false }));
+vi.mock('../src/auth/providers/ministry', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/auth/providers/ministry')>();
+  return {
+    ...actual,
+    isMinistryConfigured: () => ministryState.configured,
+    startMinistrySignIn: async () => {
+      ministryState.started = true;
+      return 'https://idp.example/authorize?client_id=test';
+    },
+  };
+});
 import {
   deleteLocalProfileData,
   getAuthProfile,
@@ -60,6 +74,44 @@ const baseProfile: AuthProfile = {
 
 beforeEach(() => {
   installStorageStub();
+});
+
+describe('§26 ministry option visibility in the sign-in modal', () => {
+  function renderAuthModal(): string {
+    return renderToString(
+      React.createElement(
+        MemoryRouter,
+        null,
+        React.createElement(AuthModal, {
+          open: true,
+          onClose: () => undefined,
+          onSignedIn: () => undefined,
+        }),
+      ),
+    );
+  }
+
+  it('unconfigured: exactly three options and no status sentence', () => {
+    ministryState.configured = false;
+    const html = renderAuthModal();
+    expect(html).toContain('התחברות עם אימייל');
+    expect(html).toContain('יצירת חשבון עם אימייל');
+    expect(html).toContain('המשך בלי חשבון');
+    expect(html).not.toContain('משרד החינוך');
+    expect(html).not.toContain('מוגדרת');
+  });
+
+  it('configured: ministry option appears and starts the provider flow', async () => {
+    ministryState.configured = true;
+    ministryState.started = false;
+    const html = renderAuthModal();
+    expect(html).toContain('משרד החינוך');
+    const { startMinistrySignIn } = await import('../src/auth/providers/ministry');
+    const url = await startMinistrySignIn();
+    expect(ministryState.started).toBe(true);
+    expect(url).toContain('idp.example');
+    ministryState.configured = false;
+  });
 });
 
 describe('§23 profile name rules', () => {

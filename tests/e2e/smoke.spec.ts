@@ -497,7 +497,8 @@ test('profile circle: sign-up, verify, setup, panel, sign-out', async ({ page })
   await circle.click();
   const dialog = page.getByRole('dialog', { name: 'התחברות או יצירת חשבון' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: /משרד החינוך/ })).toBeDisabled();
+  // §26: no Ministry button (or status text) while unconfigured.
+  await expect(dialog.getByRole('button', { name: /משרד החינוך/ })).toHaveCount(0);
   // Focus is trapped inside the modal and Escape closes it.
   const focusInside = await page.evaluate(() =>
     Boolean(document.activeElement?.closest('[role="dialog"]')),
@@ -548,6 +549,30 @@ test('profile circle: sign-up, verify, setup, panel, sign-out', async ({ page })
   await expect(page.getByRole('dialog', { name: 'דנה' })).toBeVisible();
   await page.getByRole('button', { name: /התנתקות/ }).click();
   await expect(circle.locator('.profile-question-mark')).toBeVisible();
+});
+
+test('sign-in modal without Ministry config: three even options, no gap (visual)', async ({
+  page,
+}) => {
+  for (const width of [1280, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'פרופיל' }).click();
+    const dialog = page.getByRole('dialog', { name: 'התחברות או יצירת חשבון' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /משרד החינוך/ })).toHaveCount(0);
+    const options = dialog.locator('.auth-option');
+    await expect(options).toHaveCount(3);
+    const boxes = [];
+    for (let i = 0; i < 3; i += 1) boxes.push(await options.nth(i).boundingBox());
+    for (let i = 1; i < boxes.length; i += 1) {
+      expect(boxes[i]!.y).toBeGreaterThanOrEqual(boxes[i - 1]!.y + boxes[i - 1]!.height - 1);
+    }
+    await page.screenshot({ path: `test-results/ministry-modal-${width}.png` });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(overflow).toBeLessThanOrEqual(width + 1);
+    await page.keyboard.press('Escape');
+  }
 });
 
 test('game tutorial demo opens the step player', async ({ page }) => {
