@@ -150,6 +150,8 @@ export default {
     combinedCount: '{n} комбинированных вопросов',
     domainsPill: 'Количественное • Вербальное • Образное',
     bestScoreFull: 'Лучший результат: {n}%',
+    completed: 'Завершено',
+    viewReview: 'Посмотреть разбор',
     computerSolve: 'Решать на компьютере',
     statusLabel: 'Статус выполнения',
     statusNotDone: 'Ещё не выполнено',

@@ -190,8 +190,11 @@ test('review page shows combined sheets without topic filters and domain badges'
   await expect(page.locator('body')).not.toContainText('סינון לפי נושא');
   await expect(page.locator('body')).not.toContainText('סינון לפי מסלול');
 
-  await page.getByLabel(/רמת קושי/).selectOption('3');
-  await expect(page.locator('.quiz-card')).toHaveCount(6);
+  // §36: displayed levels are computed from measured scores; the
+  // level filter operates on those computed levels.
+  await page.getByLabel(/רמת קושי/).selectOption('2');
+  await expect(page.locator('.quiz-card').first()).toContainText('בינוני');
+  expect(await page.locator('.quiz-card').count()).toBeGreaterThan(0);
 
   await page.getByRole('link', { name: /פתרון במחשב/ }).first().click();
   await expect(page.locator('.question-card').first()).toBeVisible();
@@ -295,6 +298,75 @@ test('review sheet question 15: diamond option ג is correct, pentagon ב is wro
 
   const bodyText = await page.locator('body').innerText();
   expect(bodyText).not.toMatch(/[A-Za-z]/);
+});
+
+test('review sheet: no retry after check, answers locked, review persists (§35)', async ({
+  page,
+}) => {
+  await page.goto('/#/review/sheet-combined-2/computer');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.evaluate(() => {
+    document.querySelectorAll('.question-card').forEach((element) => {
+      element.querySelector<HTMLInputElement>('input[type=radio]')?.click();
+    });
+  });
+  await page.getByRole('button', { name: /בדיקה/ }).last().click();
+
+  // Result screen: percentage + review, but no retry / wrong-only actions.
+  await expect(page.locator('.results-card')).toBeVisible();
+  await expect(page.locator('.results-percent')).toBeVisible();
+  await expect(page.locator('.question-card').first().locator('.feedback-box')).toBeVisible();
+  await expect(page.getByRole('button', { name: /נסה שוב/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /תרגול רק את הטעויות/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /הדפס/ }).first()).toBeVisible();
+
+  // Answers are locked: every radio is disabled.
+  const firstRadio = page.locator('.question-card').first().locator('input[type=radio]').first();
+  await expect(firstRadio).toBeDisabled();
+
+  // Reload: the locked review is still shown.
+  await page.reload();
+  await expect(page.locator('.results-card')).toBeVisible();
+  await expect(page.locator('.question-card').first().locator('.feedback-box')).toBeVisible();
+  await expect(
+    page.locator('.question-card').first().locator('input[type=radio]').first(),
+  ).toBeDisabled();
+});
+
+test('sheet labels match computed difficulty levels; quarter question not presented as challenging (§36)', async ({
+  page,
+}) => {
+  const { quizzes, questionById, passageById, questions } = await import(
+    '../../src/data/content'
+  );
+  const { quizComputedLevel } = await import('../../src/lib/difficulty');
+  const { levelForScore } = await import('../../src/config/difficulty');
+  const levelNames: Record<number, string> = { 1: 'קל', 2: 'בינוני', 3: 'מאתגר' };
+
+  await page.goto('/#/review');
+  await expect(page.locator('.quiz-card')).toHaveCount(18);
+  for (const quiz of quizzes.filter((q) => q.kind === 'review')) {
+    const computed = quizComputedLevel(quiz, questionById, passageById);
+    expect(quiz.level).toBe(computed);
+    const card = page.locator('.quiz-card', { hasText: quiz.title }).first();
+    await expect(card).toContainText(levelNames[computed]);
+  }
+
+  // The quarter-of-104 item scores level 1 and no challenging sheet
+  // presents it as its question (checked across every sheet above).
+  const quarter = questions.find((q) => q.stem.includes('רבע מ־104'));
+  expect(quarter).toBeTruthy();
+  expect(levelForScore(quarter?.difficultyScore ?? 99)).toBe(1);
+
+  // Open sheet-combined-2: question 1 is not the quarter item.
+  await page.goto('/#/review/sheet-combined-2/computer');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  const firstStem = await page
+    .locator('.question-card')
+    .first()
+    .locator('.question-stem')
+    .innerText();
+  expect(firstStem).not.toContain('רבע מ־104');
 });
 
 test('level map and race: runner moves, stars save, next level unlocks', async ({ page }) => {

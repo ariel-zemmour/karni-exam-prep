@@ -34,7 +34,8 @@ export default function QuizPlayerPage() {
   const quiz = id ? getQuiz(id) : undefined;
 
   const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
-  const onlyMistakes = searchParams.get('only') === '1';
+  // §35: the wrong-only run is removed for review sheets (exams keep it).
+  const onlyMistakes = quiz?.kind === 'exam' && searchParams.get('only') === '1';
   const withClock = searchParams.get('clock') === '1';
 
   const playerKey = quiz ? (onlyMistakes ? `practice-${quiz.id}` : quiz.id) : 'unknown';
@@ -61,7 +62,12 @@ export default function QuizPlayerPage() {
     if (!quiz) return false;
     return Object.keys(getQuizProgress(playerKey).answers).length > 0;
   });
-  const [checked, setChecked] = useState(false);
+  // §35.3: a checked review sheet reopens locked (review only, never
+  // answerable again). Exams keep their current behavior.
+  const [checked, setChecked] = useState<boolean>(() => {
+    if (!quiz || onlyMistakes) return false;
+    return quiz.kind === 'review' && getQuizProgress(playerKey).checked;
+  });
   const [page, setPage] = useState(0);
   const [unansweredOpen, setUnansweredOpen] = useState(false);
   const [timeUpOpen, setTimeUpOpen] = useState(false);
@@ -81,7 +87,8 @@ export default function QuizPlayerPage() {
     const progress = getQuizProgress(playerKey);
     setAnswers({ ...progress.answers });
     setFlagged([...progress.flagged]);
-    setChecked(false);
+    // §35.3: keep a checked review sheet locked on (re)open.
+    setChecked(quiz?.kind === 'review' && !onlyMistakes ? progress.checked : false);
     setPage(0);
     setElapsedSeconds(null);
     startedAtRef.current = Date.now();
@@ -315,13 +322,19 @@ export default function QuizPlayerPage() {
           ) : null}
           <p>{he.quiz.lockedNotice}</p>
           <div className="results-actions">
-            <button type="button" className="button primary" onClick={tryAgain}>
-              ↻ {he.common.tryAgain}
-            </button>
-            {mistakes.length > 0 ? (
-              <Link className="button" to={`${location.pathname}?only=1`}>
-                {he.quiz.practiceMistakes}
-              </Link>
+            {/* §35.1: retry / wrong-only practice are removed on review
+                sheets. Exams (section 7) keep their current actions. */}
+            {quiz.kind === 'exam' ? (
+              <>
+                <button type="button" className="button primary" onClick={tryAgain}>
+                  ↻ {he.common.tryAgain}
+                </button>
+                {mistakes.length > 0 ? (
+                  <Link className="button" to={`${location.pathname}?only=1`}>
+                    {he.quiz.practiceMistakes}
+                  </Link>
+                ) : null}
+              </>
             ) : null}
             <Link className="button" to={printPath}>
               🖨️ {he.quiz.printResults}

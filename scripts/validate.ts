@@ -22,6 +22,8 @@ import esStrings from '../src/i18n/es';
 import frStrings from '../src/i18n/fr';
 import ruStrings from '../src/i18n/ru';
 import { domainOfTopic } from '../src/lib/domains';
+import { levelForAverage, levelForScore } from '../src/config/difficulty';
+import { quizAverageScore, scoreQuestion } from '../src/lib/difficulty';
 import { buildTimeline } from '../src/lib/videoTimeline';
 
 const errors: string[] = [];
@@ -143,8 +145,18 @@ for (const quiz of quizzes) {
 const sheets = quizzes.filter((q) => q.kind === 'review');
 if (sheets.length < 18) errors.push(`Only ${sheets.length} review sheets, expected at least 18`);
 for (const level of [1, 2, 3]) {
-  const n = sheets.filter((q) => q.level === level).length;
-  if (n < 6) errors.push(`Level ${level} has ${n} combined sheets, expected at least 6`);
+  // §36 supersedes the old label count: the DISPLAYED level is computed
+  // from measured scores (checked in the §36 block below). This counts
+  // the authored target level (sheets 1–6 → 1, 7–12 → 2, 13–18 → 3),
+  // which is the structural mix §6/§9 required.
+  const n = sheets.filter((q) => {
+    const match = q.id.match(/^sheet-combined-(\d+)$/);
+    if (!match) return false;
+    const num = Number(match[1]);
+    const target = num <= 6 ? 1 : num <= 12 ? 2 : 3;
+    return target === level;
+  }).length;
+  if (n < 6) errors.push(`Target level ${level} has ${n} combined sheets, expected at least 6`);
 }
 
 // --- duplicates ---
@@ -1140,6 +1152,96 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   scanValues(ruStrings, 'ru');
   scanValues(frStrings, 'fr');
   scanValues(esStrings, 'es');
+}
+
+// --- §36 difficulty is measured, not assumed ---
+{
+  if (!existsSync(join(process.cwd(), 'src', 'config', 'difficulty.ts'))) {
+    errors.push('§36: src/config/difficulty.ts (weights + formula) is missing');
+  }
+  const passageMap36 = new Map(passages.map((p) => [p.id, p]));
+  const byId36 = new Map(questions.map((q) => [q.id, q]));
+  const featureKeys = ['steps', 'digits', 'conditions', 'closeDistractors', 'readingWords', 'figureRules'];
+  for (const q of questions) {
+    const score = q.difficultyScore;
+    if (typeof score !== 'number' || !Number.isInteger(score) || score < 1 || score > 10) {
+      errors.push(`§36: question ${q.id} is missing a valid difficulty score`);
+      continue;
+    }
+    const features = q.difficultyFeatures;
+    if (!features || featureKeys.some((k) => typeof (features as unknown as Record<string, unknown>)[k] !== 'number')) {
+      errors.push(`§36: question ${q.id} is missing the features behind its score`);
+      continue;
+    }
+    const recomputed = scoreQuestion(q, q.passageId ? passageMap36.get(q.passageId) : undefined);
+    if (recomputed.score !== score) {
+      errors.push(`§36: question ${q.id} stored score ${score} != recomputed ${recomputed.score}`);
+    }
+    void levelForScore(score);
+  }
+  for (const quiz of quizzes) {
+    if (quiz.kind !== 'review') continue;
+    const average = quizAverageScore(quiz, byId36, passageMap36);
+    const computedLevel = levelForAverage(average);
+    if (quiz.level !== computedLevel) {
+      errors.push(`§36: sheet ${quiz.id} label ${quiz.level} != computed level ${computedLevel} (average ${average.toFixed(2)})`);
+    }
+    if (quiz.level === 3) {
+      if (average < 7) {
+        errors.push(`§36: challenging sheet ${quiz.id} average ${average.toFixed(2)} is below 7`);
+      }
+      const high = quiz.questionIds.filter((id) => (byId36.get(id)?.difficultyScore ?? 0) >= 7).length;
+      if (quiz.questionIds.length > 0 && high / quiz.questionIds.length < 0.6) {
+        errors.push(`§36: challenging sheet ${quiz.id} has only ${high}/${quiz.questionIds.length} questions scoring ≥7 (need ≥60%)`);
+      }
+    }
+  }
+  const quarter = questions.find((q) => q.stem.includes('רבע מ־104'));
+  if (!quarter) {
+    errors.push('§36: the quarter-of-104 question is missing from the bank');
+  } else {
+    if ((quarter.difficultyScore ?? 99) > 3) {
+      errors.push(`§36: quarter-of-104 must score in level 1, got ${quarter.difficultyScore}`);
+    }
+    const containing = quizzes.filter(
+      (z) => z.kind === 'review' && z.level === 3 && z.questionIds.includes(quarter.id),
+    );
+    if (containing.length > 0) {
+      errors.push('§36: quarter-of-104 is presented inside a challenging sheet');
+    }
+  }
+}
+
+// --- §35 review sheets: no retry after check, answers locked ---
+{
+  const quizPlayerText = readFileSync(join(process.cwd(), 'src', 'pages', 'QuizPlayerPage.tsx'), 'utf8');
+  const actionsAt = quizPlayerText.indexOf('results-actions');
+  const actionsSegment =
+    actionsAt >= 0 ? quizPlayerText.slice(actionsAt, quizPlayerText.indexOf('</section>', actionsAt)) : '';
+  const gateAt = actionsSegment.indexOf("quiz.kind === 'exam'");
+  if (
+    gateAt < 0 ||
+    actionsSegment.indexOf('he.common.tryAgain') < gateAt ||
+    actionsSegment.indexOf('he.quiz.practiceMistakes') < gateAt
+  ) {
+    errors.push('§35: retry / wrong-only actions on the result screen must be gated to exams only');
+  }
+  if (!quizPlayerText.includes("const onlyMistakes = quiz?.kind === 'exam'")) {
+    errors.push('§35: wrong-only mode must be exam-only (removed for review sheets)');
+  }
+  if (!quizPlayerText.includes('getQuizProgress(playerKey).checked')) {
+    errors.push('§35: a checked review sheet must reopen locked from saved progress');
+  }
+  if (quizPlayerText.includes('נסה שוב') || quizPlayerText.includes('תרגול רק את הטעויות')) {
+    errors.push('§35: banned retry strings must not appear in the review sheet player');
+  }
+  const reviewListText = readFileSync(join(process.cwd(), 'src', 'pages', 'ReviewListPage.tsx'), 'utf8');
+  if (!reviewListText.includes('he.review.completed') || !reviewListText.includes('he.review.viewReview')) {
+    errors.push('§35: completed sheet card must show "הושלם" and a view-review link (no new attempt)');
+  }
+  if (he.review.completed !== 'הושלם') {
+    errors.push('§35: completed badge text must be "הושלם"');
+  }
 }
 
 // --- §29 sign-in without a code by default; optional two-step; progress follows the account ---

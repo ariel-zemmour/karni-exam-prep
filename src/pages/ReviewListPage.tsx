@@ -82,16 +82,22 @@ export default function ReviewListPage() {
                 </span>
                 <span className="chip">{he.review.domainsPill}</span>
               </div>
-              {progress.completed && progress.best !== null ? (
+              {progress.completed ? (
                 <p>
                   <span className="badge-best">
-                    {format(he.review.bestScoreFull, { n: progress.best })}
+                    ✓ {he.review.completed}
+                    {progress.best !== null
+                      ? ` · ${format(he.review.bestScoreFull, { n: progress.best })}`
+                      : ''}
                   </span>
                 </p>
               ) : null}
               <div className="chip-row">
+                {/* §35.3: a completed sheet opens the locked review, never a new attempt. */}
                 <Link className="button small primary" to={`/review/${quiz.id}/computer`}>
-                  💻 {he.review.computerSolve}
+                  {progress.completed
+                    ? `👀 ${he.review.viewReview}`
+                    : `💻 ${he.review.computerSolve}`}
                 </Link>
                 <Link className="button small" to={`/review/${quiz.id}/print`}>
                   🖨️ {he.review.print}

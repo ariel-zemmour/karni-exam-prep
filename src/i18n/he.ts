@@ -156,6 +156,8 @@ const heRaw = {
     combinedCount: '{n} שאלות משולבות',
     domainsPill: 'כמותי • מילולי • צורני',
     bestScoreFull: 'הציון הגבוה ביותר: {n}%',
+    completed: 'הושלם',
+    viewReview: 'צפייה בבדיקה',
     computerSolve: 'פתרון במחשב',
     statusLabel: 'סטטוס ביצוע',
     statusNotDone: 'טרם בוצעו',

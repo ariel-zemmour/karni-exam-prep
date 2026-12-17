@@ -1,4 +1,5 @@
 import type { TopicId, TrackId } from './config/exam';
+import type { DifficultyFeatures } from './config/difficulty';
 
 export type Difficulty = 1 | 2 | 3;
 
@@ -74,6 +75,10 @@ export interface Question {
   explanation: string;
   /** Stored relation label for label-checked families (verbal, sentences, reading). */
   relationLabel?: string;
+  /** §36 measured difficulty score (1–10), computed from measurable features. */
+  difficultyScore?: number;
+  /** §36 the features that produced difficultyScore. */
+  difficultyFeatures?: DifficultyFeatures;
 }
 
 export type QuizKind = 'review' | 'exam';

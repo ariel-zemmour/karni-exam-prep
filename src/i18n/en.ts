@@ -150,6 +150,8 @@ export default {
     combinedCount: '{n} combined questions',
     domainsPill: 'Quantitative • Verbal • Figural',
     bestScoreFull: 'Best score: {n}%',
+    completed: 'Completed',
+    viewReview: 'View review',
     computerSolve: 'Solve on the computer',
     statusLabel: 'Completion status',
     statusNotDone: 'Not done yet',

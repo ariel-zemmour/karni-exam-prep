@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "validate": "tsx scripts/validate.ts",
     "audit": "tsx scripts/auditAnswers.ts",
+    "audit:difficulty": "tsx scripts/auditDifficulty.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

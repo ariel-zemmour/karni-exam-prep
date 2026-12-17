@@ -20,8 +20,16 @@ describe('content bundle', () => {
   it('has at least 18 combined sheets, 6 per difficulty tier, all domains mixed', () => {
     const sheets = quizzes.filter((q) => q.kind === 'review');
     expect(sheets.length).toBeGreaterThanOrEqual(18);
+    // §36: displayed levels are computed from measured scores; tiers
+    // here are the authored targets (sheets 1–6 → 1, 7–12 → 2, 13–18 → 3).
     for (const level of [1, 2, 3]) {
-      expect(sheets.filter((q) => q.level === level).length).toBeGreaterThanOrEqual(6);
+      const inTier = sheets.filter((q) => {
+        const match = q.id.match(/^sheet-combined-(\d+)$/);
+        if (!match) return false;
+        const num = Number(match[1]);
+        return (num <= 6 ? 1 : num <= 12 ? 2 : 3) === level;
+      });
+      expect(inTier.length).toBeGreaterThanOrEqual(6);
     }
     for (const sheet of sheets) {
       expect(sheet.id.startsWith('sheet-combined-')).toBe(true);

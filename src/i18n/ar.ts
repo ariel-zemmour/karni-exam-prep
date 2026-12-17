@@ -150,6 +150,8 @@ export default {
     combinedCount: '{n} أسئلة مدمجة',
     domainsPill: 'كمي • لفظي • شكلي',
     bestScoreFull: 'أفضل علامة: {n}%',
+    completed: 'اكتمل',
+    viewReview: 'عرض المراجعة',
     computerSolve: 'الحل على الحاسوب',
     statusLabel: 'حالة الإنجاز',
     statusNotDone: 'لم يُنجز بعد',

@@ -1,0 +1,233 @@
+# Difficulty audit (§36)
+
+Weights: {"base":1,"steps":1.7,"digits":0.6,"conditions":0.9,"distractors":0.5,"reading":0.35,"figureRules":0.9}
+Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. Sheet level = band of average score.
+
+## Sheets
+
+- sheet-combined-1: computed level 2 (average 3.40), label 2, score ≥7: 7% — RELABELED from target level 1
+- sheet-combined-2: computed level 1 (average 3.00), label 1, score ≥7: 7%
+- sheet-combined-3: computed level 2 (average 3.47), label 2, score ≥7: 0% — RELABELED from target level 1
+- sheet-combined-4: computed level 2 (average 3.40), label 2, score ≥7: 7% — RELABELED from target level 1
+- sheet-combined-5: computed level 2 (average 3.53), label 2, score ≥7: 13% — RELABELED from target level 1
+- sheet-combined-6: computed level 2 (average 3.60), label 2, score ≥7: 7% — RELABELED from target level 1
+- sheet-combined-7: computed level 2 (average 3.73), label 2, score ≥7: 13%
+- sheet-combined-8: computed level 2 (average 3.20), label 2, score ≥7: 0%
+- sheet-combined-9: computed level 2 (average 3.73), label 2, score ≥7: 7%
+- sheet-combined-10: computed level 2 (average 4.07), label 2, score ≥7: 20%
+- sheet-combined-11: computed level 1 (average 2.87), label 1, score ≥7: 0% — RELABELED from target level 2
+- sheet-combined-12: computed level 2 (average 3.33), label 2, score ≥7: 0%
+- sheet-combined-13: computed level 2 (average 4.47), label 2, score ≥7: 20% — RELABELED from target level 3
+- sheet-combined-14: computed level 2 (average 4.87), label 2, score ≥7: 33% — RELABELED from target level 3
+- sheet-combined-15: computed level 2 (average 5.00), label 2, score ≥7: 33% — RELABELED from target level 3
+- sheet-combined-16: computed level 2 (average 4.27), label 2, score ≥7: 27% — RELABELED from target level 3
+- sheet-combined-17: computed level 2 (average 4.60), label 2, score ≥7: 33% — RELABELED from target level 3
+- sheet-combined-18: computed level 2 (average 4.27), label 2, score ≥7: 20% — RELABELED from target level 3
+
+## Questions whose score band does not match their sheet level
+
+- sheet-combined-1 / q-601: score 3 (level 1) in sheet level 2 — "כמה זה 110 − 15?"
+- sheet-combined-1 / q-602: score 3 (level 1) in sheet level 2 — "כמה זה 175 − 101?"
+- sheet-combined-1 / q-603: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 44 שקלים. מחיר של 2 מחברות ו־3"
+- sheet-combined-1 / q-605: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 32, 41, 50, 59, □"
+- sheet-combined-1 / q-607: score 3 (level 1) in sheet level 2 — "יד : כפפה = גוף : ?"
+- sheet-combined-1 / q-608: score 1 (level 1) in sheet level 2 — "הספר משתמש במספריים בעבודתו."
+- sheet-combined-1 / q-609: score 1 (level 1) in sheet level 2 — "נועם הלך לספרייה כדי לקרוא ספרים. איזו מילה חסרה?"
+- sheet-combined-1 / q-610: score 1 (level 1) in sheet level 2 — "יעל גבוהה מ־שירה, מאיה גבוהה מ־יעל, תמר גבוהה מ־מאיה. מי הנמ"
+- sheet-combined-1 / q-611: score 3 (level 1) in sheet level 2 — "אנלוגיה: מהיר : איטי — איזו תשובה מקיימת אותו קשר?"
+- sheet-combined-1 / q-612: score 3 (level 1) in sheet level 2 — "אנלוגיה: גוף : חולצה — איזו תשובה מקיימת אותו קשר?"
+- sheet-combined-1 / q-615: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. איזו צורה תבוא במקום סימן השאלה?"
+- sheet-combined-2 / q-618: score 5 (level 2) in sheet level 1 — "במחסן היו 60 כדורים. בשיעור הספורט השתמשו ב־3/4 מהכדורים. כמ"
+- sheet-combined-2 / q-629: score 8 (level 3) in sheet level 1 — "התבוננו במטריצה. בכל שורה ובכל טור יש חוקיות. איזו צורה משלי"
+- sheet-combined-2 / q-630: score 5 (level 2) in sheet level 1 — "בכל שורה ובכל טור מופיעים שלושה צורות שונות. איזו צורה חסרה "
+- sheet-combined-3 / q-632: score 3 (level 1) in sheet level 2 — "כמה זה 72 ÷ 12?"
+- sheet-combined-3 / q-634: score 3 (level 1) in sheet level 2 — "בכל קופסה יש 2 בלונים. כמה בלונים יש ב־3 קופסאות?"
+- sheet-combined-3 / q-637: score 2 (level 1) in sheet level 2 — "מהו הנושא העיקרי של הקטע?"
+- sheet-combined-3 / q-638: score 2 (level 1) in sheet level 2 — "כמה הוקצו להדפסת הכרזות?"
+- sheet-combined-3 / q-640: score 2 (level 1) in sheet level 2 — "כמה נותר מתקציב התערוכה הכולל?"
+- sheet-combined-3 / q-641: score 2 (level 1) in sheet level 2 — "לאילו מטרה יועד הכסף שנותר?"
+- sheet-combined-3 / q-642: score 3 (level 1) in sheet level 2 — "ורד : פרח = חולצה : ?"
+- sheet-combined-4 / q-646: score 3 (level 1) in sheet level 2 — "כמה זה 67 − 28?"
+- sheet-combined-4 / q-648: score 7 (level 3) in sheet level 2 — "מחלקים 20 שקלים בין שני אחים ביחס של 2 ל־3. כמה שקלים מקבל ה"
+- sheet-combined-4 / q-651: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 36, 43, 50, 57, □"
+- sheet-combined-4 / q-652: score 3 (level 1) in sheet level 2 — "מצלמה : צלם = סטטוסקופ : ?"
+- sheet-combined-4 / q-653: score 1 (level 1) in sheet level 2 — "עומר שם □ על הראש."
+- sheet-combined-4 / q-654: score 1 (level 1) in sheet level 2 — "איתי שם □ על היד."
+- sheet-combined-4 / q-655: score 1 (level 1) in sheet level 2 — "דני גבוה מ־איתי, אורי גבוה מ־דני, רון גבוה מ־אורי. מי הגבוה "
+- sheet-combined-4 / q-656: score 1 (level 1) in sheet level 2 — "מהי המילה הנרדפת ל־חכם?"
+- sheet-combined-4 / q-657: score 3 (level 1) in sheet level 2 — "אנלוגיה: סרגל : שרטט — איזו תשובה מקיימת אותו קשר?"
+- sheet-combined-5 / q-662: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 109, 13, 10"
+- sheet-combined-5 / q-663: score 3 (level 1) in sheet level 2 — "על הצלחת היו 8 עוגיות. אכלו 7 עוגיות. כמה עוגיות נשארו?"
+- sheet-combined-5 / q-664: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 96, 65, 91, 63. מה הציון הד"
+- sheet-combined-5 / q-666: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 19, 25, 23, 29, □"
+- sheet-combined-5 / q-667: score 3 (level 1) in sheet level 2 — "ברזל : מסמר = עץ : ?"
+- sheet-combined-5 / q-668: score 1 (level 1) in sheet level 2 — "איתי שם □ על הראש."
+- sheet-combined-5 / q-669: score 1 (level 1) in sheet level 2 — "איתי הלך לגינה כדי לשתול פרחים. איזו מילה חסרה?"
+- sheet-combined-5 / q-670: score 1 (level 1) in sheet level 2 — "יוסי גבוה מ־אורי, דני גבוה מ־יוסי, נועם גבוה מ־דני. מי הנמוך"
+- sheet-combined-5 / q-671: score 3 (level 1) in sheet level 2 — "אנלוגיה: סטטוסקופ : רופא — איזו תשובה מקיימת אותו קשר?"
+- sheet-combined-5 / q-672: score 3 (level 1) in sheet level 2 — "גדול : קטן = חם : ?"
+- sheet-combined-5 / q-673: score 3 (level 1) in sheet level 2 — "כמה כוכבים יש בציור?"
+- sheet-combined-5 / q-674: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. איזו צורה תבוא במקום סימן השאלה?"
+- sheet-combined-6 / q-677: score 3 (level 1) in sheet level 2 — "מהו המספר החסר? 147 + □ = 269"
+- sheet-combined-6 / q-678: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 19 שקלים. מחיר של 2 מחברות ו־3"
+- sheet-combined-6 / q-682: score 2 (level 1) in sheet level 2 — "מהי מטרת הניסוי?"
+- sheet-combined-6 / q-683: score 3 (level 1) in sheet level 2 — "מה השתנה בין שתי הקבוצות?"
+- sheet-combined-6 / q-684: score 2 (level 1) in sheet level 2 — "מה נמדד במהלך הניסוי?"
+- sheet-combined-6 / q-685: score 2 (level 1) in sheet level 2 — "איזו מסקנה נתמכת בנתונים?"
+- sheet-combined-6 / q-686: score 3 (level 1) in sheet level 2 — "מדוע חשוב שרק גורם אחד ישתנה בין הקבוצות?"
+- sheet-combined-6 / q-687: score 3 (level 1) in sheet level 2 — "גדול : קטן = מהיר : ?"
+- sheet-combined-6 / q-688: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. איזו צורה תבוא במקום סימן השאלה?"
+- sheet-combined-6 / q-689: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. מספר הצלעות גדל בכל צעד והנקודה מתקדמת סביב"
+- sheet-combined-6 / q-690: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. איזו צורה תבוא במקום סימן השאלה?"
+- sheet-combined-7 / q-692: score 3 (level 1) in sheet level 2 — "סכום 5 מספרים עוקבים הוא 130. מהו המספר הקטן מביניהם?"
+- sheet-combined-7 / q-693: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 45 שקלים. מחיר של 2 מחברות ו־3"
+- sheet-combined-7 / q-697: score 3 (level 1) in sheet level 2 — "רגל : נעל = ראש : ?"
+- sheet-combined-7 / q-698: score 1 (level 1) in sheet level 2 — "נועם שמר את הכסף בכל חודש, כדי שבעתיד יוכל ____ לימודים וגם "
+- sheet-combined-7 / q-699: score 1 (level 1) in sheet level 2 — "דני הלך למטבח כדי לבשל ארוחה. איזו מילה חסרה?"
+- sheet-combined-7 / q-700: score 1 (level 1) in sheet level 2 — "נועה נמוכה מ־תמר, יעל גבוהה מ־דנה, תמר נמוכה מ־דנה. מי הגבוה"
+- sheet-combined-7 / q-701: score 3 (level 1) in sheet level 2 — "חלון : בית = דלת : ?"
+- sheet-combined-7 / q-702: score 1 (level 1) in sheet level 2 — "מהי משמעות הביטוי "הרים ידיים"?"
+- sheet-combined-7 / q-704: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. איזו צורה תבוא במקום סימן השאלה?"
+- sheet-combined-7 / q-705: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-combined-8 / q-706: score 3 (level 1) in sheet level 2 — "מהי התוצאה של 41 + 16?"
+- sheet-combined-8 / q-707: score 3 (level 1) in sheet level 2 — "כמה זה 299 − 187?"
+- sheet-combined-8 / q-712: score 3 (level 1) in sheet level 2 — "קשה : מאתגר = שמח : ?"
+- sheet-combined-8 / q-713: score 1 (level 1) in sheet level 2 — "יוסי קרא את השאלה פעמיים, אך עדיין לא ____ את התשובה וגם לא "
+- sheet-combined-8 / q-714: score 1 (level 1) in sheet level 2 — "נועם קרא את השאלה פעמיים, אך עדיין לא ____ את התשובה וגם לא "
+- sheet-combined-8 / q-715: score 1 (level 1) in sheet level 2 — "תמר נמוכה מ־יעל, שירה נמוכה מ־דנה, שירה גבוהה מ־יעל. מי הגבו"
+- sheet-combined-8 / q-716: score 3 (level 1) in sheet level 2 — "גלגל : מכונית = עלה : ?"
+- sheet-combined-8 / q-717: score 3 (level 1) in sheet level 2 — "אנלוגיה: מטאטא : ניקוי — איזו תשובה מקיימת אותו קשר?"
+- sheet-combined-8 / q-718: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. הצורה גדלה בכל צעד. איזו צורה תבוא במקום סי"
+- sheet-combined-8 / q-719: score 3 (level 1) in sheet level 2 — "ברשת הקובייה שלפניכם, איזו צורה תימצא על הפאה הנגדית לזו שעל"
+- sheet-combined-9 / q-721: score 3 (level 1) in sheet level 2 — "כמה זה 26 × 8?"
+- sheet-combined-9 / q-722: score 2 (level 1) in sheet level 2 — "כמה הם 1/2 מ־20?"
+- sheet-combined-9 / q-723: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 83, 98, 61, 89. מה הציון הד"
+- sheet-combined-9 / q-727: score 2 (level 1) in sheet level 2 — "מהי מטרת הניסוי?"
+- sheet-combined-9 / q-728: score 3 (level 1) in sheet level 2 — "מה השתנה בין שתי הקבוצות?"
+- sheet-combined-9 / q-729: score 2 (level 1) in sheet level 2 — "מה נמדד במהלך הניסוי?"
+- sheet-combined-9 / q-730: score 2 (level 1) in sheet level 2 — "איזו מסקנה נתמכת בנתונים?"
+- sheet-combined-9 / q-731: score 3 (level 1) in sheet level 2 — "מדוע חשוב שרק גורם אחד ישתנה בין הקבוצות?"
+- sheet-combined-9 / q-732: score 3 (level 1) in sheet level 2 — "אנלוגיה: רגל : נעל — איזו תשובה מקיימת אותו קשר?"
+- sheet-combined-9 / q-733: score 3 (level 1) in sheet level 2 — "ברשת הקובייה שלפניכם, איזו צורה תימצא על הפאה הנגדית לזו שעל"
+- sheet-combined-9 / q-735: score 3 (level 1) in sheet level 2 — "כמה ריבועים יש בציור?"
+- sheet-combined-10 / q-736: score 9 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 20, 35, 62, 28, 15"
+- sheet-combined-10 / q-737: score 2 (level 1) in sheet level 2 — "כמה זה 7 × 3 − 7?"
+- sheet-combined-10 / q-738: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 81, 88, 77, 59. מה הציון הד"
+- sheet-combined-10 / q-739: score 3 (level 1) in sheet level 2 — "כל תפוח עולה 4 שקלים. כמה עולים 6 תפוחים?"
+- sheet-combined-10 / q-742: score 3 (level 1) in sheet level 2 — "יד : כפפה = ראש : ?"
+- sheet-combined-10 / q-743: score 1 (level 1) in sheet level 2 — "דני שמר את הכסף בכל חודש, כדי שבעתיד יוכל ____ לימודים וגם _"
+- sheet-combined-10 / q-744: score 1 (level 1) in sheet level 2 — "אורי חקר את התופעה ____, ולבסוף ____ את מסקנותיו."
+- sheet-combined-10 / q-745: score 1 (level 1) in sheet level 2 — "יעל גבוהה מ־נועה, תמר גבוהה מ־יעל, שירה גבוהה מ־תמר. מי הגבו"
+- sheet-combined-10 / q-746: score 3 (level 1) in sheet level 2 — "אנלוגיה: שמח : עצוב — איזו תשובה מקיימת אותו קשר?"
+- sheet-combined-10 / q-747: score 3 (level 1) in sheet level 2 — "כלב : גור = כבשה : ?"
+- sheet-combined-10 / q-748: score 3 (level 1) in sheet level 2 — "כמה משולשים יש בציור?"
+- sheet-combined-10 / q-749: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. בכל שורה ובכל טור יש חוקיות. איזו צורה משלי"
+- sheet-combined-11 / q-753: score 5 (level 2) in sheet level 1 — "3 פועלים בונים קיר ב־8 ימים. תוך כמה ימים יבנו 4 פועלים באות"
+- sheet-combined-11 / q-764: score 5 (level 2) in sheet level 1 — "בכל שורה ובכל טור מופיעים שלושה צורות שונות. איזו צורה חסרה "
+- sheet-combined-11 / q-765: score 4 (level 2) in sheet level 1 — "כמה משולשים יש בציור?"
+- sheet-combined-12 / q-767: score 3 (level 1) in sheet level 2 — "כמה זה 36 × 9?"
+- sheet-combined-12 / q-770: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 2, 4, 6, 10, □"
+- sheet-combined-12 / q-772: score 2 (level 1) in sheet level 2 — "מהי מטרת הניסוי?"
+- sheet-combined-12 / q-773: score 3 (level 1) in sheet level 2 — "מה השתנה בין שתי הקבוצות?"
+- sheet-combined-12 / q-774: score 2 (level 1) in sheet level 2 — "מה נמדד במהלך הניסוי?"
+- sheet-combined-12 / q-775: score 2 (level 1) in sheet level 2 — "איזו מסקנה נתמכת בנתונים?"
+- sheet-combined-12 / q-776: score 3 (level 1) in sheet level 2 — "מדוע חשוב שרק גורם אחד ישתנה בין הקבוצות?"
+- sheet-combined-12 / q-777: score 3 (level 1) in sheet level 2 — "מברשת : צבע = מחבט : ?"
+- sheet-combined-12 / q-779: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. מספר הצלעות גדל בכל צעד והנקודה מתקדמת סביב"
+- sheet-combined-12 / q-780: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. הצורה גדלה בכל צעד. איזו צורה תבוא במקום סי"
+- sheet-combined-13 / q-894: score 9 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 74, 8, 37, 121"
+- sheet-combined-13 / q-782: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 5, 23, 17, 55"
+- sheet-combined-13 / q-787: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־בהיר?"
+- sheet-combined-13 / q-788: score 2 (level 1) in sheet level 2 — "אורי לא ויתר על המשימה, אף שהייתה ____ ודרשה זמן ____."
+- sheet-combined-13 / q-789: score 1 (level 1) in sheet level 2 — "המפתח עשוי מ□."
+- sheet-combined-13 / q-790: score 1 (level 1) in sheet level 2 — "דני נמוך מ־אורי, נועם גבוה מ־רון, נועם נמוך מ־דני. מי הנמוך "
+- sheet-combined-13 / q-791: score 3 (level 1) in sheet level 2 — "ראש : כובע = יד : ?"
+- sheet-combined-13 / q-792: score 3 (level 1) in sheet level 2 — "עלה : עץ = שורש : ?"
+- sheet-combined-13 / q-1228: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-combined-14 / q-1233: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 5, 23, 116, 65, 86"
+- sheet-combined-14 / q-1252: score 8 (level 3) in sheet level 2 — "כמה זה (59 + 36) × 9?"
+- sheet-combined-14 / q-802: score 3 (level 1) in sheet level 2 — "חלון : בית = ענף : ?"
+- sheet-combined-14 / q-803: score 1 (level 1) in sheet level 2 — "רון שמר את הכסף בכל חודש, כדי שבעתיד יוכל ____ לימודים וגם _"
+- sheet-combined-14 / q-804: score 2 (level 1) in sheet level 2 — "דני לא ויתר על המשימה, אף שהייתה ____ ודרשה זמן ____."
+- sheet-combined-14 / q-805: score 1 (level 1) in sheet level 2 — "מאיה גבוהה מ־יעל, תמר נמוכה מ־יעל, נועה גבוהה מ־תמר, מאיה נמ"
+- sheet-combined-14 / q-806: score 3 (level 1) in sheet level 2 — "אנלוגיה: יובש : מים — איזו תשובה מקיימת אותו קשר?"
+- sheet-combined-14 / q-807: score 3 (level 1) in sheet level 2 — "מספריים : גזירה = מטאטא : ?"
+- sheet-combined-14 / q-1497: score 8 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-combined-14 / q-809: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-combined-14 / q-1501: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. בכל שורה ובכל טור יש חוקיות. איזו צורה משלי"
+- sheet-combined-15 / q-1502: score 8 (level 3) in sheet level 2 — "כמה זה (51 + 60) × 7?"
+- sheet-combined-15 / q-1503: score 8 (level 3) in sheet level 2 — "כמה זה (24 + 59) × 4?"
+- sheet-combined-15 / q-817: score 2 (level 1) in sheet level 2 — "מהו הנושא העיקרי של הקטע?"
+- sheet-combined-15 / q-818: score 3 (level 1) in sheet level 2 — "כמה הוקצו להדפסת הכרזות?"
+- sheet-combined-15 / q-820: score 2 (level 1) in sheet level 2 — "כמה נותר מתקציב התערוכה הכולל?"
+- sheet-combined-15 / q-821: score 2 (level 1) in sheet level 2 — "לאילו מטרה יועד הכסף שנותר?"
+- sheet-combined-15 / q-822: score 3 (level 1) in sheet level 2 — "אנלוגיה: כלב : חיה — איזו תשובה מקיימת אותו קשר?"
+- sheet-combined-15 / q-1567: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-combined-15 / q-1571: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-combined-15 / q-1572: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-combined-16 / q-1581: score 8 (level 3) in sheet level 2 — "כמה זה (45 + 58) × 7?"
+- sheet-combined-16 / q-832: score 3 (level 1) in sheet level 2 — "כבשה : טלה = פרה : ?"
+- sheet-combined-16 / q-833: score 1 (level 1) in sheet level 2 — "רון חקר את התופעה ____, ולבסוף ____ את מסקנותיו."
+- sheet-combined-16 / q-834: score 1 (level 1) in sheet level 2 — "החלון הוא חלק חשוב של □."
+- sheet-combined-16 / q-835: score 1 (level 1) in sheet level 2 — "יעל גבוהה מ־מאיה, יעל נמוכה מ־שירה, מאיה גבוהה מ־תמר, שירה ג"
+- sheet-combined-16 / q-836: score 3 (level 1) in sheet level 2 — "חום : הזעה = רעב : ?"
+- sheet-combined-16 / q-837: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־רווח?"
+- sheet-combined-16 / q-838: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. בכל שורה ובכל טור יש חוקיות. איזו צורה משלי"
+- sheet-combined-16 / q-839: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-combined-16 / q-1689: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-combined-17 / q-842: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 68, 19, 50, 19"
+- sheet-combined-17 / q-843: score 8 (level 3) in sheet level 2 — "חבילה של 4 עטיפות מחברות עולה 20 שקלים, ומחברת אחת בודדת עול"
+- sheet-combined-17 / q-847: score 3 (level 1) in sheet level 2 — "גוף : חולצה = יד : ?"
+- sheet-combined-17 / q-848: score 1 (level 1) in sheet level 2 — "העלה הוא חלק חשוב של □."
+- sheet-combined-17 / q-849: score 1 (level 1) in sheet level 2 — "איתי חקר את התופעה ____, ולבסוף ____ את מסקנותיו."
+- sheet-combined-17 / q-850: score 3 (level 1) in sheet level 2 — "חלק מהספרים שעל השולחן הם בעלי כריכה אדומה. כל הספרים בעלי ה"
+- sheet-combined-17 / q-851: score 3 (level 1) in sheet level 2 — "מפתח : פתיחה = מטאטא : ?"
+- sheet-combined-17 / q-852: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־גדול?"
+- sheet-combined-17 / q-1756: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. בכל שורה ובכל טור יש חוקיות. איזו צורה משלי"
+- sheet-combined-17 / q-854: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. בכל שורה ובכל טור יש חוקיות. איזו צורה משלי"
+- sheet-combined-17 / q-1757: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-combined-18 / q-1760: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 17, 52, 111, 124"
+- sheet-combined-18 / q-862: score 2 (level 1) in sheet level 2 — "מהו הנושא העיקרי של הקטע?"
+- sheet-combined-18 / q-863: score 2 (level 1) in sheet level 2 — "אילו נתונים נמדדו בכל בוקר?"
+- sheet-combined-18 / q-864: score 2 (level 1) in sheet level 2 — "מדוע נמדדו הנתונים באותה שעה בכל יום?"
+- sheet-combined-18 / q-865: score 2 (level 1) in sheet level 2 — "מה למדו מן הגרף?"
+- sheet-combined-18 / q-866: score 2 (level 1) in sheet level 2 — "כמה מילימטרים ירדו ביום הגשום ביותר?"
+- sheet-combined-18 / q-867: score 3 (level 1) in sheet level 2 — "בצורת : גשם = צמא : ?"
+- sheet-combined-18 / q-1769: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-combined-18 / q-1770: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. בכל שורה ובכל טור יש חוקיות. איזו צורה משלי"
+
+## Relabeled sheets
+
+- sheet-combined-1
+- sheet-combined-3
+- sheet-combined-4
+- sheet-combined-5
+- sheet-combined-6
+- sheet-combined-11
+- sheet-combined-13
+- sheet-combined-14
+- sheet-combined-15
+- sheet-combined-16
+- sheet-combined-17
+- sheet-combined-18
+
+## Replacements (easy questions removed from challenging sheets)
+
+- sheet-combined-13: q-781 (score 3) → q-894 (score 9)
+- sheet-combined-13: q-793 (score 2) → q-1228 (score 10)
+- sheet-combined-14: q-796 (score 3) → q-1233 (score 10)
+- sheet-combined-14: q-797 (score 3) → q-1252 (score 8)
+- sheet-combined-14: q-808 (score 2) → q-1497 (score 8)
+- sheet-combined-14: q-810 (score 2) → q-1501 (score 8)
+- sheet-combined-15: q-811 (score 3) → q-1502 (score 8)
+- sheet-combined-15: q-812 (score 3) → q-1503 (score 8)
+- sheet-combined-15: q-823 (score 3) → q-1567 (score 8)
+- sheet-combined-15: q-824 (score 3) → q-1571 (score 8)
+- sheet-combined-15: q-825 (score 2) → q-1572 (score 8)
+- sheet-combined-16: q-827 (score 1) → q-1581 (score 8)
+- sheet-combined-16: q-840 (score 3) → q-1689 (score 8)
+- sheet-combined-17: q-853 (score 3) → q-1756 (score 8)
+- sheet-combined-17: q-855 (score 3) → q-1757 (score 8)
+- sheet-combined-18: q-856 (score 2) → q-1760 (score 8)
+- sheet-combined-18: q-869 (score 3) → q-1769 (score 8)
+- sheet-combined-18: q-870 (score 3) → q-1770 (score 8)

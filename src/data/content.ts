@@ -13,6 +13,9 @@ import { makeRng } from '../lib/rng';
 import type { Rng } from '../lib/rng';
 import { generateReadingPassage, generateSentence } from '../lib/textGenerators';
 import { auditQuestion } from '../lib/audit';
+import { levelForAverage } from '../config/difficulty';
+import { scoreQuestion } from '../lib/difficulty';
+import type { DifficultySwap } from '../lib/difficulty';
 import type { Difficulty, Passage, Question, Quiz } from '../types';
 import { readingStories } from './reading';
 import type { ReadingStory } from './reading';
@@ -105,6 +108,7 @@ export function buildContent(): {
   questions: Question[];
   quizzes: Quiz[];
   flaggedIds: Set<string>;
+  difficultySwaps: DifficultySwap[];
 } {
   const rng = makeRng('karni-content-v1');
   const passages: Passage[] = [];
@@ -410,7 +414,86 @@ export function buildContent(): {
     }
   }
 
-  return { passages, questions, quizzes, flaggedIds };
+  // ---- §36: difficulty is measured, not typed. Score every question
+  // from measurable features; inside challenging (target level 3)
+  // sheets, replace level-1-band questions with level-3-band ones
+  // (the easy question is no longer presented as challenging); every
+  // review sheet's label is then computed from its average score.
+  const difficultySwaps: DifficultySwap[] = [];
+  {
+    const passageMap36 = new Map(passages.map((p) => [p.id, p]));
+    const byId36 = new Map(questions.map((q) => [q.id, q]));
+    const auditOne36 = (q: Question): string =>
+      auditQuestion(q, q.passageId ? passageMap36.get(q.passageId) : undefined).verdict;
+    const scoreOf = (q: Question): number => {
+      const scored = scoreQuestion(
+        q,
+        q.passageId ? passageMap36.get(q.passageId) : undefined,
+      );
+      q.difficultyScore = scored.score;
+      q.difficultyFeatures = scored.features;
+      return scored.score;
+    };
+    for (const q of questions) scoreOf(q);
+
+    for (const quiz of quizzes) {
+      if (quiz.kind !== 'review' || quiz.level !== 3) continue;
+      for (const qid of [...quiz.questionIds]) {
+        const old = byId36.get(qid);
+        if (!old || (old.difficultyScore ?? 0) > 3 || old.passageId) continue;
+        let replacement: Question | null = null;
+        for (let attempt = 0; attempt < 60 && !replacement; attempt += 1) {
+          let candidate: Question;
+          try {
+            candidate = genOne(old.topicId, 3, old.track);
+          } catch {
+            break; // generator exhausted for this topic — keep the original
+          }
+          byId36.set(candidate.id, candidate);
+          if (scoreOf(candidate) >= 7 && auditOne36(candidate) === 'VALID') {
+            replacement = candidate;
+          }
+        }
+        if (!replacement) continue;
+        const replacementId = replacement.id;
+        quiz.questionIds = quiz.questionIds.map((id) => (id === qid ? replacementId : id));
+        if (quiz.groups) {
+          quiz.groups = quiz.groups.map((group) => ({
+            ...group,
+            questionIds: group.questionIds.map((id) => (id === qid ? replacementId : id)),
+          }));
+        }
+        difficultySwaps.push({
+          quizId: quiz.id,
+          oldQuestionId: qid,
+          newQuestionId: replacementId,
+          oldScore: old.difficultyScore ?? 0,
+          newScore: replacement.difficultyScore ?? 0,
+        });
+      }
+    }
+
+    for (const quiz of quizzes) {
+      if (quiz.kind !== 'review') continue;
+      const scores = quiz.questionIds.map((id) => byId36.get(id)?.difficultyScore ?? 5);
+      const avg = scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length);
+      quiz.level = levelForAverage(avg);
+    }
+
+    // Prune §36 search candidates that were generated but not swapped
+    // in: the bank keeps only quiz-referenced questions (and §25-flagged
+    // ones, which stay in source data by design).
+    const referenced = new Set<string>(flaggedIds);
+    for (const quiz of quizzes) for (const qid of quiz.questionIds) referenced.add(qid);
+    // Swapped-out originals stay in the bank (like §25-flagged ones).
+    for (const swap of difficultySwaps) referenced.add(swap.oldQuestionId);
+    const kept = questions.filter((q) => referenced.has(q.id));
+    if (kept.length !== questions.length) {
+      questions.splice(0, questions.length, ...kept);
+    }
+  }
+
+  return { passages, questions, quizzes, flaggedIds, difficultySwaps };
 }
 
 const bundle = buildContent();
@@ -420,6 +503,8 @@ export const questions: Question[] = bundle.questions;
 export const quizzes: Quiz[] = bundle.quizzes;
 /** §25: non-VALID questions kept in source data but hidden from quizzes. */
 export const flaggedQuestionIds: Set<string> = bundle.flaggedIds;
+/** §36: swaps made while removing easy questions from challenging sheets. */
+export const difficultySwaps: DifficultySwap[] = bundle.difficultySwaps;
 
 export const passageById = new Map(passages.map((p) => [p.id, p]));
 export const questionById = new Map(questions.map((q) => [q.id, q]));
