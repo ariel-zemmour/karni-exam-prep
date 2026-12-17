@@ -1040,21 +1040,93 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
-// --- §26 ministry option hidden until configured; no internal status text ---
+// --- §28 ministry option always visible; redirects to official login ---
 {
   const authModalText = readFileSync(join(process.cwd(), 'src', 'auth', 'AuthModal.tsx'), 'utf8');
-  if (!authModalText.includes('ministryConfigured ? (') || authModalText.includes('ministryNotConfigured')) {
-    errors.push('§26: Ministry button must render only when configured, with no status sentence');
+  if (
+    authModalText.includes('ministryConfigured') ||
+    authModalText.includes('ministryNotConfigured')
+  ) {
+    errors.push('§28: Ministry button must render unconditionally (no configured gate, no status sentence)');
   }
-  const ministryText = readFileSync(join(process.cwd(), 'src', 'auth', 'providers', 'ministry.ts'), 'utf8');
-  if (!ministryText.includes('console.warn') || !ministryText.includes('import.meta.env.DEV')) {
-    errors.push('§26: dev-only console warning for unconfigured Ministry sign-in is missing');
+  if (!authModalText.includes('he.profile.ministry') || !authModalText.includes('startMinistryRedirect')) {
+    errors.push('§28: sign-in modal must have the Ministry button redirecting via the server start endpoint');
+  }
+  const signUpAt = authModalText.indexOf('he.profile.emailSignUp');
+  const ministryAt = authModalText.indexOf('he.profile.ministry');
+  const continueAt = authModalText.indexOf('he.profile.continueWithout');
+  if (!(signUpAt >= 0 && ministryAt > signUpAt && continueAt > ministryAt)) {
+    errors.push('§28: Ministry button must sit between email sign-up and continue-without-account');
+  }
+  if (he.profile.ministry !== 'התחברות או הרשמה דרך משרד החינוך') {
+    errors.push('§28: Ministry button text must be "התחברות או הרשמה דרך משרד החינוך"');
+  }
+  if (
+    he.profile.ministryFailed !==
+    'לא הצלחנו להתחבר דרך משרד החינוך. אפשר לנסות שוב או להתחבר באימייל.'
+  ) {
+    errors.push('§28: failed-Ministry message text mismatch');
+  }
+  const providerText = readFileSync(join(process.cwd(), 'src', 'auth', 'providers', 'ministry.ts'), 'utf8');
+  if (!providerText.includes('console.warn') || !providerText.includes('import.meta.env.DEV')) {
+    errors.push('§28: dev-only console warning for unconfigured Ministry sign-in is missing');
+  }
+  if (/<iframe/i.test(authModalText) || /<iframe/i.test(providerText)) {
+    errors.push('§28: the Ministry login must never render inside an iframe');
+  }
+  // The public Ministry login URL is the single allowed literal, in one
+  // config constant; entity IDs, certificates and metadata URLs must
+  // come from environment variables.
+  const literalFiles: string[] = [];
+  const walkLiteral = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) walkLiteral(full);
+      else if (/\.(ts|tsx)$/.test(entry)) {
+        const text = readFileSync(full, 'utf8');
+        const hits = text.split('lgn.edu.gov.il').length - 1;
+        for (let i = 0; i < hits; i += 1) literalFiles.push(full);
+      }
+    }
+  };
+  walkLiteral(join(process.cwd(), 'src'));
+  walkLiteral(join(process.cwd(), 'server', 'src'));
+  const expectedLiteralFile = join(process.cwd(), 'src', 'config', 'ministry.ts');
+  if (literalFiles.length !== 1 || literalFiles[0] !== expectedLiteralFile) {
+    errors.push(
+      `§28: the Ministry login URL literal must appear exactly once, in src/config/ministry.ts (found ${literalFiles.length})`,
+    );
+  }
+  const ministryConfigText = readFileSync(expectedLiteralFile, 'utf8');
+  if (!ministryConfigText.includes("export const MINISTRY_PUBLIC_LOGIN_URL = 'https://lgn.edu.gov.il'")) {
+    errors.push('§28: MINISTRY_PUBLIC_LOGIN_URL constant is missing or altered');
+  }
+  for (const relative of ['server/src/ministry.ts', 'src/auth/providers/ministry.ts']) {
+    const text = readFileSync(join(process.cwd(), relative), 'utf8');
+    if (/https?:\/\//.test(text)) {
+      errors.push(`§28: ${relative} hard-codes a URL literal (Ministry values must come from env vars)`);
+    }
+    if (/BEGIN (RSA )?PRIVATE KEY/.test(text)) {
+      errors.push(`§28: ${relative} hard-codes key material`);
+    }
+    if (/entity_?id\s*[:=]\s*['"`](?!\()[^'"`]{3,}['"`]/i.test(text)) {
+      errors.push(`§28: ${relative} hard-codes an entity ID`);
+    }
+  }
+  const appText = readFileSync(join(process.cwd(), 'server', 'src', 'app.ts'), 'utf8');
+  if (
+    !appText.includes("'/api/auth/ministry/start'") ||
+    !appText.includes("'/api/auth/ministry/callback'") ||
+    !appText.includes('ministry_state') ||
+    !appText.includes('MINISTRY_PUBLIC_LOGIN_URL')
+  ) {
+    errors.push('§28: server must expose ministry start/callback with state cookies and public-login fallback');
   }
   const bannedUiWords = /לא מוגדר|מוגדרת|תצורה|configuration|environment|disabled|לא זמין/i;
   const scanValues = (value: unknown, where: string): void => {
     if (typeof value === 'string') {
       if (bannedUiWords.test(value)) {
-        errors.push(`§26: user-facing string in ${where} contains internal status wording: ${value.slice(0, 60)}`);
+        errors.push(`§28: user-facing string in ${where} contains internal status wording: ${value.slice(0, 60)}`);
       }
     } else if (Array.isArray(value)) {
       value.forEach((item) => scanValues(item, where));

@@ -21,6 +21,7 @@ export default function PrivacyPage() {
       <section className="card settings-section">
         <h2>{he.profile.privacyServerTitle}</h2>
         <p>{he.profile.privacyServer}</p>
+        <p>{he.profile.privacyMinistry}</p>
       </section>
       <section className="card settings-section">
         <h2>{he.profile.privacyChildrenTitle}</h2>

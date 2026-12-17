@@ -11,6 +11,8 @@ export interface UserRecord {
   resetTokenHash: string | null;
   resetTokenExpiresAt: number | null;
   provider: 'email' | 'ministry';
+  /** Hashed Ministry subject identifier (§28.2) — never the raw value, never a national ID. */
+  ministrySubjectHash?: string | null;
   createdAt: number;
   profile: {
     name: string | null;
@@ -30,11 +32,18 @@ export interface ProgressEntry {
 export interface DbShape {
   users: Record<string, UserRecord>;
   usersByEmail: Record<string, string>;
+  usersByMinistrySubject: Record<string, string>;
   sessions: Record<string, { userId: string; createdAt: number }>;
   progress: Record<string, Record<string, ProgressEntry>>;
 }
 
-const EMPTY: DbShape = { users: {}, usersByEmail: {}, sessions: {}, progress: {} };
+const EMPTY: DbShape = {
+  users: {},
+  usersByEmail: {},
+  usersByMinistrySubject: {},
+  sessions: {},
+  progress: {},
+};
 
 export class JsonDb {
   data: DbShape;
@@ -68,6 +77,15 @@ export class JsonDb {
 
   userById(id: string): UserRecord | null {
     return this.data.users[id] ?? null;
+  }
+
+  userByMinistrySubject(subjectHash: string): UserRecord | null {
+    const id = this.data.usersByMinistrySubject?.[subjectHash];
+    if (id) return this.data.users[id] ?? null;
+    // Tolerate records written before the index existed.
+    return (
+      Object.values(this.data.users).find((u) => u.ministrySubjectHash === subjectHash) ?? null
+    );
   }
 }
 

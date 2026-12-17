@@ -586,6 +586,10 @@ export default {
     edit: 'Edit',
     save: 'Save',
     ministryProvider: 'Connected through the Ministry of Education',
+    ministryFailed:
+      'We could not sign in through the Ministry of Education. You can try again or sign in by email.',
+    privacyMinistry:
+      'When signing in through the Ministry of Education, sign-in happens on the Ministry’s own page, and the site receives only the minimal identifier needed to link the profile.',
     memberSince: 'Account since',
     changePassword: 'Change password',
     currentPassword: 'Current password',

@@ -9,7 +9,7 @@ import {
   signInWithEmail,
   signUpWithEmail,
 } from './providers/email';
-import { isMinistryConfigured, startMinistrySignIn } from './providers/ministry';
+import { startMinistryRedirect } from './providers/ministry';
 import { passwordStrength } from './profile';
 import type { ServerProfile } from './types';
 
@@ -19,21 +19,22 @@ interface AuthModalProps {
   open: boolean;
   onClose: () => void;
   onSignedIn: (serverProfile: ServerProfile) => void;
+  /** Message shown on the options view (e.g. failed Ministry sign-in, §28.2). */
+  initialError?: string | null;
 }
 
 /**
- * Sign-in / sign-up modal (§23.3–23.4). Email accounts require a
- * verified address before sign-in; the Ministry option stays visible
- * but disabled (with a Hebrew notice) until configured via env vars.
+ * Sign-in / sign-up modal (§23.3–23.4, §28). Email accounts require a
+ * verified address before sign-in. The Ministry option is always
+ * visible and redirects (same tab) to the official Ministry login.
  */
-export default function AuthModal({ open, onClose, onSignedIn }: AuthModalProps) {
+export default function AuthModal({ open, onClose, onSignedIn, initialError }: AuthModalProps) {
   const [view, setView] = useState<View>('options');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const ministryConfigured = isMinistryConfigured();
 
   useEffect(() => {
     if (open) {
@@ -96,13 +97,8 @@ export default function AuthModal({ open, onClose, onSignedIn }: AuthModalProps)
     }
   };
 
-  const handleMinistry = async () => {
-    try {
-      const url = await startMinistrySignIn();
-      window.location.assign(url);
-    } catch (err) {
-      fail(err);
-    }
+  const handleMinistry = () => {
+    window.location.assign(startMinistryRedirect());
   };
 
   const strength = passwordStrength(password);
@@ -116,21 +112,24 @@ export default function AuthModal({ open, onClose, onSignedIn }: AuthModalProps)
     <Modal open={open} title={title} onClose={onClose}>
       {view === 'options' ? (
         <div className="auth-options">
+          {error ?? initialError ? (
+            <p className="field-error" role="alert">
+              {error ?? initialError}
+            </p>
+          ) : null}
           <button type="button" className="button primary auth-option" onClick={() => { setView('signin'); setError(null); }}>
             ✉️ {he.profile.emailSignIn}
           </button>
           <button type="button" className="button auth-option" onClick={() => { setView('signup'); setError(null); }}>
             📬 {he.profile.emailSignUp}
           </button>
-          {ministryConfigured ? (
-            <button
-              type="button"
-              className="button auth-option"
-              onClick={() => void handleMinistry()}
-            >
-              🏛️ {he.profile.ministry}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            className="button auth-option"
+            onClick={handleMinistry}
+          >
+            🏛️ {he.profile.ministry}
+          </button>
           <button type="button" className="button auth-option" onClick={onClose}>
             👤 {he.profile.continueWithout}
           </button>

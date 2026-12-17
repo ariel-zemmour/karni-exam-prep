@@ -497,8 +497,8 @@ test('profile circle: sign-up, verify, setup, panel, sign-out', async ({ page })
   await circle.click();
   const dialog = page.getByRole('dialog', { name: 'התחברות או יצירת חשבון' });
   await expect(dialog).toBeVisible();
-  // §26: no Ministry button (or status text) while unconfigured.
-  await expect(dialog.getByRole('button', { name: /משרד החינוך/ })).toHaveCount(0);
+  // §28: the Ministry button is always visible.
+  await expect(dialog.getByRole('button', { name: /משרד החינוך/ })).toHaveCount(1);
   // Focus is trapped inside the modal and Escape closes it.
   const focusInside = await page.evaluate(() =>
     Boolean(document.activeElement?.closest('[role="dialog"]')),
@@ -551,7 +551,7 @@ test('profile circle: sign-up, verify, setup, panel, sign-out', async ({ page })
   await expect(circle.locator('.profile-question-mark')).toBeVisible();
 });
 
-test('sign-in modal without Ministry config: three even options, no gap (visual)', async ({
+test('sign-in modal: four even options including Ministry, no gap (visual)', async ({
   page,
 }) => {
   for (const width of [1280, 360]) {
@@ -560,11 +560,11 @@ test('sign-in modal without Ministry config: three even options, no gap (visual)
     await page.getByRole('button', { name: 'פרופיל' }).click();
     const dialog = page.getByRole('dialog', { name: 'התחברות או יצירת חשבון' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('button', { name: /משרד החינוך/ })).toHaveCount(0);
+    await expect(dialog.getByRole('button', { name: /משרד החינוך/ })).toHaveCount(1);
     const options = dialog.locator('.auth-option');
-    await expect(options).toHaveCount(3);
+    await expect(options).toHaveCount(4);
     const boxes = [];
-    for (let i = 0; i < 3; i += 1) boxes.push(await options.nth(i).boundingBox());
+    for (let i = 0; i < 4; i += 1) boxes.push(await options.nth(i).boundingBox());
     for (let i = 1; i < boxes.length; i += 1) {
       expect(boxes[i]!.y).toBeGreaterThanOrEqual(boxes[i - 1]!.y + boxes[i - 1]!.height - 1);
     }
@@ -573,6 +573,27 @@ test('sign-in modal without Ministry config: three even options, no gap (visual)
     expect(overflow).toBeLessThanOrEqual(width + 1);
     await page.keyboard.press('Escape');
   }
+});
+
+test('ministry sign-in lands on the official login page; error return reopens the modal', async ({
+  page,
+}) => {
+  // Failed/cancelled return: home page with the sign-in modal reopened
+  // and the retry message (§28.2).
+  await page.goto('/#/?ministry=error');
+  const dialog = page.getByRole('dialog', { name: 'התחברות או יצירת חשבון' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('לא הצלחנו להתחבר דרך משרד החינוך');
+  await expect(dialog.getByRole('button', { name: /משרד החינוך/ })).toHaveCount(1);
+
+  // Pressing the Ministry button navigates (same tab) to the official
+  // Ministry login; the site never shows the Ministry form itself.
+  const ministryButton = dialog.getByRole('button', { name: /משרד החינוך/ });
+  await Promise.all([
+    page.waitForURL(/lgn\.edu\.gov\.il/, { timeout: 30000 }),
+    ministryButton.click(),
+  ]);
+  expect(new URL(page.url()).hostname).toContain('lgn.edu.gov.il');
 });
 
 test('game tutorial demo opens the step player', async ({ page }) => {

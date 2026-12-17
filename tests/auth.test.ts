@@ -6,15 +6,14 @@ import React from 'react';
 import AuthModal from '../src/auth/AuthModal';
 import ProfileButton from '../src/components/ProfileButton';
 
-const ministryState = vi.hoisted(() => ({ configured: false, started: false }));
+const ministryState = vi.hoisted(() => ({ redirectedTo: '' }));
 vi.mock('../src/auth/providers/ministry', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/auth/providers/ministry')>();
   return {
     ...actual,
-    isMinistryConfigured: () => ministryState.configured,
-    startMinistrySignIn: async () => {
-      ministryState.started = true;
-      return 'https://idp.example/authorize?client_id=test';
+    startMinistryRedirect: () => {
+      ministryState.redirectedTo = actual.startMinistryRedirect();
+      return ministryState.redirectedTo;
     },
   };
 });
@@ -76,8 +75,8 @@ beforeEach(() => {
   installStorageStub();
 });
 
-describe('§26 ministry option visibility in the sign-in modal', () => {
-  function renderAuthModal(): string {
+describe('§28 ministry option in the sign-in modal', () => {
+  function renderAuthModal(initialError?: string): string {
     return renderToString(
       React.createElement(
         MemoryRouter,
@@ -86,31 +85,39 @@ describe('§26 ministry option visibility in the sign-in modal', () => {
           open: true,
           onClose: () => undefined,
           onSignedIn: () => undefined,
+          initialError: initialError ?? null,
         }),
       ),
     );
   }
 
-  it('unconfigured: exactly three options and no status sentence', () => {
-    ministryState.configured = false;
+  it('always shows the Ministry option between sign-up and continue-without (four options)', () => {
     const html = renderAuthModal();
     expect(html).toContain('התחברות עם אימייל');
     expect(html).toContain('יצירת חשבון עם אימייל');
+    expect(html).toContain('התחברות או הרשמה דרך משרד החינוך');
     expect(html).toContain('המשך בלי חשבון');
-    expect(html).not.toContain('משרד החינוך');
+    const signUpAt = html.indexOf('יצירת חשבון עם אימייל');
+    const ministryAt = html.indexOf('התחברות או הרשמה דרך משרד החינוך');
+    const continueAt = html.indexOf('המשך בלי חשבון');
+    expect(ministryAt).toBeGreaterThan(signUpAt);
+    expect(continueAt).toBeGreaterThan(ministryAt);
     expect(html).not.toContain('מוגדרת');
+    expect(html).not.toContain('<iframe');
   });
 
-  it('configured: ministry option appears and starts the provider flow', async () => {
-    ministryState.configured = true;
-    ministryState.started = false;
-    const html = renderAuthModal();
-    expect(html).toContain('משרד החינוך');
-    const { startMinistrySignIn } = await import('../src/auth/providers/ministry');
-    const url = await startMinistrySignIn();
-    expect(ministryState.started).toBe(true);
-    expect(url).toContain('idp.example');
-    ministryState.configured = false;
+  it('redirects via the server start endpoint (same tab to the Ministry login)', async () => {
+    ministryState.redirectedTo = '';
+    const { startMinistryRedirect } = await import('../src/auth/providers/ministry');
+    const url = startMinistryRedirect();
+    expect(url).toContain('/api/auth/ministry/start');
+    expect(ministryState.redirectedTo).toBe(url);
+  });
+
+  it('shows the failed-Ministry retry message when initialError is passed', () => {
+    const message = 'לא הצלחנו להתחבר דרך משרד החינוך. אפשר לנסות שוב או להתחבר באימייל.';
+    const html = renderAuthModal(message);
+    expect(html).toContain(message);
   });
 });
 

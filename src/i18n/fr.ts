@@ -586,6 +586,10 @@ export default {
     edit: 'Modifier',
     save: 'Enregistrer',
     ministryProvider: 'Connecté via le ministère de l\'Éducation',
+    ministryFailed:
+      'Nous n\'avons pas pu nous connecter via le ministère de l\'Éducation. Vous pouvez réessayer ou vous connecter par e-mail.',
+    privacyMinistry:
+      'Lors de la connexion via le ministère de l\'Éducation, la connexion se fait sur la page propre du ministère, et le site ne reçoit que l\'identifiant minimal nécessaire pour lier le profil.',
     memberSince: 'Compte depuis',
     changePassword: 'Changer le mot de passe',
     currentPassword: 'Mot de passe actuel',

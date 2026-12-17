@@ -13,6 +13,7 @@ import {
   setAuthProfile,
   syncSidebarName,
 } from '../auth/profile';
+import { fetchMe } from '../auth/providers/email';
 import type { AuthProfile, ServerProfile } from '../auth/types';
 
 type View = 'none' | 'auth' | 'setup' | 'panel';
@@ -27,11 +28,37 @@ export default function ProfileButton() {
   const location = useLocation();
   const profile = getAuthProfile();
   const [view, setView] = useState<View>('none');
+  const [ministryError, setMinistryError] = useState(false);
 
   // Close any open auth/setup/panel modal when the page changes.
   useEffect(() => {
     setView('none');
   }, [location.pathname]);
+
+  // §28.2: return from the Ministry login (?ministry=ok|error). On
+  // success fetch the session profile (first-time users land in
+  // setup); on failure reopen the sign-in modal with the retry text.
+  const locationSearch = location.search;
+  const locationPathname = location.pathname;
+  useEffect(() => {
+    const params = new URLSearchParams(locationSearch);
+    const result = params.get('ministry');
+    if (result !== 'ok' && result !== 'error') return;
+    params.delete('ministry');
+    const query = params.toString();
+    const hashPath = `${locationPathname}${query ? `?${query}` : ''}`;
+    window.history.replaceState({}, '', `${window.location.pathname}#${hashPath}`);
+    if (result === 'error') {
+      setMinistryError(true);
+      setView('auth');
+      return;
+    }
+    void fetchMe()
+      .then(({ profile }) => handleSignedIn(profile))
+      .catch(() => setView('auth'));
+    // handleSignedIn is stable enough for this one-shot return handling.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locationSearch, locationPathname]);
   const [imgError, setImgError] = useState(false);
 
   const imageSrc = profile
@@ -107,8 +134,12 @@ export default function ProfileButton() {
 
       <AuthModal
         open={view === 'auth'}
-        onClose={() => setView('none')}
+        onClose={() => {
+          setView('none');
+          setMinistryError(false);
+        }}
         onSignedIn={handleSignedIn}
+        initialError={ministryError ? he.profile.ministryFailed : null}
       />
 
       <Modal

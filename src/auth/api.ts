@@ -4,7 +4,7 @@
  * Vite proxy forwards /api to the local service. Session auth rides on
  * httpOnly cookies — passwords never touch storage after submit.
  */
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '';
+export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '';
 
 export class ApiError extends Error {
   constructor(

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && npm run build:api && vite build",
+    "build:api": "esbuild api/_handler.ts --bundle --platform=node --format=esm --external:@vercel/blob --outfile=api/_handler.mjs",
     "preview": "vite preview",
     "validate": "tsx scripts/validate.ts",
     "audit": "tsx scripts/auditAnswers.ts",
@@ -18,6 +19,7 @@
   },
   "dependencies": {
     "@fontsource/heebo": "^5.1.0",
+    "@vercel/blob": "^2.9.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.2"
@@ -28,6 +30,7 @@
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.2",
+    "esbuild": "^0.28.2",
     "jsdom": "^25.0.1",
     "tsx": "^4.19.1",
     "typescript": "^5.6.2",

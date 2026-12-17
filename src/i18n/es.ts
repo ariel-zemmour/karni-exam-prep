@@ -586,6 +586,10 @@ export default {
     edit: 'Editar',
     save: 'Guardar',
     ministryProvider: 'Conectado a través del Ministerio de Educación',
+    ministryFailed:
+      'No pudimos iniciar sesión a través del Ministerio de Educación. Puedes intentarlo de nuevo o iniciar sesión con tu correo.',
+    privacyMinistry:
+      'Al iniciar sesión a través del Ministerio de Educación, el inicio se realiza en la propia página del Ministerio, y el sitio recibe solo el identificador mínimo necesario para vincular el perfil.',
     memberSince: 'Cuenta desde',
     changePassword: 'Cambiar contraseña',
     currentPassword: 'Contraseña actual',

@@ -99,6 +99,33 @@ export function csrfCookie(token: string, secure: boolean): string {
     .join('; ');
 }
 
+/** Short-lived (10 min) one-use SAML state/nonce cookie (§28.4). */
+export function ministryStateCookie(name: string, value: string, secure: boolean): string {
+  return [
+    `${name}=${encodeURIComponent(value)}`,
+    'HttpOnly',
+    'Path=/api/auth/ministry',
+    'SameSite=Lax',
+    'Max-Age=600',
+    secure ? 'Secure' : '',
+  ]
+    .filter(Boolean)
+    .join('; ');
+}
+
+export function clearMinistryCookie(name: string, secure: boolean): string {
+  return [
+    `${name}=`,
+    'HttpOnly',
+    'Path=/api/auth/ministry',
+    'SameSite=Lax',
+    'Max-Age=0',
+    secure ? 'Secure' : '',
+  ]
+    .filter(Boolean)
+    .join('; ');
+}
+
 export function clearSessionCookies(secure: boolean): string[] {
   const base = ['Path=/', 'SameSite=Lax', 'Max-Age=0', secure ? 'Secure' : ''].filter(Boolean);
   return [`session=; HttpOnly; ${base.join('; ')}`, `csrf=; ${base.join('; ')}`];

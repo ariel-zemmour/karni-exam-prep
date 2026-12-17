@@ -389,14 +389,47 @@ Build-time configuration:
 
 - `VITE_API_BASE_URL` — API base URL in production builds (empty in dev,
   where the Vite proxy forwards `/api`).
-- `MINISTRY_CLIENT_ID`, `MINISTRY_REDIRECT_URL`, `MINISTRY_AUTHORIZE_URL`,
-  `MINISTRY_TOKEN_URL`, `MINISTRY_USERINFO_URL` — the owner fills these
-  in after agreeing with the Ministry; until all are set, the Ministry
-  option is not rendered at all (§26 — no status text in the UI; a
-  single dev-only console warning is logged instead). Nothing is
-  hard-coded.
+- Ministry SAML (§28): `MINISTRY_SP_ENTITY_ID`, `MINISTRY_ACS_URL`,
+  `MINISTRY_IDP_METADATA_URL` (required), optionally
+  `MINISTRY_IDP_ENTITY_ID`, `MINISTRY_IDP_SSO_URL`, `MINISTRY_IDP_CERT`.
+  The Ministry sign-in button is always rendered (§28 supersedes §26).
+  Pressing it redirects (same tab) to the server's
+  `/api/auth/ministry/start`: when the variables above are set it sends
+  a SAML AuthnRequest (state + nonce in 10-minute httpOnly cookies) to
+  the Ministry identity provider, whose login page is at
+  `lgn.edu.gov.il`; when they are empty it redirects to that public
+  login page with no status text in the UI (a single dev-only console
+  warning is logged). The callback at `/api/auth/ministry/callback`
+  validates the assertion (signature, audience, issuer, timestamps,
+  state, nonce), stores only the hashed Ministry identifier, and
+  creates a session. Nothing Ministry-related is hard-coded except the
+  single public login URL constant in `src/config/ministry.ts`.
 - Server: `PORT`, `AUTH_DB_PATH`, `AUTH_OUTBOX_PATH`, `PUBLIC_BASE_URL`,
   `ALLOWED_ORIGIN`.
+
+### לפני ההפעלה — רישום האתר כספק שירות (SP) מול משרד החינוך (§28)
+
+Full Ministry SSO only works after the site is registered as a service
+provider with the Ministry. This is an owner step, outside the code:
+
+1. Send a written registration request to the Ministry of Education
+   (via the school system's contact / the Ministry team that owns
+   central SSO — ask the school system's technology contact which team
+   handles service-provider registration, sometimes called the
+   "אגף תקשוב" / central login team) asking to register this site as
+   an SAML service provider.
+2. Provide: the site's public address, the SP entity ID to use, and the
+   assertion consumer service URL
+   (`https://<your-domain>/api/auth/ministry/callback`).
+3. Receive from the Ministry: the SP entity ID confirmation, the IdP
+   metadata URL, and (if not published in metadata) the IdP entity ID,
+   SSO URL and signing certificate.
+4. Set the `MINISTRY_*` environment variables on the server (see above)
+   with the issued values — never commit them to the repository.
+5. Until registration is complete the variables stay empty: the button
+   still appears and redirects to the public Ministry login
+   (`lgn.edu.gov.il`), and only the return step waits for the real
+   values. That is expected.
 
 Privacy rules: passwords are never stored on the client; child profiles
 are created under a parent/guardian account and carry no email of their

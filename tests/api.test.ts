@@ -1,8 +1,10 @@
+import { createSign, generateKeyPairSync } from 'node:crypto';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { inflateRawSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../server/src/app';
 import { readOutbox } from '../server/src/db';
@@ -182,10 +184,265 @@ describe('§23 auth API', () => {
     expect(dbRaw).not.toContain(email);
   });
 
-  it('ministry provider is unconfigured without env vars', async () => {
+  it('ministry provider is unconfigured without env vars: start redirects to the public login', async () => {
     const status = await call(new Jar(), '/api/auth/ministry/status');
     expect(status.json.configured).toBe(false);
-    const start = await call(new Jar(), '/api/auth/ministry/start', { method: 'POST', body: {} });
-    expect(start.status).toBe(501);
+    const res = await fetch(`${baseUrl}/api/auth/ministry/start`, { redirect: 'manual' });
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe('https://lgn.edu.gov.il');
+    await res.text();
+  });
+});
+
+describe('§28 ministry SAML flow (mock identity provider)', () => {
+  const SP_ENTITY = 'https://karni.example/sp';
+  const ACS_URL = 'https://karni.example/api/auth/ministry/callback';
+  const IDP_ENTITY = 'https://idp.example/entity';
+  const IDP_SSO = 'https://idp.example/sso';
+  const SUBJECT = 'ministry-user-42';
+
+  let idpServer: Server;
+  let savedEnv: Record<string, string | undefined>;
+  let privateKeyPem: string;
+  let wrongPrivateKeyPem: string;
+  let flowCounter = 0;
+
+  function buildAssertion(options: {
+    inResponseTo: string;
+    audience?: string;
+    issuer?: string;
+    expired?: boolean;
+    subject?: string;
+    signWith?: string;
+  }): string {
+    const now = Date.now();
+    const notBefore = new Date(now - 60_000).toISOString();
+    const notOnOrAfter = new Date(options.expired ? now - 1000 : now + 300_000).toISOString();
+    const signedInfo =
+      '<ds:SignedInfo><ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-c14n#WithComments"/>' +
+      '<ds:SignatureMethod Algorithm="http://www.w3.org/2001/09/xmldsig-more#rsa-sha256"/>' +
+      '<ds:Reference URI="#assertion-id"><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>' +
+      '<ds:DigestValue>AAAA</ds:DigestValue></ds:Reference></ds:SignedInfo>';
+    const signature = createSign('RSA-SHA256')
+      .update(signedInfo)
+      .sign(options.signWith ?? privateKeyPem, 'base64');
+    return (
+      `<saml:Assertion xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" ID="assertion-id" Version="2.0" IssueInstant="${new Date(now).toISOString()}">` +
+      `<saml:Issuer>${options.issuer ?? IDP_ENTITY}</saml:Issuer>` +
+      `<ds:Signature>${signedInfo}<ds:SignatureValue>${signature}</ds:SignatureValue></ds:Signature>` +
+      `<saml:Subject><saml:NameID>${options.subject ?? SUBJECT}</saml:NameID>` +
+      `<saml:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer">` +
+      `<saml:SubjectConfirmationData NotOnOrAfter="${notOnOrAfter}" InResponseTo="${options.inResponseTo}"/>` +
+      `</saml:SubjectConfirmation></saml:Subject>` +
+      `<saml:Conditions NotBefore="${notBefore}" NotOnOrAfter="${notOnOrAfter}">` +
+      `<saml:AudienceRestriction><saml:Audience>${options.audience ?? SP_ENTITY}</saml:Audience></saml:AudienceRestriction>` +
+      `</saml:Conditions></saml:Assertion>`
+    );
+  }
+
+  async function startFlow(jar: Jar) {
+    flowCounter += 1;
+    const res = await fetch(`${baseUrl}/api/auth/ministry/start`, {
+      redirect: 'manual',
+      headers: { 'X-Forwarded-For': `203.0.113.${flowCounter}` },
+    });
+    const setCookies = res.headers.getSetCookie();
+    jar.merge(res);
+    const location = res.headers.get('location') ?? '';
+    await res.text();
+    return { status: res.status, location, setCookies };
+  }
+
+  async function callback(
+    jar: Jar,
+    opts: { xml?: string; relayState?: string; ip?: string },
+  ) {
+    const params = new URLSearchParams();
+    if (opts.xml !== undefined) {
+      params.set('SAMLResponse', Buffer.from(opts.xml, 'utf8').toString('base64'));
+    }
+    if (opts.relayState !== undefined) params.set('RelayState', opts.relayState);
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    };
+    if (jar.cookies.size > 0) headers.Cookie = jar.header();
+    if (opts.ip) headers['X-Forwarded-For'] = opts.ip;
+    const res = await fetch(`${baseUrl}/api/auth/ministry/callback`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers,
+      body: params.toString(),
+    });
+    jar.merge(res);
+    const location = res.headers.get('location') ?? '';
+    await res.text();
+    return { status: res.status, location };
+  }
+
+  beforeAll(async () => {
+    const main = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    privateKeyPem = main.privateKey.export({ type: 'pkcs8', format: 'pem' }) as string;
+    const publicPem = main.publicKey.export({ type: 'spki', format: 'pem' }) as string;
+    const wrong = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    wrongPrivateKeyPem = wrong.privateKey.export({ type: 'pkcs8', format: 'pem' }) as string;
+
+    const metadataXml =
+      `<EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="${IDP_ENTITY}">` +
+      `<IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">` +
+      `<SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="${IDP_SSO}"/>` +
+      `</IDPSSODescriptor></EntityDescriptor>`;
+    idpServer = createServer((_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/samlmetadata+xml' });
+      res.end(metadataXml);
+    });
+    await new Promise<void>((resolve) => idpServer.listen(0, '127.0.0.1', resolve));
+    const idpAddress = idpServer.address();
+    if (!idpAddress || typeof idpAddress === 'string') throw new Error('no idp address');
+
+    const keys = [
+      'MINISTRY_SP_ENTITY_ID',
+      'MINISTRY_ACS_URL',
+      'MINISTRY_IDP_METADATA_URL',
+      'MINISTRY_IDP_ENTITY_ID',
+      'MINISTRY_IDP_SSO_URL',
+      'MINISTRY_IDP_CERT',
+    ];
+    savedEnv = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+    process.env.MINISTRY_SP_ENTITY_ID = SP_ENTITY;
+    process.env.MINISTRY_ACS_URL = ACS_URL;
+    process.env.MINISTRY_IDP_METADATA_URL = `http://127.0.0.1:${idpAddress.port}/metadata`;
+    process.env.MINISTRY_IDP_CERT = publicPem;
+    delete process.env.MINISTRY_IDP_ENTITY_ID;
+    delete process.env.MINISTRY_IDP_SSO_URL;
+  });
+
+  afterAll(async () => {
+    for (const [key, value] of Object.entries(savedEnv)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    await new Promise<void>((resolve) => idpServer.close(() => resolve()));
+  });
+
+  it('start redirects to the IdP with a SAMLRequest and sets state/nonce cookies', async () => {
+    const jar = new Jar();
+    const start = await startFlow(jar);
+    expect(start.status).toBe(302);
+    expect(start.location.startsWith(`${IDP_SSO}?`)).toBe(true);
+    const state = jar.cookies.get('ministry_state') ?? '';
+    const nonce = jar.cookies.get('ministry_nonce') ?? '';
+    expect(state.length).toBeGreaterThan(10);
+    expect(nonce.length).toBeGreaterThan(10);
+    const joined = start.setCookies.join('\n');
+    expect(joined).toContain('HttpOnly');
+    expect(joined).toContain('Max-Age=600');
+    const url = new URL(start.location);
+    expect(url.searchParams.get('RelayState')).toBe(nonce);
+    const requestXml = inflateRawSync(
+      Buffer.from(url.searchParams.get('SAMLRequest') ?? '', 'base64'),
+    ).toString('utf8');
+    expect(requestXml).toContain(`ID="${state}"`);
+    expect(requestXml).toContain(`AssertionConsumerServiceURL="${ACS_URL}"`);
+    expect(requestXml).toContain(`<saml:Issuer>${SP_ENTITY}</saml:Issuer>`);
+  });
+
+  it('successful callback creates a session and routes first-time user to setup (provider ministry, hashed subject only)', async () => {
+    const jar = new Jar();
+    await startFlow(jar);
+    const state = jar.cookies.get('ministry_state') ?? '';
+    const nonce = jar.cookies.get('ministry_nonce') ?? '';
+    const result = await callback(jar, {
+      xml: buildAssertion({ inResponseTo: state }),
+      relayState: nonce,
+    });
+    expect(result.status).toBe(302);
+    expect(result.location).toBe('/#/?ministry=ok');
+    const me = await call(jar, '/api/auth/me');
+    expect(me.status).toBe(200);
+    const profile = me.json.profile as Record<string, unknown>;
+    expect(profile.provider).toBe('ministry');
+    expect(profile.email).toBeNull();
+    const inner = profile.profile as Record<string, unknown>;
+    expect(inner.setupComplete).toBe(false);
+    const dbRaw = readFileSync(join(dir, 'db.json'), 'utf8');
+    expect(dbRaw).not.toContain(SUBJECT);
+  });
+
+  it('rejects a wrong signature and creates no session', async () => {
+    const jar = new Jar();
+    await startFlow(jar);
+    const state = jar.cookies.get('ministry_state') ?? '';
+    const nonce = jar.cookies.get('ministry_nonce') ?? '';
+    const result = await callback(jar, {
+      xml: buildAssertion({ inResponseTo: state, signWith: wrongPrivateKeyPem }),
+      relayState: nonce,
+    });
+    expect(result.location).toBe('/#/?ministry=error');
+    const me = await call(jar, '/api/auth/me');
+    expect(me.status).toBe(401);
+  });
+
+  it('rejects a wrong audience and creates no session', async () => {
+    const jar = new Jar();
+    await startFlow(jar);
+    const state = jar.cookies.get('ministry_state') ?? '';
+    const nonce = jar.cookies.get('ministry_nonce') ?? '';
+    const result = await callback(jar, {
+      xml: buildAssertion({ inResponseTo: state, audience: 'https://other.example/sp' }),
+      relayState: nonce,
+    });
+    expect(result.location).toBe('/#/?ministry=error');
+    const me = await call(jar, '/api/auth/me');
+    expect(me.status).toBe(401);
+  });
+
+  it('rejects an expired assertion and creates no session', async () => {
+    const jar = new Jar();
+    await startFlow(jar);
+    const state = jar.cookies.get('ministry_state') ?? '';
+    const nonce = jar.cookies.get('ministry_nonce') ?? '';
+    const result = await callback(jar, {
+      xml: buildAssertion({ inResponseTo: state, expired: true }),
+      relayState: nonce,
+    });
+    expect(result.location).toBe('/#/?ministry=error');
+    const me = await call(jar, '/api/auth/me');
+    expect(me.status).toBe(401);
+  });
+
+  it('rejects a mismatched state and creates no session', async () => {
+    const jar = new Jar();
+    await startFlow(jar);
+    jar.cookies.set('ministry_state', '_tamperedstate0000000000000000');
+    const nonce = jar.cookies.get('ministry_nonce') ?? '';
+    const result = await callback(jar, {
+      xml: buildAssertion({ inResponseTo: '_originalstate000000000000000' }),
+      relayState: nonce,
+    });
+    expect(result.location).toBe('/#/?ministry=error');
+    const me = await call(jar, '/api/auth/me');
+    expect(me.status).toBe(401);
+  });
+
+  it('rejects a mismatched nonce (RelayState) and creates no session', async () => {
+    const jar = new Jar();
+    await startFlow(jar);
+    const state = jar.cookies.get('ministry_state') ?? '';
+    const result = await callback(jar, {
+      xml: buildAssertion({ inResponseTo: state }),
+      relayState: 'bogus-nonce',
+    });
+    expect(result.location).toBe('/#/?ministry=error');
+    const me = await call(jar, '/api/auth/me');
+    expect(me.status).toBe(401);
+  });
+
+  it('cancelled sign-in (no SAMLResponse) returns to the modal error result', async () => {
+    const jar = new Jar();
+    await startFlow(jar);
+    const result = await callback(jar, {});
+    expect(result.location).toBe('/#/?ministry=error');
+    const me = await call(jar, '/api/auth/me');
+    expect(me.status).toBe(401);
   });
 });

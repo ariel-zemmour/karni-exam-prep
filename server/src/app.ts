@@ -1,12 +1,14 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   RateLimiter,
+  clearMinistryCookie,
   clearSessionCookies,
   csrfCookie,
   hashPassword,
   hashToken,
   isStrongEnoughPassword,
   isValidEmail,
+  ministryStateCookie,
   newSalt,
   parseCookies,
   randomToken,
@@ -15,12 +17,29 @@ import {
 } from './auth';
 import { JsonDb, appendOutbox } from './db';
 import type { UserRecord } from './db';
-import { getMinistryConfig, isMinistryConfigured } from './ministry';
+import {
+  AssertionError,
+  MINISTRY_PUBLIC_LOGIN_URL,
+  buildAuthnRequestXml,
+  decodeSamlResponse,
+  encodeRedirectBinding,
+  fetchIdpMetadata,
+  getMinistryConfig,
+  isMinistryConfigured,
+  newRequestId,
+  validateAssertion,
+} from './ministry';
 
 export interface AppOptions {
   dbPath: string;
   outboxPath: string;
   publicBaseUrl?: string;
+  /**
+   * When true, new accounts are verified immediately (used on the public
+   * deployment until a mail provider is configured via RESEND_API_KEY).
+   * Defaults to REQUIRE_EMAIL_VERIFICATION=false in the environment.
+   */
+  autoVerifyEmail?: boolean;
 }
 
 const PROGRESS_KEYS = ['quizzes', 'games', 'gameLevels', 'videos', 'resume'];
@@ -58,7 +77,7 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
     req.headers['x-forwarded-proto'] === 'https' ||
     String((req.socket as unknown as { encrypted?: boolean }).encrypted ?? '') === 'true';
 
-  const readBody = async (req: IncomingMessage): Promise<Record<string, unknown>> => {
+  const readRawBody = async (req: IncomingMessage): Promise<string> => {
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of req) {
@@ -67,12 +86,23 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
       if (size > MAX_BODY_BYTES) throw new Error('body_too_large');
       chunks.push(buf);
     }
-    if (chunks.length === 0) return {};
+    return Buffer.concat(chunks).toString('utf8');
+  };
+
+  const readBody = async (req: IncomingMessage): Promise<Record<string, unknown>> => {
+    const text = await readRawBody(req);
+    if (!text) return {};
     try {
-      return JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown>;
+      return JSON.parse(text) as Record<string, unknown>;
     } catch {
       throw new Error('invalid_json');
     }
+  };
+
+  /** 302 back to the SPA home; the client reopens the sign-in modal (§28.2). */
+  const redirectMinistryResult = (res: ServerResponse, result: 'ok' | 'error') => {
+    res.writeHead(302, { Location: `/#/?ministry=${result}` });
+    res.end();
   };
 
   const sessionUser = (req: IncomingMessage): UserRecord | null => {
@@ -166,17 +196,141 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
         return;
       }
 
-      if (path === '/api/auth/ministry/start' && method === 'POST') {
-        const config = getMinistryConfig();
-        if (!config) {
-          sendJson(res, 501, { error: 'ministry_not_configured' });
+      // §28: the Ministry button always redirects (same tab) to the
+      // official Ministry login. Configured → SAML AuthnRequest with
+      // state+nonce cookies; unconfigured → the public login page, with
+      // no status text anywhere in the UI.
+      if (path === '/api/auth/ministry/start' && method === 'GET') {
+        const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '');
+        const rateKey = `ministry-start|${ip}`;
+        if (limiter.isBlocked(rateKey)) {
+          redirectMinistryResult(res, 'error');
           return;
         }
-        const authorize = new URL(config.authorizeUrl);
-        authorize.searchParams.set('client_id', config.clientId);
-        authorize.searchParams.set('redirect_uri', config.redirectUrl);
-        authorize.searchParams.set('response_type', 'code');
-        sendJson(res, 200, { authorizeUrl: authorize.toString() });
+        limiter.recordFailure(rateKey);
+        const config = getMinistryConfig();
+        if (!config) {
+          res.writeHead(302, { Location: MINISTRY_PUBLIC_LOGIN_URL });
+          res.end();
+          return;
+        }
+        let ssoUrl = '';
+        try {
+          ssoUrl = (await fetchIdpMetadata(config)).ssoUrl;
+        } catch {
+          ssoUrl = '';
+        }
+        if (!ssoUrl) {
+          res.writeHead(302, { Location: MINISTRY_PUBLIC_LOGIN_URL });
+          res.end();
+          return;
+        }
+        const requestId = newRequestId();
+        const nonce = randomToken(16);
+        const xml = buildAuthnRequestXml({
+          requestId,
+          spEntityId: config.spEntityId,
+          acsUrl: config.acsUrl,
+          destination: ssoUrl,
+          now: new Date(),
+        });
+        const target = new URL(ssoUrl);
+        target.searchParams.set('SAMLRequest', encodeRedirectBinding(xml));
+        target.searchParams.set('RelayState', nonce);
+        const secure = isSecure(req);
+        res.setHeader('Set-Cookie', [
+          ministryStateCookie('ministry_state', requestId, secure),
+          ministryStateCookie('ministry_nonce', nonce, secure),
+        ]);
+        res.writeHead(302, { Location: target.toString() });
+        res.end();
+        return;
+      }
+
+      // §28.2: SAML callback. Validates signature/audience/issuer/
+      // timestamps/state/nonce; any failure creates no session and
+      // returns home with the retry message. The assertion, state and
+      // nonce are never logged.
+      if (path === '/api/auth/ministry/callback' && method === 'POST') {
+        const fail = () => {
+          const secure = isSecure(req);
+          res.setHeader('Set-Cookie', [
+            clearMinistryCookie('ministry_state', secure),
+            clearMinistryCookie('ministry_nonce', secure),
+          ]);
+          redirectMinistryResult(res, 'error');
+        };
+        const config = getMinistryConfig();
+        if (!config) {
+          fail();
+          return;
+        }
+        let idp;
+        try {
+          idp = await fetchIdpMetadata(config);
+        } catch {
+          fail();
+          return;
+        }
+        const cookies = parseCookies(req.headers.cookie);
+        const state = cookies.ministry_state ?? '';
+        const nonce = cookies.ministry_nonce ?? '';
+        const formText = await readRawBody(req).catch(() => '');
+        const form = new URLSearchParams(formText);
+        const samlResponse = form.get('SAMLResponse') ?? '';
+        const relayState = form.get('RelayState') ?? '';
+        if (!state || !nonce || relayState !== nonce || !samlResponse) {
+          fail();
+          return;
+        }
+        let subjectHash: string;
+        try {
+          const claims = validateAssertion(decodeSamlResponse(samlResponse), config, idp, {
+            requestId: state,
+          });
+          subjectHash = hashToken(claims.subjectId);
+        } catch (error) {
+          void (error instanceof AssertionError ? error.code : 'invalid');
+          fail();
+          return;
+        }
+        let user = db.userByMinistrySubject(subjectHash);
+        if (!user) {
+          user = {
+            id: randomToken(16),
+            email: '',
+            passwordHash: '',
+            salt: '',
+            emailVerified: true,
+            verifyTokenHash: null,
+            resetTokenHash: null,
+            resetTokenExpiresAt: null,
+            provider: 'ministry',
+            ministrySubjectHash: subjectHash,
+            createdAt: Date.now(),
+            profile: {
+              name: null,
+              avatarId: null,
+              pictureDataUrl: null,
+              role: null,
+              ageGroup: null,
+              setupComplete: false,
+            },
+          };
+          db.data.users[user.id] = user;
+          (db.data.usersByMinistrySubject ??= {})[subjectHash] = user.id;
+          db.save();
+        }
+        const secure = isSecure(req);
+        startSession(res, user, req);
+        const existing = res.getHeader('Set-Cookie');
+        const list = Array.isArray(existing) ? existing : existing ? [String(existing)] : [];
+        res.setHeader('Set-Cookie', [
+          ...list,
+          clearMinistryCookie('ministry_state', secure),
+          clearMinistryCookie('ministry_nonce', secure),
+        ]);
+        redirectMinistryResult(res, 'ok');
         return;
       }
 
@@ -196,6 +350,9 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
           sendJson(res, 409, { error: 'email_taken' });
           return;
         }
+        const autoVerify =
+          options.autoVerifyEmail ??
+          process.env.REQUIRE_EMAIL_VERIFICATION === 'false';
         const salt = newSalt();
         const token = randomToken();
         const user: UserRecord = {
@@ -203,11 +360,12 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
           email,
           passwordHash: hashPassword(password, salt),
           salt,
-          emailVerified: false,
-          verifyTokenHash: hashToken(token),
+          emailVerified: autoVerify,
+          verifyTokenHash: autoVerify ? null : hashToken(token),
           resetTokenHash: null,
           resetTokenExpiresAt: null,
           provider: 'email',
+          ministrySubjectHash: null,
           createdAt: Date.now(),
           profile: {
             name: null,
@@ -221,12 +379,14 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
         db.data.users[user.id] = user;
         db.data.usersByEmail[email] = user.id;
         db.save();
-        appendOutbox(options.outboxPath, {
-          to: email,
-          kind: 'verify',
-          token,
-          at: Date.now(),
-        });
+        if (!autoVerify) {
+          appendOutbox(options.outboxPath, {
+            to: email,
+            kind: 'verify',
+            token,
+            at: Date.now(),
+          });
+        }
         void publicBase;
         sendJson(res, 201, { ok: true });
         return;
@@ -445,6 +605,9 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
         if (!requireCsrf(req, res)) return;
         delete db.data.users[user.id];
         delete db.data.usersByEmail[user.email];
+        if (user.ministrySubjectHash) {
+          delete db.data.usersByMinistrySubject?.[user.ministrySubjectHash];
+        }
         delete db.data.progress[user.id];
         for (const [tokenHash, session] of Object.entries(db.data.sessions)) {
           if (session.userId === user.id) delete db.data.sessions[tokenHash];
