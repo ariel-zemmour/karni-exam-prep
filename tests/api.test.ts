@@ -446,3 +446,213 @@ describe('§28 ministry SAML flow (mock identity provider)', () => {
     expect(me.status).toBe(401);
   });
 });
+
+describe('§29 two-step sign-in, devices and cross-device progress', () => {
+  const password = 'correct horse battery';
+
+  async function makeAccount(email: string): Promise<Jar> {
+    const jar = new Jar();
+    await call(jar, '/api/auth/csrf');
+    const signup = await call(jar, '/api/auth/signup', {
+      method: 'POST',
+      body: { email, password },
+    });
+    expect(signup.status).toBe(201);
+    const entry = [...readOutbox(outboxPath)]
+      .reverse()
+      .find((e) => e.to === email && e.kind === 'verify');
+    expect(entry).toBeTruthy();
+    const confirmed = await call(jar, '/api/auth/confirm', {
+      method: 'POST',
+      body: { token: entry?.token },
+    });
+    expect(confirmed.status).toBe(200);
+    return jar;
+  }
+
+  async function signOut(jar: Jar) {
+    const res = await call(jar, '/api/auth/logout', { method: 'POST', csrf: true });
+    expect(res.status).toBe(200);
+  }
+
+  async function signInFresh(email: string, ip: string) {
+    const jar = new Jar();
+    const res = await call(jar, '/api/auth/signin', {
+      method: 'POST',
+      headers: { 'X-Forwarded-For': ip },
+      body: { email, password },
+    });
+    return { jar, res };
+  }
+
+  it('correct password on a new device creates a session without a code (two-step off by default)', async () => {
+    const email = 'dev-a@example.com';
+    const jarA = await makeAccount(email);
+    const created = (await call(jarA, '/api/auth/me')).json.profile as Record<string, unknown>;
+    expect(created.twoFactorEnabled).toBe(false);
+    await signOut(jarA);
+
+    const { jar: jarB, res } = await signInFresh(email, '198.51.100.1');
+    expect(res.status).toBe(200);
+    expect(res.json.needsSecondFactor).toBeUndefined();
+    const me = await call(jarB, '/api/auth/me');
+    expect(me.status).toBe(200);
+  });
+
+  it('asks for a code when two-step is on; wrong code rejected; correct code signs in and trusts the device', async () => {
+    const email = 'dev-b@example.com';
+    const jarA = await makeAccount(email);
+    const toggle = await call(jarA, '/api/auth/two-factor/toggle', {
+      method: 'POST',
+      csrf: true,
+      body: { enabled: true },
+    });
+    expect(toggle.status).toBe(200);
+    expect(toggle.json.twoFactorEnabled).toBe(true);
+    await signOut(jarA);
+
+    const { jar: jarB, res } = await signInFresh(email, '198.51.100.2');
+    expect(res.status).toBe(200);
+    expect(res.json.needsSecondFactor).toBe(true);
+    expect((await call(jarB, '/api/auth/me')).status).toBe(401);
+
+    const codeEntry = [...readOutbox(outboxPath)]
+      .reverse()
+      .find((e) => e.to === email && e.kind === 'twofactor');
+    expect(codeEntry).toBeTruthy();
+    const correctCode = codeEntry?.token ?? '';
+    const wrongCode = correctCode === '000000' ? '111111' : '000000';
+    const wrong = await call(jarB, '/api/auth/two-factor/verify', {
+      method: 'POST',
+      headers: { 'X-Forwarded-For': '198.51.100.2' },
+      body: { email, code: wrongCode },
+    });
+    expect(wrong.status).toBe(401);
+
+    const verified = await call(jarB, '/api/auth/two-factor/verify', {
+      method: 'POST',
+      headers: { 'X-Forwarded-For': '198.51.100.2' },
+      body: { email, code: correctCode },
+    });
+    expect(verified.status).toBe(200);
+    expect((await call(jarB, '/api/auth/me')).status).toBe(200);
+
+    // Same browser (same device cookie): no code next time.
+    const deviceCookie = jarB.cookies.get('device');
+    expect(deviceCookie).toBeTruthy();
+    const jarB2 = new Jar();
+    jarB2.cookies.set('device', deviceCookie ?? '');
+    const again = await call(jarB2, '/api/auth/signin', {
+      method: 'POST',
+      headers: { 'X-Forwarded-For': '198.51.100.3' },
+      body: { email, password },
+    });
+    expect(again.status).toBe(200);
+    expect(again.json.needsSecondFactor).toBeUndefined();
+    expect((await call(jarB2, '/api/auth/me')).status).toBe(200);
+  });
+
+  it('progress written on device A appears on device B after sign-in, with no loss', async () => {
+    const email = 'dev-c@example.com';
+    const jarA = await makeAccount(email);
+    await call(jarA, '/api/auth/csrf');
+    const written = await call(jarA, '/api/profile/progress', {
+      method: 'POST',
+      csrf: true,
+      body: {
+        entries: {
+          quizzes: {
+            value: { 'sheet-combined-1': { checked: true, completed: true, best: 87 } },
+            updatedAt: 1000,
+          },
+          gameLevels: { value: { 'series-1': { stars: 3 } }, updatedAt: 1000 },
+          videos: { value: { 'video-1': { watched: true } }, updatedAt: 1000 },
+        },
+      },
+    });
+    expect(written.status).toBe(200);
+    await signOut(jarA);
+
+    const { jar: jarB } = await signInFresh(email, '198.51.100.4');
+    await call(jarB, '/api/auth/csrf');
+    const pulled = await call(jarB, '/api/profile/progress', {
+      method: 'POST',
+      csrf: true,
+      body: { entries: {} },
+    });
+    expect(pulled.status).toBe(200);
+    const progress = pulled.json.progress as Record<
+      string,
+      { value: Record<string, unknown> }
+    >;
+    expect(progress.quizzes?.value).toEqual({
+      'sheet-combined-1': { checked: true, completed: true, best: 87 },
+    });
+    expect(progress.gameLevels?.value).toEqual({ 'series-1': { stars: 3 } });
+    expect(progress.videos?.value).toEqual({ 'video-1': { watched: true } });
+  });
+
+  it('changing the password signs out other devices but keeps this one', async () => {
+    const email = 'dev-d@example.com';
+    const jarA = await makeAccount(email);
+    const { jar: jarB } = await signInFresh(email, '198.51.100.5');
+    expect((await call(jarB, '/api/auth/me')).status).toBe(200);
+
+    await call(jarA, '/api/auth/csrf');
+    const changed = await call(jarA, '/api/auth/change-password', {
+      method: 'POST',
+      csrf: true,
+      body: { currentPassword: password, newPassword: 'brand new password 9' },
+    });
+    expect(changed.status).toBe(200);
+    expect((await call(jarB, '/api/auth/me')).status).toBe(401);
+    expect((await call(jarA, '/api/auth/me')).status).toBe(200);
+  });
+
+  it('device list works and logout-all signs out everywhere', async () => {
+    const email = 'dev-e@example.com';
+    const jarA = await makeAccount(email);
+    const { jar: jarB } = await signInFresh(email, '198.51.100.6');
+
+    const list = await call(jarA, '/api/auth/devices');
+    expect(list.status).toBe(200);
+    const devices = list.json.devices as { type: string; current: boolean }[];
+    expect(devices.length).toBeGreaterThanOrEqual(2);
+    expect(devices.some((d) => d.current)).toBe(true);
+    expect(devices.every((d) => typeof d.type === 'string')).toBe(true);
+
+    await call(jarA, '/api/auth/csrf');
+    const out = await call(jarA, '/api/auth/devices/logout-all', {
+      method: 'POST',
+      csrf: true,
+    });
+    expect(out.status).toBe(200);
+    expect((await call(jarA, '/api/auth/me')).status).toBe(401);
+    expect((await call(jarB, '/api/auth/me')).status).toBe(401);
+  });
+
+  it('repeated sign-in failures are rate-limited and alert the parent by email (outbox)', async () => {
+    const email = 'dev-f@example.com';
+    const jarA = await makeAccount(email);
+    await signOut(jarA);
+
+    for (let i = 0; i < 5; i += 1) {
+      const attempt = await call(new Jar(), '/api/auth/signin', {
+        method: 'POST',
+        headers: { 'X-Forwarded-For': '198.51.100.7' },
+        body: { email, password: 'wrong password here' },
+      });
+      expect(attempt.status).toBe(401);
+    }
+    const blocked = await call(new Jar(), '/api/auth/signin', {
+      method: 'POST',
+      headers: { 'X-Forwarded-For': '198.51.100.7' },
+      body: { email, password },
+    });
+    expect(blocked.status).toBe(429);
+    const alert = [...readOutbox(outboxPath)]
+      .reverse()
+      .find((e) => e.to === email && e.kind === 'alert');
+    expect(alert).toBeTruthy();
+  });
+});

@@ -1,5 +1,5 @@
 import { examConfig } from '../config/exam';
-import { getJSON, resetProgress, setJSON } from '../lib/storage';
+import { emitStorageChange, getJSON, resetProgress, setJSON } from '../lib/storage';
 import { apiRequest } from './api';
 import { getAuthProfile, setAuthProfile } from './profile';
 import type { ProgressEntryData } from './types';
@@ -83,15 +83,21 @@ function collectBundle(): Record<string, ProgressEntryData> {
 function applyBundle(bundle: Record<string, ProgressEntryData>): void {
   const snapshot: Record<string, string> = {};
   const timestamps: Record<string, number> = {};
+  let changed = false;
   for (const key of PROGRESS_BUNDLE_KEYS) {
     const entry = bundle[key];
     if (!entry) continue;
+    const serialized = JSON.stringify(entry.value);
+    if (readRaw(key) !== serialized) changed = true;
     writeRaw(key, entry.value);
-    snapshot[key] = JSON.stringify(entry.value);
+    snapshot[key] = serialized;
     timestamps[key] = entry.updatedAt;
   }
   setJSON('progressSnapshot', snapshot);
   setJSON('progressTs', timestamps);
+  // §29.2: pulled progress must show immediately on this device.
+  // Guarded by `changed` so the Layout sync loop cannot spin.
+  if (changed) emitStorageChange();
 }
 
 /**

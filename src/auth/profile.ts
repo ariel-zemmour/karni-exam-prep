@@ -11,7 +11,11 @@ import type { AuthProfile, ServerProfile } from './types';
 const AUTH_PROFILE_KEY = 'authProfile';
 
 export function getAuthProfile(): AuthProfile | null {
-  return getJSON<AuthProfile | null>(AUTH_PROFILE_KEY, null);
+  const parsed = getJSON<AuthProfile | null>(AUTH_PROFILE_KEY, null);
+  if (parsed && typeof parsed.twoFactorEnabled !== 'boolean') {
+    parsed.twoFactorEnabled = false;
+  }
+  return parsed;
 }
 
 export function setAuthProfile(profile: AuthProfile | null): void {
@@ -36,6 +40,7 @@ export function authProfileFromServer(server: ServerProfile): AuthProfile {
     role: server.profile.role,
     ageGroup: server.profile.ageGroup,
     setupComplete: server.profile.setupComplete,
+    twoFactorEnabled: !!server.twoFactorEnabled,
     createdAt: server.createdAt,
     importedProgress: previous?.id === server.id ? previous.importedProgress : false,
   };

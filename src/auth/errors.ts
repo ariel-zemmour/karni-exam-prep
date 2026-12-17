@@ -13,6 +13,8 @@ export function authErrorText(error: unknown): string {
         return he.profile.emailTaken;
       case 'too_many_attempts':
         return he.profile.tooManyAttempts;
+      case 'two_factor_invalid':
+        return he.profile.twoFactorInvalid;
       case 'password_too_short':
         return he.profile.passwordTooShort;
       case 'email_invalid':

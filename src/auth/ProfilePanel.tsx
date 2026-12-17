@@ -8,7 +8,10 @@ import { authErrorText } from './errors';
 import {
   changePassword,
   deleteAccount,
+  fetchDevices,
+  setTwoFactorEnabled,
   signOut,
+  signOutAllDevices,
   updateServerProfile,
 } from './providers/email';
 import {
@@ -23,7 +26,7 @@ import {
   consumeConflictNotice,
   shouldOfferImport,
 } from './progressSync';
-import type { AuthProfile, ProfileRole } from './types';
+import type { AuthProfile, DeviceInfo, ProfileRole } from './types';
 
 interface ProfilePanelProps {
   open: boolean;
@@ -57,14 +60,23 @@ export default function ProfilePanel({ open, onClose, onSignedOut }: ProfilePane
   const [showImport, setShowImport] = useState(false);
   const [importDone, setImportDone] = useState(false);
   const [conflict, setConflict] = useState(false);
+  const [twoFactorEnabled, setTwoFactorEnabledState] = useState(false);
+  const [devices, setDevices] = useState<DeviceInfo[]>([]);
 
   useEffect(() => {
     if (open) {
-      setProfile(getAuthProfile());
+      const current = getAuthProfile();
+      setProfile(current);
+      setTwoFactorEnabledState(current?.twoFactorEnabled ?? false);
       setShowImport(shouldOfferImport());
       setConflict(consumeConflictNotice());
       setMessage(null);
       setError(null);
+      if (current?.provider === 'email') {
+        void fetchDevices()
+          .then(({ devices: list }) => setDevices(list))
+          .catch(() => setDevices([]));
+      }
     }
   }, [open]);
 
@@ -135,6 +147,38 @@ export default function ProfilePanel({ open, onClose, onSignedOut }: ProfilePane
       setError(authErrorText(err));
     }
   };
+
+  const handleToggleTwoFactor = async () => {
+    if (!profile) return;
+    const next = !twoFactorEnabled;
+    try {
+      const result = await setTwoFactorEnabled(next);
+      setTwoFactorEnabledState(result.twoFactorEnabled);
+      const updated = { ...profile, twoFactorEnabled: result.twoFactorEnabled };
+      setProfile(updated);
+      setAuthProfile(updated);
+    } catch (err) {
+      setError(authErrorText(err));
+    }
+  };
+
+  const handleSignOutAll = async () => {
+    try {
+      await signOutAllDevices();
+    } catch {
+      /* server down: local sign-out still completes */
+    }
+    setAuthProfile(null);
+    onSignedOut();
+    onClose();
+  };
+
+  const deviceTypeLabel = (type: DeviceInfo['type']): string =>
+    type === 'mobile'
+      ? he.profile.deviceMobile
+      : type === 'tablet'
+        ? he.profile.deviceTablet
+        : he.profile.deviceDesktop;
 
   const handleSignOut = async () => {
     try {
@@ -375,6 +419,43 @@ export default function ProfilePanel({ open, onClose, onSignedOut }: ProfilePane
               {he.home.videosWatched}: <strong>{summary.videosWatched}</strong>
             </li>
           </ul>
+
+          {profile.provider === 'email' ? (
+            <>
+              <h3 style={{ marginTop: 16, marginBottom: 6 }}>{he.profile.twoFactor}</h3>
+              <p className="field-hint">{he.profile.twoFactorNote}</p>
+              <div className="chip-row">
+                <button
+                  type="button"
+                  className="button small"
+                  aria-pressed={twoFactorEnabled}
+                  onClick={() => void handleToggleTwoFactor()}
+                >
+                  {he.profile.twoFactor}:{' '}
+                  {twoFactorEnabled ? he.profile.twoFactorOn : he.profile.twoFactorOff}
+                </button>
+              </div>
+
+              <h3 style={{ marginTop: 16, marginBottom: 6 }}>{he.profile.devicesTitle}</h3>
+              <ul className="profile-devices">
+                {devices.map((device, index) => (
+                  <li key={`${device.createdAt}-${index}`}>
+                    {deviceTypeLabel(device.type)} · {he.profile.lastSignIn}{' '}
+                    {new Intl.DateTimeFormat('he-IL', {
+                      dateStyle: 'short',
+                      timeStyle: 'short',
+                    }).format(new Date(device.lastSeenAt))}
+                    {device.current ? ` · ${he.profile.deviceCurrent}` : ''}
+                  </li>
+                ))}
+              </ul>
+              <div className="chip-row" style={{ marginTop: 8 }}>
+                <button type="button" className="button small" onClick={() => void handleSignOutAll()}>
+                  {he.profile.signOutAllDevices}
+                </button>
+              </div>
+            </>
+          ) : null}
 
           {profile.provider === 'email' ? (
             showChangePassword ? (

@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
 import AuthModal from '../src/auth/AuthModal';
+import ProfilePanel from '../src/auth/ProfilePanel';
 import ProfileButton from '../src/components/ProfileButton';
 
 const ministryState = vi.hoisted(() => ({ redirectedTo: '' }));
@@ -67,6 +68,7 @@ const baseProfile: AuthProfile = {
   role: 'child',
   ageGroup: '7-8',
   setupComplete: true,
+  twoFactorEnabled: false,
   createdAt: 1700000000000,
   importedProgress: false,
 };
@@ -118,6 +120,68 @@ describe('§28 ministry option in the sign-in modal', () => {
     const message = 'לא הצלחנו להתחבר דרך משרד החינוך. אפשר לנסות שוב או להתחבר באימייל.';
     const html = renderAuthModal(message);
     expect(html).toContain(message);
+  });
+});
+
+describe('§29 two-step verification in the profile details', () => {
+  it('shows the two-step setting (off by default), the recommendation note, and sign-out-all', () => {
+    setAuthProfile(baseProfile);
+    const html = renderToString(
+      React.createElement(
+        MemoryRouter,
+        null,
+        React.createElement(ProfilePanel, {
+          open: true,
+          onClose: () => undefined,
+          onSignedOut: () => undefined,
+        }),
+      ),
+    );
+    expect(html).toContain('אימות בשני שלבים');
+    expect(html).toContain('מומלץ להפעיל אימות בשני שלבים כדי להגן על החשבון והילדים שלך.');
+    expect(html).toContain('כבוי');
+    expect(html).toContain('התנתק מכל המכשירים');
+  });
+});
+
+describe('§29 offline progress queue', () => {
+  it('queues changes offline and sends them once when back online, without duplicates', async () => {
+    const { syncProgress } = await import('../src/auth/progressSync');
+    setAuthProfile(baseProfile);
+    saveQuizProgress('sheet-combined-1', { checked: true, completed: true, best: 90 });
+
+    const posts: { entries?: Record<string, { value: unknown }> }[] = [];
+    let online = false;
+    const fetchMock = vi.fn(async (url: unknown, init?: unknown) => {
+      if (!online) throw new TypeError('offline');
+      if (String(url).includes('/api/profile/progress')) {
+        posts.push(JSON.parse(String((init as { body?: string })?.body ?? '{}')) as never);
+        return new Response(JSON.stringify({ progress: {}, conflicts: [] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ csrfToken: 'tok' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    // Offline: the change stays queued in localStorage.
+    await expect(syncProgress()).rejects.toThrow();
+    saveQuizProgress('sheet-combined-1', { checked: true, completed: true, best: 95 });
+
+    // Back online: one flush sends the latest queued state exactly once.
+    online = true;
+    await syncProgress();
+    expect(posts).toHaveLength(1);
+    const quizzes = posts[0].entries?.quizzes?.value as Record<
+      string,
+      { best?: number }
+    >;
+    expect(quizzes?.['sheet-combined-1']?.best).toBe(95);
+    vi.unstubAllGlobals();
   });
 });
 

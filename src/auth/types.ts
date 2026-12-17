@@ -5,6 +5,8 @@ export interface ServerProfile {
   email: string | null;
   provider: 'email' | 'ministry';
   emailVerified: boolean;
+  /** §29.1 two-step verification state (email accounts; off by default). */
+  twoFactorEnabled: boolean;
   createdAt: number;
   profile: {
     name: string | null;
@@ -28,8 +30,16 @@ export interface AuthProfile {
   role: ProfileRole | null;
   ageGroup: string | null;
   setupComplete: boolean;
+  twoFactorEnabled: boolean;
   createdAt: number;
   importedProgress: boolean;
+}
+
+export interface DeviceInfo {
+  createdAt: number;
+  lastSeenAt: number;
+  type: 'mobile' | 'tablet' | 'desktop';
+  current: boolean;
 }
 
 export interface ProgressEntryData {

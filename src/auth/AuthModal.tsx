@@ -8,12 +8,20 @@ import {
   resendVerification,
   signInWithEmail,
   signUpWithEmail,
+  verifyTwoFactor,
 } from './providers/email';
 import { startMinistryRedirect } from './providers/ministry';
 import { passwordStrength } from './profile';
 import type { ServerProfile } from './types';
 
-type View = 'options' | 'signin' | 'signup' | 'forgot' | 'verifySent' | 'resetSent';
+type View =
+  | 'options'
+  | 'signin'
+  | 'signup'
+  | 'forgot'
+  | 'verifySent'
+  | 'resetSent'
+  | 'twofactor';
 
 interface AuthModalProps {
   open: boolean;
@@ -33,6 +41,7 @@ export default function AuthModal({ open, onClose, onSignedIn, initialError }: A
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -42,6 +51,7 @@ export default function AuthModal({ open, onClose, onSignedIn, initialError }: A
       setError(null);
       setPassword('');
       setConfirmPassword('');
+      setCode('');
     }
   }, [open]);
 
@@ -53,6 +63,12 @@ export default function AuthModal({ open, onClose, onSignedIn, initialError }: A
     setError(null);
     try {
       const result = await signInWithEmail(email.trim(), password);
+      // §29.1: default sign-in needs no code; only an account with
+      // two-step verification on, on a new device, lands here.
+      if (result.needsSecondFactor) {
+        setView('twofactor');
+        return;
+      }
       if (result.profile) onSignedIn(result.profile);
     } catch (err) {
       fail(err);
@@ -76,6 +92,20 @@ export default function AuthModal({ open, onClose, onSignedIn, initialError }: A
     try {
       await signUpWithEmail(email.trim(), password);
       setView('verifySent');
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitTwoFactor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await verifyTwoFactor(email.trim(), code.trim());
+      if (result.profile) onSignedIn(result.profile);
     } catch (err) {
       fail(err);
     } finally {
@@ -241,6 +271,30 @@ export default function AuthModal({ open, onClose, onSignedIn, initialError }: A
           <div className="chip-row" style={{ marginTop: 12 }}>
             <button type="submit" className="button primary" disabled={busy}>
               {he.profile.forgotPassword}
+            </button>
+            <button type="button" className="button" onClick={() => setView('signin')}>
+              {he.profile.backToOptions}
+            </button>
+          </div>
+        </form>
+      ) : view === 'twofactor' ? (
+        <form onSubmit={(e) => void submitTwoFactor(e)}>
+          <p className="field-hint">{he.profile.twoFactorPrompt}</p>
+          <label htmlFor="auth-code" className="field-label">{he.profile.twoFactorCode}</label>
+          <input
+            id="auth-code"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            required
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/[^\d]/g, ''))}
+          />
+          {error ? <p className="field-error" role="alert">{error}</p> : null}
+          <div className="chip-row" style={{ marginTop: 12 }}>
+            <button type="submit" className="button primary" disabled={busy || code.length < 6}>
+              {he.profile.twoFactorVerify}
             </button>
             <button type="button" className="button" onClick={() => setView('signin')}>
               {he.profile.backToOptions}

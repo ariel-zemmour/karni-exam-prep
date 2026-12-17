@@ -1,9 +1,11 @@
 import { apiRequest } from '../api';
-import type { ServerProfile } from '../types';
+import type { DeviceInfo, ServerProfile } from '../types';
 
 export interface AuthOkResult {
   ok: boolean;
   profile?: ServerProfile;
+  /** §29.1: password was correct but a two-step code is required first. */
+  needsSecondFactor?: boolean;
 }
 
 export function signUpWithEmail(email: string, password: string): Promise<AuthOkResult> {
@@ -58,6 +60,36 @@ export function changePassword(currentPassword: string, newPassword: string): Pr
 
 export function fetchMe(): Promise<{ profile: ServerProfile }> {
   return apiRequest('/api/auth/me');
+}
+
+/** §29.1: complete sign-in with the emailed two-step code. */
+export function verifyTwoFactor(email: string, code: string): Promise<AuthOkResult> {
+  return apiRequest<AuthOkResult>('/api/auth/two-factor/verify', {
+    method: 'POST',
+    body: { email, code },
+  });
+}
+
+/** §29.1: turn two-step verification on/off for the signed-in account. */
+export function setTwoFactorEnabled(enabled: boolean): Promise<{ ok: boolean; twoFactorEnabled: boolean }> {
+  return apiRequest('/api/auth/two-factor/toggle', {
+    method: 'POST',
+    csrf: true,
+    body: { enabled },
+  });
+}
+
+/** §29.4: signed-in devices list. */
+export function fetchDevices(): Promise<{ devices: DeviceInfo[] }> {
+  return apiRequest('/api/auth/devices');
+}
+
+/** §29.4: sign out of every device. */
+export function signOutAllDevices(): Promise<AuthOkResult> {
+  return apiRequest<AuthOkResult>('/api/auth/devices/logout-all', {
+    method: 'POST',
+    csrf: true,
+  });
 }
 
 export function signOut(): Promise<AuthOkResult> {

@@ -1605,6 +1605,11 @@ select {
   padding-inline-start: 20px;
 }
 
+.profile-devices {
+  margin: 0 0 8px;
+  padding-inline-start: 20px;
+}
+
 .profile-import-box {
   background: #fff7e0;
   border: 2px solid #f5a623;

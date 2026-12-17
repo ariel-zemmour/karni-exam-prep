@@ -6,6 +6,7 @@ import { get, put } from "@vercel/blob";
 import {
   createHash,
   randomBytes,
+  randomInt,
   scryptSync,
   timingSafeEqual
 } from "node:crypto";
@@ -104,6 +105,28 @@ function clearMinistryCookie(name, secure) {
     "Max-Age=0",
     secure ? "Secure" : ""
   ].filter(Boolean).join("; ");
+}
+function deviceCookie(deviceId, secure) {
+  return [
+    `device=${encodeURIComponent(deviceId)}`,
+    "HttpOnly",
+    "Path=/",
+    "SameSite=Lax",
+    "Max-Age=2592000",
+    secure ? "Secure" : ""
+  ].filter(Boolean).join("; ");
+}
+function newTwoFactorCode() {
+  return String(randomInt(0, 1e6)).padStart(6, "0");
+}
+function classifyDevice(userAgent) {
+  const ua = userAgent ?? "";
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return "tablet";
+  if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return "tablet";
+  if (/Mobile|iPhone|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
+    return "mobile";
+  }
+  return "desktop";
 }
 function clearSessionCookies(secure) {
   const base = ["Path=/", "SameSite=Lax", "Max-Age=0", secure ? "Secure" : ""].filter(Boolean);
@@ -349,6 +372,8 @@ function publicProfile(user) {
     email: user.provider === "email" ? user.email : null,
     provider: user.provider,
     emailVerified: user.emailVerified,
+    /** §29.1: two-step verification, off by default, email accounts only. */
+    twoFactorEnabled: user.provider === "email" ? !!user.twoFactorEnabled : false,
     createdAt: user.createdAt,
     profile: user.profile
   };
@@ -393,7 +418,13 @@ function createApp(options) {
     if (!token) return null;
     const session = db.data.sessions[hashToken(token)];
     if (!session) return null;
-    if (Date.now() - session.createdAt > SESSION_TTL_MS) return null;
+    const now = Date.now();
+    const lastSeen = session.lastSeenAt ?? session.createdAt;
+    if (now - lastSeen > SESSION_TTL_MS) return null;
+    if (now - lastSeen > 6e4) {
+      session.lastSeenAt = now;
+      db.save();
+    }
     return db.userById(session.userId);
   };
   const csrfOk = (req) => {
@@ -401,15 +432,30 @@ function createApp(options) {
     const header = req.headers["x-csrf-token"];
     return typeof cookies.csrf === "string" && cookies.csrf.length > 0 && typeof header === "string" && header === cookies.csrf;
   };
-  const startSession = (res, user, req) => {
+  const startSession = (res, user, req, trustDevice = false) => {
     const token = randomToken();
-    db.data.sessions[hashToken(token)] = { userId: user.id, createdAt: Date.now() };
-    db.save();
+    const now = Date.now();
+    db.data.sessions[hashToken(token)] = {
+      userId: user.id,
+      createdAt: now,
+      lastSeenAt: now,
+      uaType: classifyDevice(req.headers["user-agent"])
+    };
     const secure = isSecure(req);
-    res.setHeader("Set-Cookie", [
-      sessionCookie(token, secure),
-      csrfCookie(randomToken(16), secure)
-    ]);
+    const cookies = parseCookies(req.headers.cookie);
+    let deviceId = cookies.device ?? "";
+    const setCookies = [sessionCookie(token, secure), csrfCookie(randomToken(16), secure)];
+    if (!deviceId) {
+      deviceId = randomToken(16);
+      setCookies.push(deviceCookie(deviceId, secure));
+    }
+    if (trustDevice || !user.twoFactorEnabled) {
+      const hashed = hashToken(deviceId);
+      const trusted = user.trustedDevices ??= [];
+      if (!trusted.includes(hashed)) trusted.push(hashed);
+    }
+    db.save();
+    res.setHeader("Set-Cookie", setCookies);
   };
   const requireAuth = (req, res) => {
     const user = sessionUser(req);
@@ -617,6 +663,7 @@ function createApp(options) {
           resetTokenExpiresAt: null,
           provider: "email",
           ministrySubjectHash: null,
+          twoFactorEnabled: false,
           createdAt: Date.now(),
           profile: {
             name: null,
@@ -677,11 +724,19 @@ function createApp(options) {
         const password = String(body.password ?? "");
         const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "");
         const rateKey = `${email}|${ip}`;
+        const user = db.userByEmail(email);
         if (limiter.isBlocked(rateKey)) {
+          if (user && user.provider === "email") {
+            const now = Date.now();
+            if (!user.lastSecurityAlertAt || now - user.lastSecurityAlertAt > 60 * 60 * 1e3) {
+              user.lastSecurityAlertAt = now;
+              db.save();
+              appendOutbox(options.outboxPath, { to: email, kind: "alert", token: "", at: now });
+            }
+          }
           sendJson(res, 429, { error: "too_many_attempts" });
           return;
         }
-        const user = db.userByEmail(email);
         const ok = user !== null && user.provider === "email" && verifyPassword(password, user.salt, user.passwordHash);
         if (!user || !ok) {
           limiter.recordFailure(rateKey);
@@ -693,6 +748,26 @@ function createApp(options) {
           return;
         }
         limiter.clear(rateKey);
+        if (user.provider === "email" && user.twoFactorEnabled) {
+          const cookies = parseCookies(req.headers.cookie);
+          const deviceId = cookies.device ?? "";
+          const trusted = deviceId.length > 0 && (user.trustedDevices ?? []).includes(hashToken(deviceId));
+          if (!trusted) {
+            const code = newTwoFactorCode();
+            const now = Date.now();
+            user.twoFactorCodeHash = hashToken(code);
+            user.twoFactorExpiresAt = now + 10 * 60 * 1e3;
+            db.save();
+            appendOutbox(options.outboxPath, {
+              to: email,
+              kind: "twofactor",
+              token: code,
+              at: now
+            });
+            sendJson(res, 200, { ok: true, needsSecondFactor: true });
+            return;
+          }
+        }
         startSession(res, user, req);
         sendJson(res, 200, { ok: true, profile: publicProfile(user) });
         return;
@@ -729,6 +804,9 @@ function createApp(options) {
         user.passwordHash = hashPassword(password, user.salt);
         user.resetTokenHash = null;
         user.resetTokenExpiresAt = null;
+        for (const [tokenHash, session] of Object.entries(db.data.sessions)) {
+          if (session.userId === user.id) delete db.data.sessions[tokenHash];
+        }
         db.save();
         sendJson(res, 200, { ok: true });
         return;
@@ -767,7 +845,83 @@ function createApp(options) {
         }
         user.salt = newSalt();
         user.passwordHash = hashPassword(next, user.salt);
+        const currentCookies = parseCookies(req.headers.cookie);
+        const currentHash = currentCookies.session ? hashToken(currentCookies.session) : "";
+        for (const [tokenHash, session] of Object.entries(db.data.sessions)) {
+          if (session.userId === user.id && tokenHash !== currentHash) {
+            delete db.data.sessions[tokenHash];
+          }
+        }
         db.save();
+        sendJson(res, 200, { ok: true });
+        return;
+      }
+      if (path === "/api/auth/two-factor/verify" && method === "POST") {
+        const body = await readBody(req);
+        const email = String(body.email ?? "").trim().toLowerCase();
+        const code = String(body.code ?? "").trim();
+        const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "");
+        const rateKey = `2fa|${email}|${ip}`;
+        if (limiter.isBlocked(rateKey)) {
+          sendJson(res, 429, { error: "too_many_attempts" });
+          return;
+        }
+        const user = db.userByEmail(email);
+        const now = Date.now();
+        const ok = user !== null && user.provider === "email" && !!user.twoFactorEnabled && !!user.twoFactorCodeHash && !!user.twoFactorExpiresAt && user.twoFactorExpiresAt >= now && /^\d{6}$/.test(code) && hashToken(code) === user.twoFactorCodeHash;
+        if (!user || !ok) {
+          limiter.recordFailure(rateKey);
+          sendJson(res, 401, { error: "two_factor_invalid" });
+          return;
+        }
+        limiter.clear(rateKey);
+        user.twoFactorCodeHash = null;
+        user.twoFactorExpiresAt = null;
+        startSession(res, user, req, true);
+        sendJson(res, 200, { ok: true, profile: publicProfile(user) });
+        return;
+      }
+      if (path === "/api/auth/two-factor/toggle" && method === "POST") {
+        const user = requireAuth(req, res);
+        if (!user) return;
+        if (!requireCsrf(req, res)) return;
+        if (user.provider !== "email") {
+          sendJson(res, 403, { error: "not_applicable" });
+          return;
+        }
+        const body = await readBody(req);
+        user.twoFactorEnabled = body.enabled === true;
+        if (!user.twoFactorEnabled) {
+          user.twoFactorCodeHash = null;
+          user.twoFactorExpiresAt = null;
+        }
+        db.save();
+        sendJson(res, 200, { ok: true, twoFactorEnabled: !!user.twoFactorEnabled });
+        return;
+      }
+      if (path === "/api/auth/devices" && method === "GET") {
+        const user = requireAuth(req, res);
+        if (!user) return;
+        const cookies = parseCookies(req.headers.cookie);
+        const currentHash = cookies.session ? hashToken(cookies.session) : "";
+        const devices = Object.entries(db.data.sessions).filter(([, session]) => session.userId === user.id).map(([tokenHash, session]) => ({
+          createdAt: session.createdAt,
+          lastSeenAt: session.lastSeenAt ?? session.createdAt,
+          type: session.uaType ?? "desktop",
+          current: tokenHash === currentHash
+        })).sort((a, b) => b.lastSeenAt - a.lastSeenAt);
+        sendJson(res, 200, { devices });
+        return;
+      }
+      if (path === "/api/auth/devices/logout-all" && method === "POST") {
+        const user = requireAuth(req, res);
+        if (!user) return;
+        if (!requireCsrf(req, res)) return;
+        for (const [tokenHash, session] of Object.entries(db.data.sessions)) {
+          if (session.userId === user.id) delete db.data.sessions[tokenHash];
+        }
+        db.save();
+        res.setHeader("Set-Cookie", clearSessionCookies(isSecure(req)));
         sendJson(res, 200, { ok: true });
         return;
       }

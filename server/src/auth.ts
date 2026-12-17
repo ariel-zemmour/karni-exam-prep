@@ -1,9 +1,11 @@
 import {
   createHash,
   randomBytes,
+  randomInt,
   scryptSync,
   timingSafeEqual,
 } from 'node:crypto';
+import type { DeviceType } from './db';
 
 export function hashPassword(password: string, salt: string): string {
   return scryptSync(password, salt, 64).toString('hex');
@@ -124,6 +126,36 @@ export function clearMinistryCookie(name: string, secure: boolean): string {
   ]
     .filter(Boolean)
     .join('; ');
+}
+
+/** Long-lived trusted-device cookie (§29.1): identifies this browser for two-step sign-in. */
+export function deviceCookie(deviceId: string, secure: boolean): string {
+  return [
+    `device=${encodeURIComponent(deviceId)}`,
+    'HttpOnly',
+    'Path=/',
+    'SameSite=Lax',
+    'Max-Age=2592000',
+    secure ? 'Secure' : '',
+  ]
+    .filter(Boolean)
+    .join('; ');
+}
+
+/** Six-digit two-step verification code (§29.1). */
+export function newTwoFactorCode(): string {
+  return String(randomInt(0, 1_000_000)).padStart(6, '0');
+}
+
+/** Coarse device class from the User-Agent (§29.4 device list). */
+export function classifyDevice(userAgent: string | undefined): DeviceType {
+  const ua = userAgent ?? '';
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return 'tablet';
+  if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return 'tablet';
+  if (/Mobile|iPhone|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
+    return 'mobile';
+  }
+  return 'desktop';
 }
 
 export function clearSessionCookies(secure: boolean): string[] {

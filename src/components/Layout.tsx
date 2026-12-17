@@ -59,13 +59,19 @@ export default function Layout() {
     applyDocumentLanguage();
   }, [storeVersion]);
 
-  // Progress sync (§23.9): debounced upload while signed in; silent offline.
+  // Progress sync (§23.9/§29.2): debounced upload right after each
+  // change while signed in; offline changes stay queued in localStorage
+  // and are sent once the connection returns.
   useEffect(() => {
     if (!getAuthProfile()) return;
-    const timer = window.setTimeout(() => {
-      void syncProgress().catch(() => undefined);
-    }, 1500);
-    return () => window.clearTimeout(timer);
+    const run = () => void syncProgress().catch(() => undefined);
+    const timer = window.setTimeout(run, 1500);
+    const onOnline = () => run();
+    window.addEventListener('online', onOnline);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('online', onOnline);
+    };
   }, [storeVersion]);
   const langCode = getCurrentLanguageCode();
 

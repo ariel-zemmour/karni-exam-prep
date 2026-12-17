@@ -1142,6 +1142,54 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   scanValues(esStrings, 'es');
 }
 
+// --- §29 sign-in without a code by default; optional two-step; progress follows the account ---
+{
+  if (he.profile.twoFactor !== 'אימות בשני שלבים') {
+    errors.push('§29: two-step verification must be labelled "אימות בשני שלבים"');
+  }
+  if (
+    he.profile.twoFactorNote !==
+    'מומלץ להפעיל אימות בשני שלבים כדי להגן על החשבון והילדים שלך.'
+  ) {
+    errors.push('§29: two-step recommendation note text mismatch');
+  }
+  if (he.profile.signOutAllDevices !== 'התנתק מכל המכשירים') {
+    errors.push('§29: sign-out-all button text must be "התנתק מכל המכשירים"');
+  }
+  const serverAppText = readFileSync(join(process.cwd(), 'server', 'src', 'app.ts'), 'utf8');
+  if (!serverAppText.includes('twoFactorEnabled: false')) {
+    errors.push('§29: two-step verification must default to off at sign-up');
+  }
+  if (
+    !serverAppText.includes('needsSecondFactor') ||
+    !serverAppText.includes("'/api/auth/two-factor/verify'") ||
+    !serverAppText.includes("'/api/auth/two-factor/toggle'") ||
+    !serverAppText.includes("'/api/auth/devices/logout-all'")
+  ) {
+    errors.push('§29: server must implement two-factor verify/toggle and devices logout-all');
+  }
+  const authModalText29 = readFileSync(join(process.cwd(), 'src', 'auth', 'AuthModal.tsx'), 'utf8');
+  if (!authModalText29.includes('needsSecondFactor') || !authModalText29.includes('verifyTwoFactor')) {
+    errors.push('§29: sign-in modal must ask for a code only when the server requires the second factor');
+  }
+  const panelText29 = readFileSync(join(process.cwd(), 'src', 'auth', 'ProfilePanel.tsx'), 'utf8');
+  for (const needle of [
+    'he.profile.twoFactorNote',
+    'he.profile.devicesTitle',
+    'he.profile.signOutAllDevices',
+    'setTwoFactorEnabled',
+    'fetchDevices',
+  ]) {
+    if (!panelText29.includes(needle)) {
+      errors.push(`§29: profile details are missing ${needle}`);
+    }
+  }
+  const layoutText29 = readFileSync(join(process.cwd(), 'src', 'components', 'Layout.tsx'), 'utf8');
+  if (!layoutText29.includes("'online'")) {
+    errors.push('§29: offline progress must be sent when the connection returns (online listener)');
+  }
+}
+
 // --- minimum stage font sizes at a 360px stage width ---
 const cssText = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');
 function cssMinFontPx(selector: string): number | null {

@@ -13,6 +13,13 @@ export interface UserRecord {
   provider: 'email' | 'ministry';
   /** Hashed Ministry subject identifier (§28.2) — never the raw value, never a national ID. */
   ministrySubjectHash?: string | null;
+  /** Optional two-step verification (§29.1): off by default, email accounts only. */
+  twoFactorEnabled?: boolean;
+  twoFactorCodeHash?: string | null;
+  twoFactorExpiresAt?: number | null;
+  /** Hashed trusted-device ids (from the httpOnly device cookie). */
+  trustedDevices?: string[];
+  lastSecurityAlertAt?: number | null;
   createdAt: number;
   profile: {
     name: string | null;
@@ -29,11 +36,21 @@ export interface ProgressEntry {
   updatedAt: number;
 }
 
+export type DeviceType = 'mobile' | 'tablet' | 'desktop';
+
+export interface SessionRecord {
+  userId: string;
+  createdAt: number;
+  /** Sliding expiry (§29.4): session dies after 30 days without activity. */
+  lastSeenAt?: number;
+  uaType?: DeviceType;
+}
+
 export interface DbShape {
   users: Record<string, UserRecord>;
   usersByEmail: Record<string, string>;
   usersByMinistrySubject: Record<string, string>;
-  sessions: Record<string, { userId: string; createdAt: number }>;
+  sessions: Record<string, SessionRecord>;
   progress: Record<string, Record<string, ProgressEntry>>;
 }
 
@@ -91,7 +108,7 @@ export class JsonDb {
 
 export interface OutboxEntry {
   to: string;
-  kind: 'verify' | 'reset';
+  kind: 'verify' | 'reset' | 'twofactor' | 'alert';
   token: string;
   at: number;
 }

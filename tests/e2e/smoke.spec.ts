@@ -551,6 +551,148 @@ test('profile circle: sign-up, verify, setup, panel, sign-out', async ({ page })
   await expect(circle.locator('.profile-question-mark')).toBeVisible();
 });
 
+test('two devices: progress follows the account after sign-in on a clean browser (§29)', async ({
+  browser,
+}) => {
+  const email = `e2e-two-${Date.now()}@test.local`;
+  const password = 'e2e password 9';
+
+  // Device A: sign up, verify, complete profile setup.
+  const contextA = await browser.newContext();
+  const pageA = await contextA.newPage();
+  await pageA.goto('/');
+  await pageA.getByRole('button', { name: 'פרופיל' }).click();
+  await pageA.getByRole('button', { name: /יצירת חשבון עם אימייל/ }).click();
+  await pageA.getByLabel('אימייל', { exact: true }).fill(email);
+  await pageA.getByLabel('סיסמה', { exact: true }).fill(password);
+  await pageA.getByLabel('אימות סיסמה').fill(password);
+  await pageA.getByRole('button', { name: 'יצירת חשבון' }).click();
+  await expect(pageA.getByText('שלחנו לך מייל לאישור')).toBeVisible();
+  const outbox = JSON.parse(readFileSync('test-results/api-outbox.json', 'utf8')) as {
+    to: string;
+    kind: string;
+    token: string;
+  }[];
+  const entry = [...outbox].reverse().find((e) => e.to === email && e.kind === 'verify');
+  expect(entry).toBeTruthy();
+  await pageA.goto(`/#/auth/confirm?token=${entry?.token}`);
+  await expect(pageA.getByText('האימייל אושר בהצלחה')).toBeVisible();
+  await pageA.getByRole('button', { name: 'פרופיל' }).click();
+  await expect(pageA.getByRole('dialog', { name: 'השלמת הפרופיל' })).toBeVisible();
+  await pageA.getByLabel('שם', { exact: true }).fill('דנה');
+  await pageA.getByRole('button', { name: 'הבא', exact: true }).click();
+  await pageA.locator('.avatar-option').nth(4).click();
+  await pageA.getByRole('button', { name: 'הבא', exact: true }).click();
+  await pageA.getByRole('radio', { name: 'ילד/ה' }).click();
+  await pageA.getByRole('button', { name: 'שמירת הפרופיל' }).click();
+  await expect(pageA.getByRole('dialog', { name: 'דנה' })).toBeVisible();
+  await pageA.keyboard.press('Escape');
+
+  // Device A: finish race level 1 (stars) answering correctly.
+  await pageA.goto('/#/games');
+  await pageA.locator('.level-node').first().click();
+  await pageA.getByRole('button', { name: /התחלת המשחק/ }).click();
+  await expect(pageA.locator('.race-track')).toBeVisible();
+  for (let round = 0; round < 12; round += 1) {
+    if (await pageA.locator('.results-card').isVisible().catch(() => false)) break;
+    const stemBefore = await pageA.locator('.question-stem').innerText();
+    await pageA.evaluate(() => {
+      const stem = document.querySelector('.question-stem')?.textContent ?? '';
+      const buttons = [...document.querySelectorAll<HTMLButtonElement>('.game-option')];
+      const match = stem.match(/כמה זה (.+?)\?|מהי התוצאה של (.+?)\?/);
+      if (match) {
+        const expr = (match[1] ?? match[2])
+          .replace(/[×]/g, '*')
+          .replace(/[÷]/g, '/')
+          .replace(/[−–]/g, '-');
+        try {
+          const value = Function(`return (${expr})`)() as number;
+          const idx = buttons.findIndex((b) => b.textContent?.includes(String(value)));
+          if (idx >= 0) {
+            buttons[idx]?.click();
+            return;
+          }
+        } catch {
+          /* fall through */
+        }
+      }
+      buttons[0]?.click();
+    });
+    await pageA
+      .waitForFunction(
+        (prev) =>
+          document.querySelector('.question-stem')?.textContent !== prev ||
+          document.querySelector('.results-card') !== null,
+        stemBefore,
+        { timeout: 5000 },
+      )
+      .catch(() => undefined);
+    await pageA.waitForTimeout(200);
+  }
+  await expect(pageA.locator('.results-card')).toBeVisible();
+  expect(await pageA.locator('.stars-display').innerText()).not.toBe('☆☆☆');
+
+  // Device A: complete the first review sheet.
+  await pageA.goto('/#/review');
+  await pageA.locator('.quiz-card').first().locator('a[href*="/computer"]').click();
+  await expect(pageA.locator('.question-card').first()).toBeVisible();
+  await pageA.evaluate(() => {
+    document.querySelectorAll('.question-card').forEach((element) => {
+      element.querySelector<HTMLInputElement>('input[type=radio]')?.click();
+    });
+  });
+  await pageA.getByRole('button', { name: /בדיקה/ }).last().click();
+  await expect(pageA.locator('.question-card').first().locator('.feedback-box')).toBeVisible();
+
+  // Let the debounced sync push everything to the server, then sign out.
+  await pageA.waitForTimeout(4000);
+  await pageA.goto('/');
+  await pageA.getByRole('button', { name: 'פרופיל' }).click();
+  await expect(pageA.getByRole('dialog', { name: 'דנה' })).toBeVisible();
+  await pageA.getByRole('button', { name: /התנתקות/ }).click();
+  await contextA.close();
+
+  // Device B: clean browser, sign in by email + password (no code needed).
+  const contextB = await browser.newContext();
+  const pageB = await contextB.newPage();
+  await pageB.goto('/');
+  await pageB.getByRole('button', { name: 'פרופיל' }).click();
+  const dialog = pageB.getByRole('dialog', { name: 'התחברות או יצירת חשבון' });
+  await dialog.getByRole('button', { name: /התחברות עם אימייל/ }).click();
+  await pageB.getByLabel('אימייל', { exact: true }).fill(email);
+  await pageB.getByLabel('סיסמה', { exact: true }).fill(password);
+  await dialog.getByRole('button', { name: 'התחברות', exact: true }).click();
+  await expect(pageB.getByRole('dialog', { name: 'דנה' })).toBeVisible();
+  await pageB.keyboard.press('Escape');
+
+  // The stars and the completed sheet from device A are shown here.
+  await pageB.goto('/#/games');
+  await expect(pageB.locator('.level-node')).toHaveCount(24);
+  // The pull from the server lands asynchronously after sign-in.
+  await expect
+    .poll(() =>
+      pageB
+        .locator('.level-node')
+        .nth(1)
+        .evaluate((el) => !el.classList.contains('locked')),
+    )
+    .toBe(true);
+  await expect
+    .poll(async () => {
+      const text = await pageB
+        .locator('.level-node')
+        .first()
+        .locator('.level-stars-empty')
+        .innerText();
+      return text.length < 3;
+    })
+    .toBe(true);
+
+  await pageB.goto('/#/review');
+  await expect(pageB.locator('.quiz-card').first().locator('.badge-best')).toBeVisible();
+  await contextB.close();
+});
+
 test('sign-in modal: four even options including Ministry, no gap (visual)', async ({
   page,
 }) => {

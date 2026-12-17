@@ -1,15 +1,18 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   RateLimiter,
+  classifyDevice,
   clearMinistryCookie,
   clearSessionCookies,
   csrfCookie,
+  deviceCookie,
   hashPassword,
   hashToken,
   isStrongEnoughPassword,
   isValidEmail,
   ministryStateCookie,
   newSalt,
+  newTwoFactorCode,
   parseCookies,
   randomToken,
   sessionCookie,
@@ -57,6 +60,8 @@ function publicProfile(user: UserRecord) {
     email: user.provider === 'email' ? user.email : null,
     provider: user.provider,
     emailVerified: user.emailVerified,
+    /** §29.1: two-step verification, off by default, email accounts only. */
+    twoFactorEnabled: user.provider === 'email' ? !!user.twoFactorEnabled : false,
     createdAt: user.createdAt,
     profile: user.profile,
   };
@@ -111,7 +116,14 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
     if (!token) return null;
     const session = db.data.sessions[hashToken(token)];
     if (!session) return null;
-    if (Date.now() - session.createdAt > SESSION_TTL_MS) return null;
+    const now = Date.now();
+    const lastSeen = session.lastSeenAt ?? session.createdAt;
+    // §29.4: sessions expire after 30 days of inactivity (sliding).
+    if (now - lastSeen > SESSION_TTL_MS) return null;
+    if (now - lastSeen > 60_000) {
+      session.lastSeenAt = now;
+      db.save();
+    }
     return db.userById(session.userId);
   };
 
@@ -126,15 +138,38 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
     );
   };
 
-  const startSession = (res: ServerResponse, user: UserRecord, req: IncomingMessage) => {
+  const startSession = (
+    res: ServerResponse,
+    user: UserRecord,
+    req: IncomingMessage,
+    trustDevice = false,
+  ) => {
     const token = randomToken();
-    db.data.sessions[hashToken(token)] = { userId: user.id, createdAt: Date.now() };
-    db.save();
+    const now = Date.now();
+    db.data.sessions[hashToken(token)] = {
+      userId: user.id,
+      createdAt: now,
+      lastSeenAt: now,
+      uaType: classifyDevice(req.headers['user-agent']),
+    };
     const secure = isSecure(req);
-    res.setHeader('Set-Cookie', [
-      sessionCookie(token, secure),
-      csrfCookie(randomToken(16), secure),
-    ]);
+    const cookies = parseCookies(req.headers.cookie);
+    let deviceId = cookies.device ?? '';
+    const setCookies = [sessionCookie(token, secure), csrfCookie(randomToken(16), secure)];
+    if (!deviceId) {
+      deviceId = randomToken(16);
+      setCookies.push(deviceCookie(deviceId, secure));
+    }
+    // Record the (hashed) device as trusted (§29.1) once the sign-in is
+    // fully established — either explicitly after a code, or whenever
+    // two-step verification is off for the account.
+    if (trustDevice || !user.twoFactorEnabled) {
+      const hashed = hashToken(deviceId);
+      const trusted = (user.trustedDevices ??= []);
+      if (!trusted.includes(hashed)) trusted.push(hashed);
+    }
+    db.save();
+    res.setHeader('Set-Cookie', setCookies);
   };
 
   const requireAuth = (
@@ -366,6 +401,7 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
           resetTokenExpiresAt: null,
           provider: 'email',
           ministrySubjectHash: null,
+          twoFactorEnabled: false,
           createdAt: Date.now(),
           profile: {
             name: null,
@@ -429,11 +465,20 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
         const password = String(body.password ?? '');
         const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '');
         const rateKey = `${email}|${ip}`;
+        const user = db.userByEmail(email);
         if (limiter.isBlocked(rateKey)) {
+          // §29.4: after repeated failures the parent gets an email alert.
+          if (user && user.provider === 'email') {
+            const now = Date.now();
+            if (!user.lastSecurityAlertAt || now - user.lastSecurityAlertAt > 60 * 60 * 1000) {
+              user.lastSecurityAlertAt = now;
+              db.save();
+              appendOutbox(options.outboxPath, { to: email, kind: 'alert', token: '', at: now });
+            }
+          }
           sendJson(res, 429, { error: 'too_many_attempts' });
           return;
         }
-        const user = db.userByEmail(email);
         const ok =
           user !== null &&
           user.provider === 'email' &&
@@ -448,6 +493,30 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
           return;
         }
         limiter.clear(rateKey);
+        // §29.1: by default a correct password completes sign-in with no
+        // code. Only when the parent enabled two-step verification does
+        // an untrusted device get a one-time email code instead.
+        if (user.provider === 'email' && user.twoFactorEnabled) {
+          const cookies = parseCookies(req.headers.cookie);
+          const deviceId = cookies.device ?? '';
+          const trusted =
+            deviceId.length > 0 && (user.trustedDevices ?? []).includes(hashToken(deviceId));
+          if (!trusted) {
+            const code = newTwoFactorCode();
+            const now = Date.now();
+            user.twoFactorCodeHash = hashToken(code);
+            user.twoFactorExpiresAt = now + 10 * 60 * 1000;
+            db.save();
+            appendOutbox(options.outboxPath, {
+              to: email,
+              kind: 'twofactor',
+              token: code,
+              at: now,
+            });
+            sendJson(res, 200, { ok: true, needsSecondFactor: true });
+            return;
+          }
+        }
         startSession(res, user, req);
         sendJson(res, 200, { ok: true, profile: publicProfile(user) });
         return;
@@ -486,6 +555,10 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
         user.passwordHash = hashPassword(password, user.salt);
         user.resetTokenHash = null;
         user.resetTokenExpiresAt = null;
+        // §29.4: a password reset signs the account out everywhere.
+        for (const [tokenHash, session] of Object.entries(db.data.sessions)) {
+          if (session.userId === user.id) delete db.data.sessions[tokenHash];
+        }
         db.save();
         sendJson(res, 200, { ok: true });
         return;
@@ -527,7 +600,105 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
         }
         user.salt = newSalt();
         user.passwordHash = hashPassword(next, user.salt);
+        // §29.4: changing the password signs out all other devices.
+        const currentCookies = parseCookies(req.headers.cookie);
+        const currentHash = currentCookies.session ? hashToken(currentCookies.session) : '';
+        for (const [tokenHash, session] of Object.entries(db.data.sessions)) {
+          if (session.userId === user.id && tokenHash !== currentHash) {
+            delete db.data.sessions[tokenHash];
+          }
+        }
         db.save();
+        sendJson(res, 200, { ok: true });
+        return;
+      }
+
+      // §29.1: second step after a correct password on an untrusted
+      // device. Verifies the emailed code, then starts the session and
+      // trusts this device.
+      if (path === '/api/auth/two-factor/verify' && method === 'POST') {
+        const body = await readBody(req);
+        const email = String(body.email ?? '').trim().toLowerCase();
+        const code = String(body.code ?? '').trim();
+        const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '');
+        const rateKey = `2fa|${email}|${ip}`;
+        if (limiter.isBlocked(rateKey)) {
+          sendJson(res, 429, { error: 'too_many_attempts' });
+          return;
+        }
+        const user = db.userByEmail(email);
+        const now = Date.now();
+        const ok =
+          user !== null &&
+          user.provider === 'email' &&
+          !!user.twoFactorEnabled &&
+          !!user.twoFactorCodeHash &&
+          !!user.twoFactorExpiresAt &&
+          user.twoFactorExpiresAt >= now &&
+          /^\d{6}$/.test(code) &&
+          hashToken(code) === user.twoFactorCodeHash;
+        if (!user || !ok) {
+          limiter.recordFailure(rateKey);
+          sendJson(res, 401, { error: 'two_factor_invalid' });
+          return;
+        }
+        limiter.clear(rateKey);
+        user.twoFactorCodeHash = null;
+        user.twoFactorExpiresAt = null;
+        startSession(res, user, req, true);
+        sendJson(res, 200, { ok: true, profile: publicProfile(user) });
+        return;
+      }
+
+      // §29.1: parent turns two-step verification on/off (email accounts).
+      if (path === '/api/auth/two-factor/toggle' && method === 'POST') {
+        const user = requireAuth(req, res);
+        if (!user) return;
+        if (!requireCsrf(req, res)) return;
+        if (user.provider !== 'email') {
+          sendJson(res, 403, { error: 'not_applicable' });
+          return;
+        }
+        const body = await readBody(req);
+        user.twoFactorEnabled = body.enabled === true;
+        if (!user.twoFactorEnabled) {
+          user.twoFactorCodeHash = null;
+          user.twoFactorExpiresAt = null;
+        }
+        db.save();
+        sendJson(res, 200, { ok: true, twoFactorEnabled: !!user.twoFactorEnabled });
+        return;
+      }
+
+      // §29.4: signed-in devices (type + last sign-in activity).
+      if (path === '/api/auth/devices' && method === 'GET') {
+        const user = requireAuth(req, res);
+        if (!user) return;
+        const cookies = parseCookies(req.headers.cookie);
+        const currentHash = cookies.session ? hashToken(cookies.session) : '';
+        const devices = Object.entries(db.data.sessions)
+          .filter(([, session]) => session.userId === user.id)
+          .map(([tokenHash, session]) => ({
+            createdAt: session.createdAt,
+            lastSeenAt: session.lastSeenAt ?? session.createdAt,
+            type: session.uaType ?? 'desktop',
+            current: tokenHash === currentHash,
+          }))
+          .sort((a, b) => b.lastSeenAt - a.lastSeenAt);
+        sendJson(res, 200, { devices });
+        return;
+      }
+
+      // §29.4: sign out of every device.
+      if (path === '/api/auth/devices/logout-all' && method === 'POST') {
+        const user = requireAuth(req, res);
+        if (!user) return;
+        if (!requireCsrf(req, res)) return;
+        for (const [tokenHash, session] of Object.entries(db.data.sessions)) {
+          if (session.userId === user.id) delete db.data.sessions[tokenHash];
+        }
+        db.save();
+        res.setHeader('Set-Cookie', clearSessionCookies(isSecure(req)));
         sendJson(res, 200, { ok: true });
         return;
       }
