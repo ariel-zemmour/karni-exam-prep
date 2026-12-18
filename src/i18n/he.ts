@@ -437,7 +437,7 @@ const heRaw = {
       forward10: '10 שניות קדימה',
       speed: 'מהירות',
       captions: 'כתוביות',
-      narration: 'הקראה בקול',
+      narrationOff: 'הקריינות כבויה בהגדרות',
       fullscreen: 'מסך מלא',
       volume: 'עוצמת קול',
       seek: 'קו זמן',

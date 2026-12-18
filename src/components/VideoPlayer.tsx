@@ -26,6 +26,7 @@ import {
 } from '../utils/hebrewNarrator';
 import Mascot from './Mascot';
 import VideoScenes from './VideoScenes';
+import { useStoreVersion } from '../hooks/useStoreVersion';
 
 const SPEEDS = [
   { value: 0.75, labelKey: 'speedSlow' as const },
@@ -75,11 +76,12 @@ function BuiltinPlayer({
     return setting === 'slow' ? 0.75 : setting === 'fast' ? 1.25 : 1;
   });
   const [captionsOn, setCaptionsOn] = useState<boolean>(() => getCaptionsEnabled());
-  const [narrationOn, setNarrationOn] = useState<boolean>(() =>
-    presenter ? getNarrationEnabled() : false,
-  );
-  const [muted, setMuted] = useState(false);
-  const [volume, setVolume] = useState<number>(() => getSettingsVolume() / 100);
+  // §40: the settings narration toggle is the ONLY narration control.
+  // Derived live from storage (re-rendered on any settings change via
+  // useStoreVersion), never a player-local switch.
+  useStoreVersion();
+  const narrationOn = getNarrationEnabled();
+  const volume = getSettingsVolume() / 100;
   const [narrationRun, setNarrationRun] = useState(0);
   const [reducedMotion] = useState<boolean>(() => {
     try {
@@ -178,12 +180,12 @@ function BuiltinPlayer({
     hasMp3: currentFile !== null,
     hasVoice: hasHebrewVoice,
     narrationOn,
-    muted,
+    muted: false,
   });
   narrationModeRef.current = narrationMode;
   const isThinkPause = presenter && currentScene?.kind === 'thinkPause';
   const bearTalking =
-    narrationOn && !muted && narrationMode !== 'timer' && (playing || isThinkPause === true);
+    narrationOn && narrationMode !== 'timer' && (playing || isThinkPause === true);
 
   const playNarrationFile = useCallback((src: string) => {
     const audio = audioRef.current;
@@ -224,7 +226,7 @@ function BuiltinPlayer({
     thinkEnteredRef.current = currentSegment.index;
     thinkAutoRef.current = true;
     setPlaying(false);
-    if (narrationOn && !muted) {
+    if (narrationOn) {
       if (narrationMode === 'file' && currentFile) {
         playNarrationFile(currentFile.src);
       } else if (narrationMode === 'tts') {
@@ -258,13 +260,29 @@ function BuiltinPlayer({
   // Restart the current scene's narration whenever the scene changes,
   // after a seek, or when speed/narration settings change the run.
   const spokenKeyRef = useRef('');
+
+  // §40.5: setting changes apply immediately during playback — OFF
+  // stops spoken audio at once (captions continue); ON starts the
+  // current scene's narration.
+  const narrationOnRef = useRef(narrationOn);
+  useEffect(() => {
+    const prev = narrationOnRef.current;
+    narrationOnRef.current = narrationOn;
+    if (prev === narrationOn) return;
+    if (!narrationOn) {
+      cancelAllAudio();
+    } else {
+      spokenKeyRef.current = '';
+      setNarrationRun((run) => run + 1);
+    }
+  }, [narrationOn, cancelAllAudio]);
   useEffect(() => {
     if (!playing || !currentSegment || !currentScene) return;
     if (currentScene.kind === 'thinkPause') return;
     const key = `${currentSegment.index}:${narrationRun}:${narrationMode}`;
     if (spokenKeyRef.current === key) return;
     spokenKeyRef.current = key;
-    if (!narrationOn || muted) return;
+    if (!narrationOn) return;
     try {
       if (narrationMode === 'file' && currentFile) {
         playNarrationFile(currentFile.src);
@@ -288,7 +306,6 @@ function BuiltinPlayer({
   }, [
     playing,
     narrationOn,
-    muted,
     narrationMode,
     hasHebrewVoice,
     currentSegment,
@@ -299,13 +316,13 @@ function BuiltinPlayer({
     volume,
   ]);
 
-  // Keep the file-audio element in sync with the volume/mute controls.
+  // Keep the file-audio element in sync with the volume control.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.volume = muted ? 0 : volume;
+    audio.volume = volume;
     audio.playbackRate = speed;
-  }, [muted, volume, speed]);
+  }, [volume, speed]);
 
   // Cancel speech on unmount and save the final position.
   useEffect(() => {
@@ -381,10 +398,6 @@ function BuiltinPlayer({
       toggleFullscreen();
     } else if (event.key.toLowerCase() === 'c') {
       setCaptionsOn((v) => !v);
-    } else if (event.key.toLowerCase() === 'm' && presenter) {
-      if (!muted) cancelAllAudio();
-      setMuted((v) => !v);
-      if (!muted) resetNarrationRun();
     }
   };
 
@@ -551,54 +564,26 @@ function BuiltinPlayer({
           >
             💬 {he.videos.player.captions}
           </button>
-          {presenter ? (
-            <button
-              type="button"
-              className={muted ? 'chip-button active small-chip' : 'chip-button small-chip'}
-              aria-pressed={muted}
-              aria-label={muted ? he.presenter.unmute : he.presenter.mute}
-              onClick={() => {
-                if (!muted) cancelAllAudio();
-                setMuted((v) => !v);
-                if (!muted) resetNarrationRun();
-              }}
-            >
-              {muted ? '🔇' : '🔊'} {muted ? he.presenter.unmute : he.presenter.mute}
-            </button>
-          ) : null}
+          {/* §40: no player narration switch and no mute toggle — the
+              settings narration toggle is the only control. The volume
+              slider only sets loudness (synced with the settings-page
+              slider) and disables itself while narration is off. */}
           {presenter || hasHebrewVoice ? (
-            <>
-              <button
-                type="button"
-                className={narrationOn ? 'chip-button active small-chip' : 'chip-button small-chip'}
-                aria-pressed={narrationOn}
-                onClick={() => {
-                  cancelAllAudio();
-                  resetNarrationRun();
-                  setNarrationOn((v) => !v);
+            <label className="video-speed">
+              {narrationOn ? he.videos.player.volume : he.videos.player.narrationOff}
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.1}
+                value={volume}
+                disabled={!narrationOn}
+                aria-label={narrationOn ? he.videos.player.volume : he.videos.player.narrationOff}
+                onChange={(e) => {
+                  setSettingsVolume(Math.round(Number(e.target.value) * 100));
                 }}
-              >
-                🔊 {he.videos.player.narration}
-              </button>
-              {narrationOn && (hasHebrewVoice || presenter) ? (
-                <label className="video-speed">
-                  {he.videos.player.volume}
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.1}
-                    value={volume}
-                    aria-label={he.videos.player.volume}
-                    onChange={(e) => {
-                      const next = Number(e.target.value);
-                      setVolume(next);
-                      setSettingsVolume(Math.round(next * 100));
-                    }}
-                  />
-                </label>
-              ) : null}
-            </>
+              />
+            </label>
           ) : null}
           <span className="video-speed-label">
             {he.videos.player[speedLabel]} ×{speed}

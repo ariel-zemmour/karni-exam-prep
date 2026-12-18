@@ -5,7 +5,6 @@ import {
   getNarrationEnabled,
   getReducedMotionForced,
   getSpeechRate,
-  setNarrationEnabled,
 } from '../lib/storage';
 import { stepDuration } from '../lib/walkthrough';
 import type { WalkthroughStep } from '../lib/walkthrough';
@@ -274,7 +273,9 @@ export default function StepPlayer({ steps, title }: StepPlayerProps) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [soundOn, setSoundOn] = useState(true);
-  const [narrationOn, setNarrationOn] = useState<boolean>(() => getNarrationEnabled());
+  // §40: narration is governed only by the settings toggle (already
+  // subscribed via useStoreVersion above) — no local switch.
+  const narrationOn = getNarrationEnabled();
   const [speakingStep, setSpeakingStep] = useState<number | null>(null);
   const [restartToken, setRestartToken] = useState(0);
   const hasHebrewVoice = useHasHebrewVoice();
@@ -524,18 +525,7 @@ export default function StepPlayer({ steps, title }: StepPlayerProps) {
         >
           {soundOn ? '🔊' : '🔇'} {he.walkthrough.sound}
         </button>
-        <button
-          type="button"
-          className={narrationOn ? 'chip-button active small-chip' : 'chip-button small-chip'}
-          aria-pressed={narrationOn}
-          onClick={() => {
-            const next = !narrationOn;
-            setNarrationOn(next);
-            setNarrationEnabled(next);
-          }}
-        >
-          🎙️ {he.narration.title}: {narrationOn ? he.narration.on : he.narration.off}
-        </button>
+        {/* §40: no local narration switch here — the settings toggle is the only control. */}
       </div>
       {narrationOn && !hasHebrewVoice ? (
         <p className="step-player-notice" role="status">

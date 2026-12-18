@@ -481,6 +481,70 @@ test('first visit: site tour panel shows on home, dismiss persists, settings rep
   await expect(settingsPanel.locator('.video-player')).toBeVisible();
 });
 
+test('narration setting is the only control: OFF silences speech (slider disabled), ON narrates (§40)', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as {
+      __speakCount?: number;
+      __audioCount?: number;
+      speechSynthesis?: SpeechSynthesis;
+    };
+    w.__speakCount = 0;
+    w.__audioCount = 0;
+    if (w.speechSynthesis) {
+      const synth = w.speechSynthesis;
+      const origSpeak = synth.speak.bind(synth);
+      synth.speak = (u: SpeechSynthesisUtterance) => {
+        w.__speakCount = (w.__speakCount ?? 0) + 1;
+        return origSpeak(u);
+      };
+    }
+    const OrigAudio = window.Audio;
+    window.Audio = class extends OrigAudio {
+      constructor(...args: ConstructorParameters<typeof OrigAudio>) {
+        super(...(args as [string?]));
+        w.__audioCount = (w.__audioCount ?? 0) + 1;
+      }
+    } as typeof OrigAudio;
+  });
+
+  const setNarration = async (on: boolean) => {
+    await page.goto('/#/settings');
+    const row = page.locator('.settings-row', { hasText: 'קריינות קולית' }).first();
+    const toggle = row.locator('button[role="switch"]');
+    const isOn = (await toggle.getAttribute('aria-checked')) === 'true';
+    if (isOn !== on) await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-checked', String(on));
+  };
+
+  // OFF: no spoken audio, captions show, slider disabled with label.
+  await setNarration(false);
+  await page.goto('/');
+  await page.getByRole('button', { name: /הפעל את הסיור/ }).click();
+  const player = page.locator('.video-player').first();
+  await expect(player).toBeVisible();
+  await page.waitForTimeout(1200);
+  const countsOff = await page.evaluate(() => {
+    const w = window as unknown as { __speakCount?: number; __audioCount?: number };
+    return { speak: w.__speakCount ?? 0, audio: w.__audioCount ?? 0 };
+  });
+  expect(countsOff.speak).toBe(0);
+  expect(countsOff.audio).toBe(0);
+  await expect(player.locator('.video-captions')).toBeVisible();
+  const sliderOff = player.locator('input[type=range][aria-label="הקריינות כבויה בהגדרות"]');
+  await expect(sliderOff).toBeVisible();
+  await expect(sliderOff).toBeDisabled();
+
+  // ON: slider enabled; narration attempts speech when a voice exists.
+  await setNarration(true);
+  await page.goto('/');
+  await page.getByRole('button', { name: /הפעל את הסיור/ }).click();
+  await expect(page.locator('.video-player').first()).toBeVisible();
+  const sliderOn = page.locator('.video-player input[type=range][aria-label="עוצמת קול"]').first();
+  await expect(sliderOn).toBeEnabled();
+});
+
 test('level map and race: runner moves, stars save, next level unlocks', async ({ page }) => {
   await page.goto('/#/games');
   await expect(page.locator('.level-node')).toHaveCount(24);

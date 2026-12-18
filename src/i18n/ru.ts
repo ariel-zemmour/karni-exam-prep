@@ -431,7 +431,7 @@ export default {
       forward10: 'Вперёд на 10 секунд',
       speed: 'Скорость',
       captions: 'Субтитры',
-      narration: 'Голосовое озвучивание',
+      narrationOff: 'Озвучка выключена в настройках',
       fullscreen: 'Во весь экран',
       volume: 'Громкость',
       seek: 'Шкала времени',

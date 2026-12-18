@@ -431,7 +431,7 @@ export default {
       forward10: 'Avancer de 10 secondes',
       speed: 'Vitesse',
       captions: 'Sous-titres',
-      narration: 'Narration vocale',
+      narrationOff: 'La narration est désactivée dans les paramètres',
       fullscreen: 'Plein écran',
       volume: 'Volume',
       seek: 'Barre de temps',

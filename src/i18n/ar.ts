@@ -431,7 +431,7 @@ export default {
       forward10: '١٠ ثوانٍ إلى الأمام',
       speed: 'السرعة',
       captions: 'الترجمة المصاحبة',
-      narration: 'القراءة الصوتية',
+      narrationOff: 'التعليق الصوتي متوقف في الإعدادات',
       fullscreen: 'ملء الشاشة',
       volume: 'مستوى الصوت',
       seek: 'الخط الزمني',

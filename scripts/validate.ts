@@ -1350,6 +1350,35 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §40 narration setting is the only narration control ---
+{
+  const playerText40 = readFileSync(join(process.cwd(), 'src', 'components', 'VideoPlayer.tsx'), 'utf8');
+  if (/he\.videos\.player\.narration(?![A-Za-z])/.test(playerText40) || playerText40.includes('setNarrationOn')) {
+    errors.push('§40: video player must not contain a narration switch (§40.2)');
+  }
+  if (!playerText40.includes('getNarrationEnabled()')) {
+    errors.push('§40: video player narration must follow the settings toggle');
+  }
+  if (!playerText40.includes('he.videos.player.narrationOff')) {
+    errors.push('§40: disabled volume slider must show the narration-off label');
+  }
+  const stepPlayerText40 = readFileSync(join(process.cwd(), 'src', 'components', 'StepPlayer.tsx'), 'utf8');
+  if (stepPlayerText40.includes('setNarrationOn') || stepPlayerText40.includes('setNarrationEnabled')) {
+    errors.push('§40: StepPlayer must not contain its own narration switch');
+  }
+  const narrateButtonText40 = readFileSync(join(process.cwd(), 'src', 'components', 'NarrateButton.tsx'), 'utf8');
+  if (!narrateButtonText40.includes('getNarrationEnabled')) {
+    errors.push('§40: read-aloud button must be gated (hidden) by the narration setting');
+  }
+  const settingsText40 = readFileSync(join(process.cwd(), 'src', 'pages', 'SettingsPage.tsx'), 'utf8');
+  if (!settingsText40.includes('he.settings.narration')) {
+    errors.push('§40: settings page must keep the single narration toggle');
+  }
+  if (he.videos.player.narrationOff !== 'הקריינות כבויה בהגדרות') {
+    errors.push('§40: narration-off slider label mismatch');
+  }
+}
+
 // --- §39 first-visit site tour panel ---
 {
   const homeText39 = readFileSync(join(process.cwd(), 'src', 'pages', 'HomePage.tsx'), 'utf8');

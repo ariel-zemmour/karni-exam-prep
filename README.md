@@ -508,6 +508,12 @@ Run `npm run validate` after any content change.
     `karni.v1.visit.seenTour` (local) and on the account profile when
     signed in. Clearing browser storage makes the next visit count
     as a first visit again (tour panel shows once more) — expected.
+  - §40: the settings narration toggle is the only narration control
+    (videos, presenter, games, read-aloud buttons). As part of the
+    single-control rule the player's mute button/keyboard shortcut
+    were removed; loudness is the volume slider (synced with the
+    settings slider), disabled with its Hebrew label while narration
+    is off in settings.
   - §38 premise vs solver (§37.2 priority: §18 outranks §38 on the
     key): in the current bank, sheet-combined-2 question 15 is the
     circle/diamond/pentagon matrix whose unique solver answer is ג
