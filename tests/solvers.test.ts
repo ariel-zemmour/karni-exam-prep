@@ -55,6 +55,8 @@ describe('§18 regression: sheet-combined-2 question 15', () => {
     expect(q15.explanation).toContain('פעם אחת בדיוק');
     expect(q15.explanation).toContain('מחומש');
     expect(q15.explanation).toContain('עיגול');
+    // §38: the stem must not state the rule (discovery stays with the child).
+    expect(q15.stem).not.toContain('בכל שורה ובכל טור');
   });
 
   it('structured explanation names ג and the diamond, never ב as the answer', () => {

@@ -1536,7 +1536,7 @@ function generateLatinMatrix(rng: Rng, difficulty: Difficulty): RawQuestion {
   return {
     topicId: 'figures',
     difficulty,
-    stem: 'בכל שורה ובכל טור מופיעים שלושה צורות שונות. איזו צורה חסרה במשבצת המסומנת?',
+    stem: 'איזו צורה חסרה במשבצת המסומנת?',
     figure: matrixFigure(shown),
     options: opts.options,
     correctIndex: opts.correctIndex,
@@ -2105,7 +2105,7 @@ function generateMatrix2x2(rng: Rng, difficulty: Difficulty): RawQuestion {
   return {
     topicId: 'figures',
     difficulty,
-    stem: 'התבוננו במטריצה. בכל שורה ובכל טור יש חוקיות. איזו צורה משלימה את המשבצת המסומנת?',
+    stem: 'התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?',
     figure: figure(shown, 2, { showGrid: true, cellSize: 84 }),
     options: opts.options,
     correctIndex: opts.correctIndex,

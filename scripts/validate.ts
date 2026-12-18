@@ -14,6 +14,7 @@ import {
 } from '../src/games/questions';
 import { ANTONYM_PAIRS, SYNONYM_PAIRS } from '../src/lib/generators';
 import { auditQuestion } from '../src/lib/audit';
+import { solveFigural } from '../src/lib/solvers';
 import type { VideoScene } from '../src/data/videos';
 import { he, heBase, LANGUAGES } from '../src/i18n/he';
 import arStrings from '../src/i18n/ar';
@@ -1326,6 +1327,38 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
   if (!existsSync(join(process.cwd(), 'reports', 'deployment.md'))) {
     errors.push('§30: reports/deployment.md is missing');
+  }
+}
+
+// --- §38 question 15 key/explanation/stem (solver-confirmed) ---
+{
+  const sheet2 = quizzes.find((q) => q.id === 'sheet-combined-2');
+  const q15 = sheet2 ? questionById.get(sheet2.questionIds[14] ?? '') : undefined;
+  if (!q15) {
+    errors.push('§38: sheet-combined-2 question 15 is missing');
+  } else {
+    const solved = solveFigural(q15);
+    if (!solved || solved.validIndices.length !== 1 || solved.validIndices[0] !== q15.correctIndex) {
+      errors.push(
+        `§38: solver must return exactly one valid option equal to the stored key for question 15 (solver=${JSON.stringify(solved?.validIndices ?? null)}, key=${q15.correctIndex})`,
+      );
+    }
+    if (q15.stem.includes('בכל שורה ובכל טור')) {
+      errors.push('§38: question 15 stem must not state the rule');
+    }
+  }
+  const LETTERS38 = ['א', 'ב', 'ג', 'ד'];
+  for (const q of questions) {
+    if (q.topicId !== 'figures' || !q.figure || q.figure.rows <= 1 || q.figure.cols <= 1) continue;
+    if (q.stem.includes('בכל שורה ובכל טור')) {
+      errors.push(`§38: figural matrix stem states the rule in question ${q.id}`);
+    }
+    const claimed = q.explanation.match(
+      /(?:התשובה הנכונה היא|הנכונה היא|התשובה היא)\s*([אבגדה])\b/,
+    )?.[1];
+    if (claimed && LETTERS38.indexOf(claimed) !== q.correctIndex) {
+      errors.push(`§38: matrix explanation in question ${q.id} names option ${claimed} instead of the key`);
+    }
   }
 }
 

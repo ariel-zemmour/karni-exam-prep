@@ -823,6 +823,23 @@ function solveInnerOuter(question: Question): SolverResult | null {
 
 export function solveFigural(question: Question): SolverResult | null {
   const stem = question.stem;
+  // §38: matrix families are detected structurally (grid + single
+  // question cell + one shape per cell), never from stem wording —
+  // stems no longer state the rule.
+  const fig = question.figure;
+  if (
+    fig &&
+    fig.cells.filter((c) => c.question).length === 1 &&
+    fig.cells.every((c) => c.question || c.shapes.length === 1)
+  ) {
+    const distinctKinds = new Set(
+      fig.cells.flatMap((c) => c.shapes.map((s) => s.kind)),
+    ).size;
+    if (fig.rows === 3 && fig.cols === 3 && distinctKinds >= 2) {
+      return solveLatinMatrix(question);
+    }
+    if (fig.rows === 2 && fig.cols === 2) return solveMatrix2x2(question);
+  }
   if (stem.includes('מופיעים שלושה צורות שונות')) return solveLatinMatrix(question);
   if (stem.includes('מהו המילוי שחסר')) return solveFillMatrix(question);
   if (stem.includes('כמה משולשים מופיעים')) return solveTriangleCount(question);

@@ -504,6 +504,13 @@ Run `npm run validate` after any content change.
   - §31.6 tone: new mechanics/English/variable items use a neutral
     tone by construction; the pre-existing presenter videos are
     shared across ages unchanged.
+  - §38 premise vs solver (§37.2 priority: §18 outranks §38 on the
+    key): in the current bank, sheet-combined-2 question 15 is the
+    circle/diamond/pentagon matrix whose unique solver answer is ג
+    (diamond) — there is no triangle option and option ד is a heart.
+    The key therefore stays solver-confirmed (ג, never ב); the
+    stem's rule statement was removed (§38.2/38.4 validator rules
+    are enforced against the solver's unique answer).
 
 ## Sources
 

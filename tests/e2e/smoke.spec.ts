@@ -275,6 +275,8 @@ test('review sheet question 15: diamond option ג is correct, pentagon ב is wro
   await page.goto('/#/review/sheet-combined-2/computer');
   const card = page.locator('.question-card').nth(14);
   await expect(card).toBeVisible();
+  // §38: the stem must not state the row/column rule.
+  await expect(card.locator('.question-stem')).not.toContainText('בכל שורה ובכל טור');
 
   // Answer every question first (so checking locks immediately), then set
   // question 15 to option ג (the filled diamond).
