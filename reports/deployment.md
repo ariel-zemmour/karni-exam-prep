@@ -81,3 +81,25 @@ same-origin, no CORS allow-list is needed for either address.
   two-factor toggle → delete test account).
 - Manual browser checks on both addresses: home (sidebar right),
   games, videos, settings, sign-in modal — no console errors.
+- API check on both addresses (signup → sign-in → me → two-factor
+  toggle on/off → devices → delete): all green on both domains.
+
+## Multi-instance consistency note (§30.4 follow-up)
+
+The nested catch-all routes are separate Vercel Functions, and Fluid
+Compute may run several instances concurrently, each holding an
+in-memory copy of the JSON database loaded from Blob at cold start.
+Repeat requests could then hit a stale instance (observed in testing:
+`me`/`toggle` 401 right after a successful sign-in on the other
+domain's instance pool). Fix: every request now re-downloads the
+Blob snapshot and union-merges it into the live DB before handling
+(`mergeDbData` in `server/src/db.ts`, wired in `api/_handler.ts` via
+the app's `beforeRequest` hook); merged state is written back and
+uploaded after the response as before. Progress merges per-key
+newest-wins; a record deleted on one instance may briefly reappear
+from a stale peer — accepted at this scale.
+
+Fresh-build check after the fixes: the build events of the new
+production deployment contain only the platform `cache-dir` warning
+(×3 mentions); the deprecated-dependency and install-scripts
+warnings are gone.
