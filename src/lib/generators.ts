@@ -1,6 +1,7 @@
 ﻿import type { Difficulty, FigureCell, FigureSpec, Option, Shape, ShapeKind } from '../types';
 import type { TopicId } from '../config/exam';
 import { cell, figure, matrixFigure, qCell, shape, shapeFigure } from './figures';
+import { ENGLISH_BANK } from './englishBank';
 import type { Rng } from './rng';
 
 export interface RawQuestion {
@@ -748,6 +749,137 @@ function specialCircle(rng: Rng, difficulty: Difficulty): RawQuestion {
     options: opts.options,
     correctIndex: opts.correctIndex,
     explanation: `צלע הריבוע היא גם קוטר העיגול, ולכן הרדיוס הוא ${radius}. שטח העיגול הוא פאי כפול ריבוע הרדיוס, כלומר ${correct}.`,
+  };
+}
+
+/**
+ * §31 variable equations. Difficulty 1: one unknown. Difficulty 2–3:
+ * two unknowns — with a second condition the answer is unique (VALID),
+ * with only one equation it is UNDERSPECIFIED (§31.5: kept in the bank,
+ * hidden from children, listed in the repair queue — never deleted).
+ */
+/**
+ * §31 variable equations — exported separately and used ONLY by the
+ * age-mapped pools in content.ts. It must never join the shared
+ * specials list in generateArithmetic: that would change the seeded
+ * sequence (and ids) of the pre-existing bank.
+ */
+export function generateVariables(rng: Rng, difficulty: Difficulty): RawQuestion {
+  if (difficulty === 1) {
+    const v = rng.pick(['x', 'y']);
+    const a = rng.int(2, 15);
+    const correct = rng.int(3, 25);
+    const stem = `מה הערך של ${v}? ${v} + ${a} = ${correct + a}`;
+    const explanation = `מחסירים ${a} מהתוצאה ${correct + a} ומקבלים ${correct}.`;
+    const opts = makeNumberOptions(rng, correct, nearNumbers(rng, correct, 5));
+    return { topicId: 'arithmetic', difficulty, stem, options: opts.options, correctIndex: opts.correctIndex, explanation };
+  }
+  const [v1, v2] = rng.chance(0.5) ? (['A', 'B'] as const) : (['x', 'y'] as const);
+  const roll = rng.next();
+  if (roll < 0.4) {
+    // One equation, two unknowns → UNDERSPECIFIED (§31.5 example).
+    const a = rng.int(2, 30);
+    const b = rng.int(2, 30);
+    const stem = `נתון: ${v1} + ${v2} = ${a + b}. מה הערך של ${v1}?`;
+    const explanation = `למשוואה אחת עם שני נעלמים יש פתרונות רבים, למשל ${v1} = ${a} ו־${v2} = ${b}. אי אפשר לקבוע את ${v1} לבדו.`;
+    const opts = makeNumberOptions(rng, a, nearNumbers(rng, a, 5));
+    return { topicId: 'arithmetic', difficulty, stem, options: opts.options, correctIndex: opts.correctIndex, explanation };
+  }
+  if (roll < 0.75) {
+    const a = rng.int(8, difficulty === 3 ? 90 : 50);
+    const b = rng.int(2, a - 1);
+    const stem = `נתון: ${v1} + ${v2} = ${a + b} וגם ${v1} − ${v2} = ${a - b}. מה הערך של ${v1}?`;
+    const explanation = `מחברים את שתי המשוואות ומקבלים 2${v1} = ${2 * a}, ולכן ${v1} = ${a}.`;
+    const opts = makeNumberOptions(rng, a, nearNumbers(rng, a, 5));
+    return { topicId: 'arithmetic', difficulty, stem, options: opts.options, correctIndex: opts.correctIndex, explanation };
+  }
+  const a = rng.int(2, 15);
+  const b = a + rng.int(1, 15);
+  const stem = `נתון: סכום ${v1} ו־${v2} הוא ${a + b} ומכפלתם היא ${a * b}. מה הערך הקטן מביניהם?`;
+  const explanation = `המספרים המתאימים לסכום ${a + b} ולמכפלה ${a * b} הם ${a} ו־${b}. הקטן הוא ${a}.`;
+  const opts = makeNumberOptions(rng, a, nearNumbers(rng, a, 5));
+  return { topicId: 'arithmetic', difficulty, stem, options: opts.options, correctIndex: opts.correctIndex, explanation };
+}
+
+function leverFigure(w1: number, w2: number): FigureSpec {
+  const scaleFor = (w: number) => Math.min(1, Math.max(0.45, 0.4 + w / 90));
+  return figure(
+    [
+      cell([shape('circle', { scale: scaleFor(w1) })]),
+      cell([shape('segment', { scale: 0.9 })]),
+      cell([shape('triangle', { scale: 0.85 })]),
+      cell([shape('segment', { scale: 0.9 })]),
+      cell([shape('circle', { scale: scaleFor(w2) })]),
+    ],
+    5,
+    { cellSize: 44 },
+  );
+}
+
+/** §31.2 mechanical reasoning: lever torque comparison (original items). */
+export function generateMechanics(rng: Rng, difficulty: Difficulty): RawQuestion {
+  const maxW = difficulty === 3 ? 80 : difficulty === 2 ? 50 : 30;
+  const balanced = rng.chance(difficulty === 3 ? 0.35 : 0.2);
+  let w1 = 0;
+  let d1 = 0;
+  let w2 = 0;
+  let d2 = 0;
+  if (balanced) {
+    d1 = rng.int(2, difficulty === 3 ? 6 : 4);
+    d2 = rng.pick([1, 2, 3, 4, 5].filter((x) => x !== d1));
+    const base = rng.int(2, 9);
+    w1 = base * d2;
+    w2 = base * d1;
+  } else {
+    w1 = rng.int(5, maxW);
+    d1 = rng.int(1, difficulty === 3 ? 6 : 4);
+    w2 = rng.int(5, maxW);
+    d2 = rng.int(1, difficulty === 3 ? 6 : 4);
+    if (w1 * d1 === w2 * d2) w2 += 1;
+  }
+  const left = w1 * d1;
+  const right = w2 * d2;
+  const correct =
+    left > right ? 'צד שמאל ירד' : right > left ? 'צד ימין ירד' : 'שני הצדדים יישארו מאוזנים';
+  const distractors = [
+    'צד שמאל ירד',
+    'צד ימין ירד',
+    'שני הצדדים יישארו מאוזנים',
+    'אי אפשר לדעת מן הנתונים',
+  ].filter((t) => t !== correct);
+  const opts = makeTextOptions(rng, correct, distractors);
+  const stem = `מנוף מאוזן על ציר במרכז. בצד שמאל תלוי משא של ${w1} ק״ג במרחק ${d1} מטר מהציר, ובצד ימין משא של ${w2} ק״ג במרחק ${d2} מטר מהציר (ראו איור). מה יקרה כשמשחררים את המנוף?`;
+  const explanation = `משווים את המומנטים: בצד שמאל ${w1}×${d1}=${left}, בצד ימין ${w2}×${d2}=${right}. לכן ${correct}.`;
+  return {
+    topicId: 'mechanics',
+    difficulty,
+    stem,
+    options: opts.options,
+    correctIndex: opts.correctIndex,
+    explanation,
+    figure: leverFigure(w1, w2),
+  };
+}
+
+/** §31 English chapter (grade 8+): short English sentence, choose the Hebrew meaning. */
+export function generateEnglish(rng: Rng, difficulty: Difficulty): RawQuestion {
+  const entry = rng.pick(ENGLISH_BANK);
+  const distractors: string[] = [];
+  for (const other of rng.shuffle([...ENGLISH_BANK])) {
+    if (other.he !== entry.he && !distractors.includes(other.he)) distractors.push(other.he);
+    if (distractors.length === 3) break;
+  }
+  const opts = makeTextOptions(rng, entry.he, distractors);
+  const stem = `במשפטים הבאים, מהו התרגום הנכון של המשפט? "${entry.en}"`;
+  const explanation = `התרגום הנכון הוא: ${entry.he}`;
+  void difficulty;
+  return {
+    topicId: 'english',
+    difficulty,
+    stem,
+    options: opts.options,
+    correctIndex: opts.correctIndex,
+    explanation,
   };
 }
 

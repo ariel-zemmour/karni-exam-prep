@@ -152,6 +152,7 @@ function estimateSteps(question: Question, conditions: number): number {
     return Math.min(4, Math.max(1, steps));
   }
   if (question.topicId === 'logic') return Math.min(4, Math.max(1, conditions));
+  if (question.topicId === 'mechanics') return 2;
   const operatorCount = (stem.match(/[+×÷*\/()]|-/g) ?? []).filter((op) => op !== '-').length;
   const hasExpression = /כמה זה/.test(stem) || /\d\s*[×÷+\-*\/]\s*\d/.test(stem);
   if (hasExpression) return Math.max(1, operatorCount);

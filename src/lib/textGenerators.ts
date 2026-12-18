@@ -375,7 +375,7 @@ function expeditionPassage(rng: Rng, difficulty: Difficulty): GeneratedReading {
       readingQuestion(rng, difficulty, 'היכן נערך המחקר?', place, pickOthers(rng, EXPEDITION_SITES.map((s) => s[0]), place), `המחקר נערך ${place}.`),
       readingQuestion(rng, difficulty, 'איזו תצפית רשמו התלמידים?', observation, pickOthers(rng, EXPEDITION_SITES.map((s) => s[1]), observation), `התלמידים הבחינו כי ${observation}.`),
       readingQuestion(rng, difficulty, 'איזו מסקנה הסיקו התלמידים מן הממצאים?', inference, pickOthers(rng, EXPEDITION_SITES.map((s) => s[2]), inference), `מן התצפיות הסיקו כי ${inference}.`),
-      readingQuestion(rng, difficulty, 'מדוע חשוב שהתלמידים מדדו ותיעדו את הממצאים?', 'כדי לבסס את המסקנה על נתונים ולהשוות ביניהם', ['כדי למלא את זמן השיעור', 'כדי לצלם תמונות למזכרת', 'כדי למכור את המחברת'], 'תיעוד ומדידה מאפשרים השוואה ומסקנה מבוססת.'),
+      readingQuestion(rng, difficulty, 'מדוע חשוב שהתלמידים מדדו ותיעדו את הממצאים?', 'כדי להסיק מסקנות מן הממצאים ולהשוות בין האזורים', ['כדי למלא את זמן השיעור', 'כדי לצלם תמונות למזכרת', 'כדי למכור את המחברת'], 'תיעוד הממצאים והשוואתם בין האזורים מאפשרים להסיק מסקנות.'),
     ],
   };
 }
@@ -490,4 +490,57 @@ const FAMILIES = [expeditionPassage, experimentPassage, budgetPassage, observato
 export function generateReadingPassage(rng: Rng, difficulty: Difficulty): GeneratedReading {
   const family = rng.pick(FAMILIES);
   return family(rng, difficulty);
+}
+
+/**
+ * §31 extra sentence-completion frames, used ONLY by the age-mapped
+ * pools added in §31 (the original frames are exhausted). Kept in a
+ * separate list/function so the pre-existing generation sequence —
+ * and therefore every existing question — is unchanged.
+ */
+const EXTRA_SENTENCE_FRAMES: { stem: string; correct: string; wrongs: string[]; explanation: string }[] = [
+  { stem: '{name} הלך לספרייה כדי □ ספר חדש.', correct: 'לשאול', wrongs: ['למכור', 'לאכול', 'לשתות'], explanation: 'בספרייה שואלים ספרים לקריאה.' },
+  { stem: 'הגשם □ בערב, ולכן הכבישים רטובים.', correct: 'ירד', wrongs: ['נמס', 'עלה', 'התאדה'], explanation: 'גשם שיורד מרטיב את הכבישים.' },
+  { stem: '{name} שם את המפתח □, כדי שלא יאבד.', correct: 'בכיס', wrongs: ['על הגג', 'במים', 'מתחת לאדמה'], explanation: 'שומרים חפץ קטן בכיס כדי שלא יאבד.' },
+  { stem: 'הספר היה □, ולכן כולם רצו לקרוא אותו.', correct: 'מרתק', wrongs: ['משעמם', 'קצר מדי', 'מחוק'], explanation: 'ספר מרתק מושך קוראים.' },
+  { stem: '{name} התאמן בכל יום, ובסוף □ בתחרות.', correct: 'ניצח', wrongs: ['ויתר', 'נרדם', 'שכח להגיע'], explanation: 'אימון יומיומי מביא להצלחה בתחרות.' },
+  { stem: 'החלב היה □, ולכן שפכנו אותו לכיור.', correct: 'מקולקל', wrongs: ['קר', 'טרי', 'מתוק'], explanation: 'חלב מקולקל אינו ראוי לשתייה.' },
+  { stem: '{name} קרא את ההוראות □ לפני שהתחיל להרכיב.', correct: 'בקפידה', wrongs: ['בחיפזון', 'בעצימת עיניים', 'בקול רם'], explanation: 'קוראים הוראות בקפידה לפני ההרכבה.' },
+  { stem: 'העץ היה □ מאוד, ולכן רק מבוגר יכול היה לטפס עליו.', correct: 'גבוה', wrongs: ['נמוך', 'שביר', 'ריק'], explanation: 'עץ גבוה קשה לטיפוס לילדים.' },
+  { stem: '{name} שמר את הפירורים □, כדי שהציפורים יבואו.', correct: 'בחצר', wrongs: ['במקרר', 'בתוך הספר', 'על השולחן בפנים'], explanation: 'מפוררים פירורים בחצר כדי להאכיל ציפורים.' },
+  { stem: 'השאלה הייתה □, ולכן אף תלמיד לא ידע לענות.', correct: 'קשה', wrongs: ['פשוטה', 'קצרה', 'כתובה'], explanation: 'שאלה קשה אינה נענית בקלות.' },
+  { stem: '{name} כיבה את האור ו□ לישון.', correct: 'הלך', wrongs: ['קם', 'רץ', 'בישל'], explanation: 'מכבים את האור והולכים לישון.' },
+  { stem: 'הדבק לא החזיק, ולכן החלקים □ זה מזה.', correct: 'נפרדו', wrongs: ['נדבקו', 'התחברו', 'נעלמו'], explanation: 'דבק חלש אינו מחזיק חלקים יחד.' },
+  { stem: '{name} חיפש את המשקפיים בכל החדר, אך לא □ אותם.', correct: 'מצא', wrongs: ['ראה', 'שמע', 'הריח'], explanation: 'חיפוש שלא צלח משמעו שלא נמצאו.' },
+  { stem: 'המים בבריכה היו □, ולכן הילדים לא רצו לשחות.', correct: 'קפואים כמעט', wrongs: ['חמימים', 'צלולים', 'רדודים'], explanation: 'מים קרים מדי אינם מתאימים לשחייה.' },
+  { stem: '{name} כתב את התשובה בעיפרון, כדי שיוכל □ אותה.', correct: 'למחוק', wrongs: ['לקרוע', 'לאכול', 'לשבור'], explanation: 'כותבים בעיפרון כדי שאפשר יהיה למחוק.' },
+  { stem: 'הרוח הייתה חזקה, ולכן העלים □ על המדרכה.', correct: 'עפו', wrongs: ['נחו', 'נדבקו', 'גדלו'], explanation: 'רוח חזקה מעיפה עלים.' },
+  { stem: '{name} הלך לרופא כי כאבה לו □.', correct: 'הבטן', wrongs: ['הנעל', 'הכיסא', 'הספר'], explanation: 'הולכים לרופא כשהגוף כואב.' },
+  { stem: 'המכונית נעצרה כי נגמר לה □.', correct: 'הדלק', wrongs: ['הצבע', 'המושב', 'המים'], explanation: 'מכונית נוסעת על דלק, וכשהוא נגמר היא נעצרת.' },
+  { stem: '{name} שם את התיק □, כדי שיהיה קרוב אליו.', correct: 'ליד השולחן', wrongs: ['על הגג', 'בתוך המקרר', 'מתחת למים'], explanation: 'שמים את התיק ליד השולחן כשצריכים אותו קרוב.' },
+  { stem: '{name} אכל את המרק □, כי עדיין היה חם.', correct: 'לאט', wrongs: ['בבת אחת', 'בידיים', 'בלי כפית'], explanation: 'מרק חם אוכלים לאט.' },
+  { stem: 'הילדים □ את הכדור במגרש עד הערב.', correct: 'בעטו', wrongs: ['שתו', 'קראו', 'לבשו'], explanation: 'בועטים בכדור במגרש.' },
+  { stem: '{name} הלך לישון מוקדם כי היה □.', correct: 'עייף', wrongs: ['רעב', 'גבוה', 'לבוש'], explanation: 'הולכים לישון מוקדם כשעייפים.' },
+  { stem: '{name} פתח את הספר ב□ הראשון.', correct: 'בעמוד', wrongs: ['בשיער', 'בכיס', 'בענן'], explanation: 'פותחים ספר בעמוד הראשון.' },
+  { stem: 'הצמח צריך □ כדי לגדול.', correct: 'מים ואור שמש', wrongs: ['ממתקים', 'צעצועים', 'רעש'], explanation: 'צמחים גדלים עם מים ואור שמש.' },
+  { stem: '{name} ניקה את החדר ו□ את החלון.', correct: 'פתח', wrongs: ['שבר', 'צבע בכחול', 'נעל מבחוץ'], explanation: 'מנקים חדר ופותחים חלון לאוורור.' },
+  { stem: '{name} רץ ל□ כדי לתפוס את האוטובוס.', correct: 'התחנה', wrongs: ['המקרר', 'המיטה', 'הארון'], explanation: 'רצים לתחנה כדי לתפוס אוטובוס.' },
+];
+
+const EXTRA_NAMES = ['אבי', 'גיא', 'רון', 'טל', 'עידו', 'שחר', 'ליאור', 'איתן'];
+
+export function generateSentenceExtra(rng: Rng, difficulty: Difficulty): RawQuestion {
+  const frame = rng.pick(EXTRA_SENTENCE_FRAMES);
+  const name = rng.pick([...BOY_NAMES, ...EXTRA_NAMES]);
+  const stem = frame.stem.replace('{name}', name);
+  const opts = makeOpts(rng, frame.correct, frame.wrongs);
+  return {
+    topicId: 'sentences',
+    difficulty,
+    stem,
+    options: opts.options,
+    correctIndex: opts.correctIndex,
+    explanation: frame.explanation,
+    relationLabel: 'השלמת משפט',
+  };
 }

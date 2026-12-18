@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { he } from '../i18n/he';
+import { AGE_GROUPS } from '../config/ages';
 import AvatarPicker from './AvatarPicker';
 import { authErrorText } from './errors';
 import { updateServerProfile } from './providers/email';
@@ -149,8 +150,23 @@ export default function ProfileSetup({ onDone }: ProfileSetupProps) {
                 value={ageGroup}
                 onChange={(e) => setAgeGroup(e.target.value)}
               >
-                <option value="7-8">{he.profile.ageGroup78}</option>
-                <option value="9">{he.profile.ageGroup9}</option>
+                {AGE_GROUPS.map((g) => (
+                  <option key={g} value={g}>
+                    {g === '7-8'
+                      ? he.profile.ageGroup78
+                      : g === '9'
+                        ? he.profile.ageGroup9
+                        : g === '10'
+                          ? he.profile.ageGroup10
+                          : g === '11'
+                            ? he.profile.ageGroup11
+                            : g === '12'
+                              ? he.profile.ageGroup12
+                              : g === '13'
+                                ? he.profile.ageGroup13
+                                : he.profile.ageGroup14}
+                  </option>
+                ))}
               </select>
             </div>
           ) : null}

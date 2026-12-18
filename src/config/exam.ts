@@ -3,7 +3,7 @@
  * Change the target age, grade level and topic list here.
  */
 
-export type TrackId = 'stage-a' | 'stage-b';
+export type TrackId = 'stage-a' | 'stage-b' | 'grades-7-9' | 'grades-7-9-en';
 
 export interface TopicConfig {
   id: TopicId;
@@ -13,7 +13,17 @@ export interface TopicConfig {
   color: string;
 }
 
-export type TopicId = 'reading' | 'arithmetic' | 'verbal' | 'sentences' | 'wordproblems' | 'series' | 'figures' | 'logic';
+export type TopicId =
+  | 'reading'
+  | 'arithmetic'
+  | 'verbal'
+  | 'sentences'
+  | 'wordproblems'
+  | 'series'
+  | 'figures'
+  | 'logic'
+  | 'mechanics'
+  | 'english';
 
 export interface TrackConfig {
   id: TrackId;
@@ -42,6 +52,18 @@ export const examConfig = {
       name: 'חשיבה מתקדמת',
       shortName: 'חשיבה מתקדמת',
       description: 'מבחן הכניסה לחטיבה: אנלוגיות, השלמת משפטים, בעיות מילוליות, סדרות חשבוניות וסדרות צורניות ברמת כיתה ו׳.',
+    },
+    {
+      id: 'grades-7-9',
+      name: 'כניסה לז׳–ט׳',
+      shortName: 'כניסה לז׳–ט׳',
+      description: 'מבנה מבחן הכניסה לכיתות ז׳–ט׳: כמותי, מילולי, צורני ומכניקה, ברמת קושי גבוהה (ללא פרק אנגלית).',
+    },
+    {
+      id: 'grades-7-9-en',
+      name: 'כניסה לז׳–ט׳ עם אנגלית',
+      shortName: 'כניסה לז׳–ט׳ עם אנגלית',
+      description: 'מבנה מבחן הכניסה לכיתות ח׳–ט׳ כולל פרק אנגלית: קריאת משפטים קצרים ובחירת משמעות.',
     },
   ] as TrackConfig[],
 
@@ -102,6 +124,20 @@ export const examConfig = {
       icon: '🧠',
       color: 'var(--topic-logic)',
     },
+    {
+      id: 'mechanics',
+      name: 'מכניקה',
+      description: 'מנופים, כוחות וכלים: איזו אפשרות עובדת טוב יותר, ומה קורה למערכת.',
+      icon: '⚖️',
+      color: 'var(--topic-mechanics)',
+    },
+    {
+      id: 'english',
+      name: 'אנגלית',
+      description: 'קריאת משפטים קצרים באנגלית ובחירת המשמעות הנכונה (מכיתה ח׳ ומעלה).',
+      icon: '🔤',
+      color: 'var(--topic-english)',
+    },
   ] as TopicConfig[],
 
   /** Composition of a full exam per track (question counts). */
@@ -117,12 +153,56 @@ export const examConfig = {
       { topicId: 'series' as TopicId, count: 20 },
       { topicId: 'figures' as TopicId, count: 20 },
     ],
+    // §31.2 grades 7–9 structure (chapter labels only, original items):
+    // quantitative, verbal, figural, mechanical. English only aged 14+.
+    'grades-7-9': [
+      { topicId: 'arithmetic' as TopicId, count: 15 },
+      { topicId: 'wordproblems' as TopicId, count: 15 },
+      { topicId: 'series' as TopicId, count: 10 },
+      { topicId: 'verbal' as TopicId, count: 12 },
+      { topicId: 'sentences' as TopicId, count: 10 },
+      { topicId: 'logic' as TopicId, count: 8 },
+      { topicId: 'figures' as TopicId, count: 20 },
+      { topicId: 'mechanics' as TopicId, count: 10 },
+    ],
+    'grades-7-9-en': [
+      { topicId: 'arithmetic' as TopicId, count: 12 },
+      { topicId: 'wordproblems' as TopicId, count: 12 },
+      { topicId: 'series' as TopicId, count: 8 },
+      { topicId: 'verbal' as TopicId, count: 10 },
+      { topicId: 'sentences' as TopicId, count: 8 },
+      { topicId: 'logic' as TopicId, count: 6 },
+      { topicId: 'figures' as TopicId, count: 16 },
+      { topicId: 'mechanics' as TopicId, count: 8 },
+      { topicId: 'english' as TopicId, count: 20 },
+    ],
   } satisfies Record<TrackId, { topicId: TopicId; count: number }[]>,
 
   /** Chapters used when building review sheets, per track. */
   trackChapters: {
     'stage-a': ['reading', 'arithmetic'] as TopicId[],
     'stage-b': ['verbal', 'sentences', 'wordproblems', 'series', 'figures'] as TopicId[],
+    'grades-7-9': [
+      'arithmetic',
+      'wordproblems',
+      'series',
+      'verbal',
+      'sentences',
+      'logic',
+      'figures',
+      'mechanics',
+    ] as TopicId[],
+    'grades-7-9-en': [
+      'arithmetic',
+      'wordproblems',
+      'series',
+      'verbal',
+      'sentences',
+      'logic',
+      'figures',
+      'mechanics',
+      'english',
+    ] as TopicId[],
   } satisfies Record<TrackId, TopicId[]>,
 
   levels: [

@@ -7,10 +7,12 @@ const TOPIC_DOMAIN: Record<TopicId, DomainId> = {
   arithmetic: 'quantitative',
   wordproblems: 'quantitative',
   series: 'quantitative',
+  mechanics: 'quantitative',
   verbal: 'verbal',
   sentences: 'verbal',
   logic: 'verbal',
   reading: 'verbal',
+  english: 'verbal',
   figures: 'figural',
 };
 

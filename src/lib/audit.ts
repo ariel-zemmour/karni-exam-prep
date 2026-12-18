@@ -226,6 +226,9 @@ export function auditQuestion(question: Question, passage?: Passage): AuditOutco
     problems.push(
       `underspecified: the conditions admit ${result.possibleValues?.length ?? result.validIndices.length} answers (${(result.possibleValues ?? []).join(', ')})`,
     );
+    if (result.suggestion) {
+      problems.push(`הצעה לתיקון: ${result.suggestion}`);
+    }
   } else if (result.validIndices.length === 0) {
     verdict = 'CONTRADICTORY';
     problems.push('solver found no valid option (conditions have no solution among the options)');

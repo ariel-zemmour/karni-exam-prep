@@ -24,6 +24,9 @@ import ruStrings from '../src/i18n/ru';
 import { domainOfTopic } from '../src/lib/domains';
 import { levelForAverage, levelForScore } from '../src/config/difficulty';
 import { quizAverageScore, scoreQuestion } from '../src/lib/difficulty';
+import { containsDisallowedLatin } from '../src/lib/latinText';
+import { AGE_GROUPS, AGE_MAPPINGS } from '../src/config/ages';
+import { flaggedQuestionIds } from '../src/data/content';
 import { buildTimeline } from '../src/lib/videoTimeline';
 
 const errors: string[] = [];
@@ -114,9 +117,6 @@ for (const quiz of quizzes) {
     if (quiz.questionIds.length < 12 || quiz.questionIds.length > 15) {
       errors.push(`Sheet ${quiz.id} has ${quiz.questionIds.length} questions, expected 12-15`);
     }
-    if (!quiz.id.startsWith('sheet-combined')) {
-      errors.push(`Review sheet ${quiz.id} is not a combined multi-topic sheet`);
-    }
     const domainCounts: Record<string, number> = {
       quantitative: 0,
       verbal: 0,
@@ -131,14 +131,18 @@ for (const quiz of quizzes) {
         `Sheet ${quiz.id} must contain all 3 domains, got quant=${domainCounts.quantitative} verbal=${domainCounts.verbal} figural=${domainCounts.figural}`,
       );
     }
-    if (domainCounts.quantitative < 5 || domainCounts.quantitative > 6) {
-      errors.push(`Sheet ${quiz.id} quantitative count ${domainCounts.quantitative} outside 5-6`);
-    }
-    if (domainCounts.verbal < 5 || domainCounts.verbal > 6) {
-      errors.push(`Sheet ${quiz.id} verbal count ${domainCounts.verbal} outside 5-6`);
-    }
-    if (domainCounts.figural < 2 || domainCounts.figural > 3) {
-      errors.push(`Sheet ${quiz.id} figural count ${domainCounts.figural} outside 2-3`);
+    // §31 adds age-mapped sheet pools (stage-a / grades-7-9 / grades-7-9-en);
+    // the tight §6 domain bands apply to the original combined sheets.
+    if (quiz.id.startsWith('sheet-combined')) {
+      if (domainCounts.quantitative < 5 || domainCounts.quantitative > 6) {
+        errors.push(`Sheet ${quiz.id} quantitative count ${domainCounts.quantitative} outside 5-6`);
+      }
+      if (domainCounts.verbal < 5 || domainCounts.verbal > 6) {
+        errors.push(`Sheet ${quiz.id} verbal count ${domainCounts.verbal} outside 5-6`);
+      }
+      if (domainCounts.figural < 2 || domainCounts.figural > 3) {
+        errors.push(`Sheet ${quiz.id} figural count ${domainCounts.figural} outside 2-3`);
+      }
     }
   }
 }
@@ -191,10 +195,19 @@ for (const p of passages) {
   checkNoLatin(p.text, `passage ${p.id} text`);
 }
 for (const q of questions) {
-  checkNoLatin(q.stem, `question ${q.id} stem`);
-  checkNoLatin(q.explanation, `question ${q.id} explanation`);
+  // §31.4: English-chapter items are exempt; single-letter math
+  // variables are allowed; any other Latin in Hebrew exam text fails.
+  if (q.topicId === 'english') continue;
+  if (containsDisallowedLatin(q.stem)) {
+    errors.push(`Latin letters in question ${q.id} stem: ${q.stem.slice(0, 80)}`);
+  }
+  if (containsDisallowedLatin(q.explanation)) {
+    errors.push(`Latin letters in question ${q.id} explanation: ${q.explanation.slice(0, 80)}`);
+  }
   for (const opt of q.options) {
-    if (opt.text) checkNoLatin(opt.text, `question ${q.id} option`);
+    if (opt.text && containsDisallowedLatin(opt.text)) {
+      errors.push(`Latin letters in question ${q.id} option: ${opt.text.slice(0, 80)}`);
+    }
   }
 }
 for (const quiz of quizzes) {
@@ -1152,6 +1165,68 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   scanValues(ruStrings, 'ru');
   scanValues(frStrings, 'fr');
   scanValues(esStrings, 'es');
+}
+
+// --- §31 ages 9–14, exam-aligned chapters, corrected Latin rule, no deletion ---
+{
+  const expectedAges = ['7-8', '9', '10', '11', '12', '13', '14'];
+  if (JSON.stringify(AGE_GROUPS) !== JSON.stringify(expectedAges)) {
+    errors.push(`§31: age dropdown values must be exactly ${expectedAges.join(', ')}`);
+  }
+  for (const mapping of AGE_MAPPINGS) {
+    const sheets = quizzes.filter(
+      (q) => q.kind === 'review' && mapping.tracks.includes(q.track),
+    );
+    const exams = quizzes.filter((q) => q.kind === 'exam' && mapping.tracks.includes(q.track));
+    if (sheets.length < 15) {
+      errors.push(`§31: age ${mapping.ageGroup} has ${sheets.length} mapped review sheets (need ≥15)`);
+    }
+    if (exams.length < 3) {
+      errors.push(`§31: age ${mapping.ageGroup} has ${exams.length} mapped exams (need ≥3)`);
+    }
+    for (const exam of exams) {
+      if (exam.questionIds.length !== 100) {
+        errors.push(`§31: exam ${exam.id} (age ${mapping.ageGroup}) has ${exam.questionIds.length} questions, expected 100`);
+      }
+    }
+    const hasEnglish = mapping.chapters.includes('english');
+    if (hasEnglish !== mapping.includeEnglish) {
+      errors.push(`§31: age ${mapping.ageGroup} chapters/includeEnglish mismatch`);
+    }
+  }
+  // English chapter only in the age-14 track (§31.2/§31.4).
+  for (const quiz of quizzes) {
+    const hasEnglishQ = quiz.questionIds.some(
+      (id) => questionById.get(id)?.topicId === 'english',
+    );
+    if (hasEnglishQ && quiz.track !== 'grades-7-9-en') {
+      errors.push(`§31: English items appear in ${quiz.id} (track ${quiz.track}); English is grade 8+ only`);
+    }
+    if (quiz.track === 'grades-7-9-en' && !hasEnglishQ) {
+      errors.push(`§31: ${quiz.id} is in the English track but contains no English items`);
+    }
+  }
+  // §31.5: nothing is ever deleted by the audit/validator — flagged
+  // questions stay in the bank, and the audit script guards the count.
+  for (const flaggedId of flaggedQuestionIds) {
+    if (!questionById.has(flaggedId)) {
+      errors.push(`§31: flagged question ${flaggedId} was deleted from the bank`);
+    }
+  }
+  const auditScriptText = readFileSync(join(process.cwd(), 'scripts', 'auditAnswers.ts'), 'utf8');
+  if (!auditScriptText.includes('sourceCountBefore')) {
+    errors.push('§31: answer audit must keep its no-deletion count guard');
+  }
+  // Video worked examples follow the same §31.4 rule.
+  for (const { videoId, question } of videoWorkedQuestions) {
+    if (question.topicId === 'english') continue;
+    if (
+      containsDisallowedLatin(question.stem) ||
+      containsDisallowedLatin(question.explanation)
+    ) {
+      errors.push(`§31: disallowed Latin in worked question of video ${videoId}`);
+    }
+  }
 }
 
 // --- §30 production addresses: one allowed literal, no suppressed build warnings ---

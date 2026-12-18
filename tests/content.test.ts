@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { passages, questionById, questions, quizzes } from '../src/data/content';
 import { domainOfTopic } from '../src/lib/domains';
+import { containsDisallowedLatin } from '../src/lib/latinText';
 import {
   generateAnalogy,
   generateArithmetic,
@@ -32,14 +33,15 @@ describe('content bundle', () => {
       expect(inTier.length).toBeGreaterThanOrEqual(6);
     }
     for (const sheet of sheets) {
-      expect(sheet.id.startsWith('sheet-combined-')).toBe(true);
-      expect(sheet.title).toContain('דף חזרה');
       expect(sheet.questionIds.length).toBeGreaterThanOrEqual(12);
       expect(sheet.questionIds.length).toBeLessThanOrEqual(15);
       const domains = new Set(sheet.topicIds.map((t) => domainOfTopic(t)));
       expect(domains.has('quantitative')).toBe(true);
       expect(domains.has('verbal')).toBe(true);
       expect(domains.has('figural')).toBe(true);
+      // §31: tight domain bands apply to the original combined sheets.
+      if (!sheet.id.startsWith('sheet-combined-')) continue;
+      expect(sheet.title).toContain('דף חזרה');
       const counts = { quantitative: 0, verbal: 0, figural: 0 };
       for (const topicId of sheet.topicIds) {
         const count = sheet.questionIds.filter(
@@ -62,17 +64,23 @@ describe('content bundle', () => {
     for (const exam of exams) expect(exam.questionIds.length).toBe(100);
   });
 
-  it('every question has 4 options and no Latin letters', () => {
+  it('every question has 4 options and no disallowed Latin letters (§31.4)', () => {
     for (const q of questions) {
       expect(q.options.length).toBe(4);
       expect(q.correctIndex).toBeGreaterThanOrEqual(0);
       expect(q.correctIndex).toBeLessThanOrEqual(3);
       expect(q.stem.trim().length).toBeGreaterThan(0);
       expect(q.explanation.trim().length).toBeGreaterThan(0);
-      expect(latin.test(q.stem)).toBe(false);
-      expect(latin.test(q.explanation)).toBe(false);
+      // §31.4: English-chapter items exempt; single-letter math
+      // variables allowed; any other Latin fails.
+      if (q.topicId !== 'english') {
+        expect(containsDisallowedLatin(q.stem)).toBe(false);
+        expect(containsDisallowedLatin(q.explanation)).toBe(false);
+      }
       for (const option of q.options) {
-        if (option.text) expect(latin.test(option.text)).toBe(false);
+        if (option.text && q.topicId !== 'english') {
+          expect(containsDisallowedLatin(option.text)).toBe(false);
+        }
       }
     }
     for (const p of passages) {

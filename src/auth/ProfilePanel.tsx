@@ -3,6 +3,7 @@ import Modal from '../components/Modal';
 import { he } from '../i18n/he';
 import { getSummary } from '../lib/storage';
 import AvatarPicker from './AvatarPicker';
+import { AGE_GROUPS } from '../config/ages';
 import { avatarById } from './avatars';
 import { authErrorText } from './errors';
 import {
@@ -364,8 +365,23 @@ export default function ProfilePanel({ open, onClose, onSignedOut }: ProfilePane
                         value={draftAgeGroup}
                         onChange={(e) => setDraftAgeGroup(e.target.value)}
                       >
-                        <option value="7-8">{he.profile.ageGroup78}</option>
-                        <option value="9">{he.profile.ageGroup9}</option>
+                        {AGE_GROUPS.map((g) => (
+                          <option key={g} value={g}>
+                            {g === '7-8'
+                              ? he.profile.ageGroup78
+                              : g === '9'
+                                ? he.profile.ageGroup9
+                                : g === '10'
+                                  ? he.profile.ageGroup10
+                                  : g === '11'
+                                    ? he.profile.ageGroup11
+                                    : g === '12'
+                                      ? he.profile.ageGroup12
+                                      : g === '13'
+                                        ? he.profile.ageGroup13
+                                        : he.profile.ageGroup14}
+                          </option>
+                        ))}
                       </select>
                     ) : null}{' '}
                     <button type="button" className="chip-button small-chip" onClick={() => void saveRole()}>

@@ -459,8 +459,31 @@ Run `npm run validate` after any content change.
   follow the general Karni chapter structure for this age group.
 - Hand passages are reserved for exams (6) and anchor reading sheets (2);
   generated passages fill the remaining reading volume.
-- Progress is stored only in the browser (`localStorage`); there is no
-  backend, login, or network request at runtime.
+- Progress is stored in the browser (`localStorage`) and, when signed
+  in, synced to the account server (§23/§29); the site also works
+  fully offline while signed out.
+- §31 age mapping (default, pending owner approval) — dropdown values
+  are exactly `7-8, 9, 10, 11, 12, 13, 14` (`src/config/ages.ts`):
+  - `7-8`: track stage A (reading + arithmetic), difficulty 1.
+  - `9`: stage A plus stage B verbal/figural chapters, difficulty 1.
+  - `10`–`11`: track stage B (`שלב ב'`), difficulties 1–2, all §31.2
+    chapters except English.
+  - `12`–`13`: track `כניסה לז׳–ט׳`, difficulties 2–3, all §31.2 chapters
+    except English.
+  - `14`: track `כניסה לז׳–ט׳ עם אנגלית`, difficulty 3, including the
+    English chapter (the only age group with English items).
+  Every age group maps to at least 15 review sheets and 3 exams of
+  exactly 100 questions (enforced by the validator).
+- §31.2 structure source: content for ages 9–14 follows the chapter
+  structure of the Karni grades 7–9 sample (quantitative, verbal,
+  figural, mechanical reasoning, English for grade 8+) in structure
+  only; every item is original.
+- Lev institute (מכון לב) admission: the stated purpose of the older
+  content is admission to the Lev institute, but no Lev syllabus,
+  dates, scoring, or rules are implemented here. They will be added
+  only from an official source the owner provides (sample, syllabus,
+  or institute description); until then the Karni grades 7–9
+  structure above is used and listed here as the working assumption.
 
 ## Sources
 

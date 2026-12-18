@@ -6,6 +6,7 @@ import {
   WORD_CATEGORIES,
 } from './generators';
 import type { FigureCell, FigureSpec, Passage, Question, Shape, ShapeKind } from '../types';
+import { lookupEnglish } from './englishBank';
 
 /**
  * Independent answer solvers (§18). Every solver recomputes the correct
@@ -289,6 +290,8 @@ export interface SolverResult {
   /** §25: the stem's conditions admit more than one asked value. */
   underspecified?: boolean;
   possibleValues?: string[];
+  /** §31.5: suggested repair shown in the repair queue. */
+  suggestion?: string;
 }
 
 // ------------------------------------------------------------------- figures
@@ -1902,6 +1905,115 @@ export function solveVerbal(question: Question): SolverResult | null {
   return null;
 }
 
+/** §31 variable equations: one/two unknowns, sum/difference/product conditions. */
+export function solveVariables(question: Question): SolverResult | null {
+  const stem = question.stem;
+  if (!/[A-Za-z]/.test(stem)) return null;
+  const numericIndexOf = (value: number): number[] => {
+    const out: number[] = [];
+    question.options.forEach((option, index) => {
+      if (option.text === undefined) return;
+      const parsed = Number.parseFloat(option.text.trim());
+      if (Number.isFinite(parsed) && parsed === value) out.push(index);
+    });
+    return out;
+  };
+  const resultFor = (value: number): SolverResult => ({
+    solver: 'variables',
+    validIndices: numericIndexOf(value),
+    expectedFraction: new Fraction(value, 1),
+  });
+
+  const sumMatch =
+    stem.match(/([A-Za-z])\s*\+\s*([A-Za-z])\s*=\s*(\d+)/) ??
+    stem.match(/סכום ([A-Za-z]) ו[־-]([A-Za-z]) הוא (\d+)/);
+  const askedMatch = stem.match(/מה הערך של ([A-Za-z])\?/);
+  const diffMatch = stem.match(/([A-Za-z])\s*[−-]\s*([A-Za-z])\s*=\s*(-?\d+)/);
+  const prodMatch = stem.match(/מכפלתם היא (\d+)/);
+
+  if (sumMatch) {
+    const [, v1, v2, sumRaw] = sumMatch;
+    const sum = Number(sumRaw);
+    // Stems with additional equations in other phrasings belong to the
+    // general arithmetic solver family — don't claim them here.
+    const equalsCount = (stem.match(/=/g) ?? []).length;
+    if (equalsCount > 1 && !diffMatch && !prodMatch) return null;
+    if (prodMatch) {
+      const product = Number(prodMatch[1]);
+      const disc = sum * sum - 4 * product;
+      const root = Math.sqrt(disc);
+      if (disc < 0 || !Number.isInteger(root) || (sum - root) % 2 !== 0) {
+        return { solver: 'variables', validIndices: [] };
+      }
+      const smaller = (sum - root) / 2;
+      const larger = (sum + root) / 2;
+      if (/הקטן מביניהם/.test(stem)) return resultFor(smaller);
+      if (smaller === larger) return resultFor(smaller);
+      return {
+        solver: 'variables',
+        validIndices: [],
+        underspecified: true,
+        possibleValues: [`${v1}=${smaller}, ${v2}=${larger}`, `${v1}=${larger}, ${v2}=${smaller}`],
+        suggestion: `שאלו על הערך הקטן מביניהם, או הוסיפו תנאי הקובע איזה מהמספרים הוא ${v1}.`,
+      };
+    }
+    if (diffMatch) {
+      const diff = Number(diffMatch[3]);
+      const value = (sum + diff) / 2;
+      if (!Number.isInteger(value)) return { solver: 'variables', validIndices: [] };
+      return resultFor(value);
+    }
+    // One equation, two unknowns → UNDERSPECIFIED (§31.5). Never deleted.
+    const samples = [1, 2, 3]
+      .filter((k) => sum - k >= 1)
+      .map((k) => `${v1}=${k}, ${v2}=${sum - k}`);
+    return {
+      solver: 'variables',
+      validIndices: [],
+      underspecified: true,
+      possibleValues: samples.length > 0 ? samples : [`${v1}=1, ${v2}=${sum - 1}`],
+      suggestion: `הוסיפו משוואה שנייה, למשל ${v1} − ${v2} = 2, כדי לקבוע את ${v1} באופן יחיד.`,
+    };
+  }
+
+  const singleMatch = stem.match(/([A-Za-z])\s*\+\s*(\d+)\s*=\s*(\d+)/);
+  if (singleMatch) {
+    return resultFor(Number(singleMatch[3]) - Number(singleMatch[2]));
+  }
+  void askedMatch;
+  return null;
+}
+
+/** §31 mechanics: lever torque comparison from the stem numbers. */
+export function solveMechanics(question: Question): SolverResult | null {
+  const match = question.stem.match(
+    /משא של (\d+) ק״ג במרחק (\d+) מטר מהציר, ובצד ימין משא של (\d+) ק״ג במרחק (\d+) מטר/,
+  );
+  if (!match) return null;
+  const left = Number(match[1]) * Number(match[2]);
+  const right = Number(match[3]) * Number(match[4]);
+  const expectedName =
+    left > right ? 'צד שמאל ירד' : right > left ? 'צד ימין ירד' : 'שני הצדדים יישארו מאוזנים';
+  const validIndices: number[] = [];
+  question.options.forEach((option, index) => {
+    if (option.text === expectedName) validIndices.push(index);
+  });
+  return { solver: 'mechanics', validIndices, expectedName };
+}
+
+/** §31 English chapter: look the sentence up in the shared bank. */
+export function solveEnglish(question: Question): SolverResult | null {
+  const quoted = question.stem.match(/"([^"]+)"/);
+  if (!quoted) return null;
+  const expectedName = lookupEnglish(quoted[1]);
+  if (!expectedName) return { solver: 'english', validIndices: [] };
+  const validIndices: number[] = [];
+  question.options.forEach((option, index) => {
+    if (option.text === expectedName) validIndices.push(index);
+  });
+  return { solver: 'english', validIndices, expectedName };
+}
+
 export function solveQuestion(question: Question, passage?: Passage): SolverResult | null {
   void passage;
   switch (question.topicId) {
@@ -1910,13 +2022,17 @@ export function solveQuestion(question: Question, passage?: Passage): SolverResu
     case 'series':
       return solveSeries(question);
     case 'arithmetic':
-      return solveArithmetic(question);
+      return solveVariables(question) ?? solveArithmetic(question);
     case 'wordproblems':
       return solveWordProblem(question);
     case 'logic':
       return solveLogic(question);
     case 'verbal':
       return solveVerbal(question);
+    case 'mechanics':
+      return solveMechanics(question);
+    case 'english':
+      return solveEnglish(question);
     default:
       return null;
   }

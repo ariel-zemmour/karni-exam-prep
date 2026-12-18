@@ -2,16 +2,23 @@ import { examConfig } from '../config/exam';
 import type { TrackId, TopicId } from '../config/exam';
 import {
   generateArithmetic,
+  generateEnglish,
   generateFigureQuestion,
   generateLogic,
+  generateMechanics,
   generateSeries,
+  generateVariables,
   generateVerbal,
   generateWordProblem,
 } from '../lib/generators';
 import type { RawQuestion } from '../lib/generators';
 import { makeRng } from '../lib/rng';
 import type { Rng } from '../lib/rng';
-import { generateReadingPassage, generateSentence } from '../lib/textGenerators';
+import {
+  generateReadingPassage,
+  generateSentence,
+  generateSentenceExtra,
+} from '../lib/textGenerators';
 import { auditQuestion } from '../lib/audit';
 import { levelForAverage } from '../config/difficulty';
 import { scoreQuestion } from '../lib/difficulty';
@@ -68,6 +75,10 @@ function generateForTopic(rng: Rng, topicId: TopicId, difficulty: Difficulty): R
       return generateSentence(rng, difficulty);
     case 'logic':
       return generateLogic(rng, difficulty);
+    case 'mechanics':
+      return generateMechanics(rng, difficulty);
+    case 'english':
+      return generateEnglish(rng, difficulty);
     case 'reading':
       // Reading questions are added via passages (hand stories / generated passages).
       return generateArithmetic(rng, difficulty);
@@ -349,6 +360,134 @@ export function buildContent(): {
       estimatedMinutes: level === 1 ? 12 : level === 2 ? 15 : 18,
       segments,
     });
+  }
+
+  // ---- §31 age-mapped pools (appended after the original generation so
+  // the existing question sequence/ids are unchanged) ----
+  const planRising23 = (count: number): Difficulty[] =>
+    Array.from({ length: count }, (_, i) => (count === 0 || i / count < 0.35 ? 2 : 3) as Difficulty);
+  const filled = (d: Difficulty, count: number): Difficulty[] => Array.from({ length: count }, () => d);
+  // §31 pools use the extra sentence frames (the original pool is
+  // exhausted); everything else reuses the standard generators.
+  const genSentencesExtra = (plan: Difficulty[], track: TrackId): Question[] =>
+    plan.map((d) => {
+      for (let attempt = 0; attempt < 2000; attempt += 1) {
+        const accepted = accept(generateSentenceExtra(rng, d), track, undefined);
+        if (accepted) return accepted;
+      }
+      throw new Error('Could not generate a unique extra sentence question');
+    });
+  // §31 arithmetic segments mix the standard generator with variable
+  // equations (generateVariables), keeping the shared generateArithmetic
+  // sequence — and therefore the pre-existing bank — untouched.
+  const genArithmetic31 = (plan: Difficulty[], track: TrackId): Question[] =>
+    plan.map((d, index) => {
+      // Every third arithmetic item is a variable equation (deterministic
+      // mix, so variable items are guaranteed present in each segment).
+      if (index % 3 === 0) {
+        for (let attempt = 0; attempt < 2000; attempt += 1) {
+          const accepted = accept(generateVariables(rng, d), track, undefined);
+          if (accepted) return accepted;
+        }
+        throw new Error('Could not generate a unique variable equation');
+      }
+      return genOne('arithmetic', d, track);
+    });
+
+  // Stage A sheets (ages 7–8, and part of age 9): reading + arithmetic.
+  for (let i = 1; i <= 15; i += 1) {
+    addQuiz({
+      id: `sheet-stage-a-${i}`,
+      kind: 'review',
+      track: 'stage-a',
+      title: `דף תרגול א ${i}`,
+      description: 'הבנת הנקרא וחשבון לכיתות ב׳–ג׳.',
+      level: 1,
+      estimatedMinutes: 12,
+      segments: [
+        addGeneratedPassage(1, 'stage-a'),
+        { topicId: 'arithmetic', questions: genArithmetic31(filled(1, 6), 'stage-a') },
+        { topicId: 'figures', questions: genByPlan('figures', filled(1, 4), 'stage-a') },
+      ],
+    });
+  }
+
+  // Grades 7–9 sheets (ages 12–13): quant + verbal + figural + mechanical.
+  for (let i = 1; i <= 15; i += 1) {
+    addQuiz({
+      id: `sheet-g79-${i}`,
+      kind: 'review',
+      track: 'grades-7-9',
+      title: `דף כניסה לז׳–ט׳ ${i}`,
+      description: 'תרגול במבנה מבחן הכניסה לכיתות ז׳–ט׳: כמותי, מילולי, צורני ומכניקה.',
+      level: 3,
+      estimatedMinutes: 18,
+      segments: [
+        { topicId: 'arithmetic', questions: genArithmetic31(planForLevel(rng, 3, 3), 'grades-7-9') },
+        { topicId: 'wordproblems', questions: genByPlan('wordproblems', planForLevel(rng, 3, 2), 'grades-7-9') },
+        { topicId: 'mechanics', questions: genByPlan('mechanics', filled(3, 1), 'grades-7-9') },
+        { topicId: 'verbal', questions: genByPlan('verbal', planForLevel(rng, 3, 2), 'grades-7-9') },
+        { topicId: 'sentences', questions: genSentencesExtra(planForLevel(rng, 3, 3), 'grades-7-9') },
+        { topicId: 'logic', questions: genByPlan('logic', planForLevel(rng, 3, 1), 'grades-7-9') },
+        { topicId: 'figures', questions: genByPlan('figures', planForLevel(rng, 3, 3), 'grades-7-9') },
+      ],
+    });
+  }
+
+  // Grades 7–9 with English sheets (age 14).
+  for (let i = 1; i <= 15; i += 1) {
+    addQuiz({
+      id: `sheet-g79-en-${i}`,
+      kind: 'review',
+      track: 'grades-7-9-en',
+      title: `דף כניסה לז׳–ט׳ עם אנגלית ${i}`,
+      description: 'תרגול במבנה מבחן הכניסה לכיתות ח׳–ט׳, כולל פרק אנגלית.',
+      level: 3,
+      estimatedMinutes: 18,
+      segments: [
+        { topicId: 'arithmetic', questions: genArithmetic31(filled(3, 2), 'grades-7-9-en') },
+        { topicId: 'wordproblems', questions: genByPlan('wordproblems', filled(3, 2), 'grades-7-9-en') },
+        { topicId: 'series', questions: genByPlan('series', filled(3, 1), 'grades-7-9-en') },
+        { topicId: 'mechanics', questions: genByPlan('mechanics', filled(3, 1), 'grades-7-9-en') },
+        { topicId: 'verbal', questions: genByPlan('verbal', filled(3, 2), 'grades-7-9-en') },
+        { topicId: 'sentences', questions: genSentencesExtra(filled(3, 2), 'grades-7-9-en') },
+        { topicId: 'logic', questions: genByPlan('logic', filled(3, 1), 'grades-7-9-en') },
+        { topicId: 'figures', questions: genByPlan('figures', filled(3, 3), 'grades-7-9-en') },
+        { topicId: 'english', questions: genByPlan('english', filled(3, 1), 'grades-7-9-en') },
+      ],
+    });
+  }
+
+  // Grades 7–9 exams (ages 12–13) and with-English exams (age 14):
+  // exactly 100 questions, chapter order from examConfig (§7/§31.3).
+  for (const trackId of ['grades-7-9', 'grades-7-9-en'] as const) {
+    for (let exam = 1; exam <= 3; exam += 1) {
+      const segments = examConfig.examComposition[trackId].map((entry) => {
+        const plan = planRising23(entry.count);
+        return {
+          topicId: entry.topicId,
+          questions:
+            entry.topicId === 'sentences'
+              ? genSentencesExtra(plan, trackId)
+              : entry.topicId === 'arithmetic'
+                ? genArithmetic31(plan, trackId)
+                : genByPlan(entry.topicId, plan, trackId),
+        };
+      });
+      addQuiz({
+        id: trackId === 'grades-7-9' ? `exam-g79-${exam}` : `exam-g79-en-${exam}`,
+        kind: 'exam',
+        track: trackId,
+        title:
+          trackId === 'grades-7-9'
+            ? `מבחן כניסה לז׳–ט׳ ${exam}`
+            : `מבחן כניסה לז׳–ט׳ עם אנגלית ${exam}`,
+        description: 'הדמיית מבחן הכניסה לכיתות ז׳–ט׳ במבנה הפרקים הרשמי.',
+        estimatedMinutes: examConfig.defaultExamMinutes,
+        timeLimitMinutes: examConfig.defaultExamMinutes,
+        segments,
+      });
+    }
   }
 
   // ---- Global correctIndex rebalance: cycle target positions 0,1,2,3 ----

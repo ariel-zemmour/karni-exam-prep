@@ -184,7 +184,8 @@ test('review page shows combined sheets without topic filters and domain badges'
   page,
 }) => {
   await page.goto('/#/review');
-  await expect(page.locator('.quiz-card')).toHaveCount(18);
+  await expect(page.locator('.quiz-card').first()).toBeVisible();
+  expect(await page.locator('.quiz-card').count()).toBeGreaterThanOrEqual(18);
   await expect(page.locator('.quiz-card').first()).toContainText('דף חזרה 1');
   await expect(page.locator('.quiz-card').first()).toContainText('שאלות משולבות');
   await expect(page.locator('body')).not.toContainText('סינון לפי נושא');
@@ -344,8 +345,9 @@ test('sheet labels match computed difficulty levels; quarter question not presen
   const levelNames: Record<number, string> = { 1: 'קל', 2: 'בינוני', 3: 'מאתגר' };
 
   await page.goto('/#/review');
-  await expect(page.locator('.quiz-card')).toHaveCount(18);
-  for (const quiz of quizzes.filter((q) => q.kind === 'review')) {
+  const reviewQuizzes = quizzes.filter((q) => q.kind === 'review');
+  await expect(page.locator('.quiz-card')).toHaveCount(reviewQuizzes.length);
+  for (const quiz of reviewQuizzes) {
     const computed = quizComputedLevel(quiz, questionById, passageById);
     expect(quiz.level).toBe(computed);
     const card = page.locator('.quiz-card', { hasText: quiz.title }).first();
@@ -367,6 +369,74 @@ test('sheet labels match computed difficulty levels; quarter question not presen
     .locator('.question-stem')
     .innerText();
   expect(firstStem).not.toContain('רבע מ־104');
+});
+
+test('age 14 child profile: English exam items and math variables render, interface Hebrew only (§31)', async ({
+  page,
+}) => {
+  const email = `e2e-age14-${Date.now()}@test.local`;
+  const password = 'e2e password 9';
+  await page.goto('/');
+  await page.getByRole('button', { name: 'פרופיל' }).click();
+  await page.getByRole('button', { name: /יצירת חשבון עם אימייל/ }).click();
+  await page.getByLabel('אימייל', { exact: true }).fill(email);
+  await page.getByLabel('סיסמה', { exact: true }).fill(password);
+  await page.getByLabel('אימות סיסמה').fill(password);
+  await page.getByRole('button', { name: 'יצירת חשבון' }).click();
+  await expect(page.getByText('שלחנו לך מייל לאישור')).toBeVisible();
+  const outbox = JSON.parse(readFileSync('test-results/api-outbox.json', 'utf8')) as {
+    to: string;
+    kind: string;
+    token: string;
+  }[];
+  const entry = [...outbox].reverse().find((e) => e.to === email && e.kind === 'verify');
+  expect(entry).toBeTruthy();
+  await page.goto(`/#/auth/confirm?token=${entry?.token}`);
+  await expect(page.getByText('האימייל אושר בהצלחה')).toBeVisible();
+  await page.getByRole('button', { name: 'פרופיל' }).click();
+  await expect(page.getByRole('dialog', { name: 'השלמת הפרופיל' })).toBeVisible();
+  await page.getByLabel('שם', { exact: true }).fill('דנה');
+  await page.getByRole('button', { name: 'הבא', exact: true }).click();
+  await page.locator('.avatar-option').nth(4).click();
+  await page.getByRole('button', { name: 'הבא', exact: true }).click();
+  await page.getByRole('radio', { name: 'ילד/ה' }).click();
+  await page.getByLabel('קבוצת גיל').selectOption('14');
+  await page.getByRole('button', { name: 'שמירת הפרופיל' }).click();
+  await expect(page.getByRole('dialog', { name: 'דנה' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // Open the age-14 (with-English) exam: exactly 100 items in the navigator.
+  await page.goto('/#/exams/exam-g79-en-1/computer');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await expect(page.locator('.navigator button')).toHaveCount(100);
+
+  // Scan every page: English items and math-variable items both render.
+  let sawEnglish = false;
+  let sawVariable = false;
+  for (let p = 1; p <= 100; p += 10) {
+    await page.evaluate((n) => {
+      const btn = [...document.querySelectorAll('.navigator button')].find(
+        (b) => b.textContent?.trim() === String(n),
+      );
+      (btn as HTMLButtonElement | undefined)?.click();
+    }, p);
+    await page.waitForTimeout(150);
+    const stems = await page
+      .locator('.question-card .question-stem')
+      .allInnerTexts();
+    for (const stem of stems) {
+      if (/[A-Za-z]{2,}/.test(stem)) sawEnglish = true;
+      if (/[A-Za-z]\s*\+\s*[A-Za-z]\s*=|מה הערך של [A-Za-z]/.test(stem)) sawVariable = true;
+    }
+  }
+  expect(sawEnglish).toBe(true);
+  expect(sawVariable).toBe(true);
+
+  // The interface chrome stays Hebrew-only (sidebar has no Latin).
+  const sidebarText = await page.locator('aside').first().innerText();
+  expect(sidebarText).not.toMatch(/[A-Za-z]/);
+  const bodyText = await page.locator('body').innerText();
+  expect(bodyText).toContain('מבחן כניסה');
 });
 
 test('level map and race: runner moves, stars save, next level unlocks', async ({ page }) => {
