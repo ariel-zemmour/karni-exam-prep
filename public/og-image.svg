@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b4bdb"/>
+      <stop offset="1" stop-color="#39b58a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1010" cy="120" r="90" fill="#ffffff" opacity="0.18"/>
+  <circle cx="140" cy="520" r="130" fill="#ffffff" opacity="0.14"/>
+  <text x="600" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="84" font-weight="bold" fill="#ffffff">מתכוננים למבחן קרני</text>
+  <text x="600" y="375" text-anchor="middle" font-family="Arial, sans-serif" font-size="42" fill="#ffffff" opacity="0.92">מבחני תרגול · משחקי חשיבה · סרטוני הדרכה</text>
+  <text x="600" y="520" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" fill="#ffffff" opacity="0.85">karni5.vercel.app</text>
+</svg>

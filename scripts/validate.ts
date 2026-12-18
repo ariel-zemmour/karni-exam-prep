@@ -1330,6 +1330,26 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §40 SEO basics for Google discovery ("מתכוננים למבחן קרני") ---
+{
+  const viteText40 = readFileSync(join(process.cwd(), 'vite.config.ts'), 'utf8');
+  if (!viteText40.includes('transformIndexHtml') || !viteText40.includes('SITE_BASE_URL')) {
+    errors.push('§40: static canonical/OG tags must be injected from the SITE_BASE_URL constant');
+  }
+  const robotsPath = join(process.cwd(), 'public', 'robots.txt');
+  if (!existsSync(robotsPath) || !readFileSync(robotsPath, 'utf8').includes('Sitemap:')) {
+    errors.push('§40: public/robots.txt with a Sitemap line is missing');
+  }
+  const sitemapPath = join(process.cwd(), 'public', 'sitemap.xml');
+  if (!existsSync(sitemapPath) || !readFileSync(sitemapPath, 'utf8').includes('<urlset')) {
+    errors.push('§40: public/sitemap.xml is missing');
+  }
+  const indexHtml40 = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
+  if (!indexHtml40.includes('<title>מתכוננים למבחן קרני</title>')) {
+    errors.push('§40: static <title> must be the Hebrew brand name');
+  }
+}
+
 // --- §39 first-visit site tour panel ---
 {
   const homeText39 = readFileSync(join(process.cwd(), 'src', 'pages', 'HomePage.tsx'), 'utf8');
