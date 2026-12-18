@@ -484,6 +484,26 @@ Run `npm run validate` after any content change.
   only from an official source the owner provides (sample, syllabus,
   or institute description); until then the Karni grades 7–9
   structure above is used and listed here as the working assumption.
+- §37 working assumptions (agent decisions made without asking, most
+  conservative choice applied and recorded here):
+  - Production email verification is auto-verified
+    (`REQUIRE_EMAIL_VERIFICATION=false` on Vercel) until a mail
+    provider is configured; dev/test flows still use verification
+    tokens via the outbox (§23/§29).
+  - §30: per-deployment Vercel URLs are immutable snapshots and are
+    never re-pointed; the short address and the project production
+    domain always serve the current production build (verified by
+    `npm run smoke:prod`). Details in `reports/deployment.md`.
+  - §34: explanations of MALFORMED and UNDERSPECIFIED questions are
+    cleared in the built bank (the questions themselves are kept,
+    hidden, and queued); the author writes the repaired item plus
+    its explanation. Difficulty sheet labels (§36) are computed from
+    measured scores: currently no sheet reaches the level-3 average
+    band, so sheets 13–18 display as בינוני (see
+    `reports/difficulty-audit.md` for every sheet and swap).
+  - §31.6 tone: new mechanics/English/variable items use a neutral
+    tone by construction; the pre-existing presenter videos are
+    shared across ages unchanged.
 
 ## Sources
 
