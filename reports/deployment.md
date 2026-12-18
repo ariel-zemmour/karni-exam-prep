@@ -1,0 +1,83 @@
+# Deployment (§30)
+
+## Addresses
+
+- Short address: https://karni5.vercel.app/ — assigned to the
+  `karni-exam-prep` project as a production alias (verified with
+  `vercel inspect`: aliases of the current production deployment are
+  `karni5.vercel.app`, `karni-exam-prep.vercel.app`,
+  `karni-exam-prep-ariel-9d45.vercel.app`). No name conflict.
+- Automatic address: https://karni-exam-prep.vercel.app/ (project
+  production domain) — serves the same production build.
+- Per-deployment URLs (e.g. `karni-exam-prep-hzsd8w7e1-ariel-9d45.vercel.app`)
+  are immutable snapshots of that deployment and keep working (HTTP 200
+  verified); they are not updated by later deploys, by design.
+
+Both domains are `*.vercel.app` project domains, so the "add domain"
+step is already satisfied: `karni5.vercel.app` was assigned to this
+project and points at the current production deployment. After every
+production deploy Vercel re-points both aliases at the new build
+(`npm run smoke:prod` verifies identical asset hashes on both).
+
+## Fresh redeploy
+
+Production is redeployed from `main` with `vercel deploy --prod`
+(inputs changed — site constant, dependency fixes — so the build runs
+fresh, not from cache), clearing the "Stale" marker.
+
+## Build warnings (from the deployment build logs)
+
+Read from the Vercel build events of the deployment referenced in
+§30.2 (`npm warn` lines in the build log):
+
+1. **`npm warn Unknown env config "cache-dir"`** — Vercel's builder
+   injects `npm_config_cache-dir` for its build cache; current npm
+   no longer recognises that config key. Platform-side, does not
+   affect build output, routes, or headers. **Justified, not fixed in
+   code** (there is no repo-side switch that stops Vercel injecting it).
+2. **`npm warn deprecated whatwg-encoding@3.1.1`** — transitive
+   dependency of the old `jsdom` (dev-only). **Fixed:** upgraded
+   `jsdom` to ^27 (which uses `@exodus/bytes`); `whatwg-encoding` no
+   longer appears in `package-lock.json`. All 145 unit tests pass.
+3. **`npm warn install-scripts … esbuild@0.28.2 / esbuild@0.21.5`** —
+   npm's allowScripts policy flagged esbuild's postinstall in the
+   cloud install. **Fixed:** ran `npm install-scripts approve esbuild`,
+   which records `allowScripts` approvals in `package.json`. The
+   validator fails if the approval disappears.
+
+No Vite/Rollup warnings are produced (no chunk-size or circular
+warnings; nothing is suppressed in `vite.config.ts`).
+
+## Backend and environment (§30.4)
+
+The auth/profile service runs as Vercel Functions in this same
+project (nested catch-all routes under `api/`), persisted to the
+Vercel Blob store `karni-auth-db`. Production environment variables
+(never in code):
+
+- `BLOB_READ_WRITE_TOKEN` — Blob store access (all environments).
+- `REQUIRE_EMAIL_VERIFICATION=false` — accounts auto-verify until a
+  mail provider is configured (§23/§29).
+- `VITE_API_BASE_URL` — intentionally unset: the API is same-origin
+  on whichever domain serves the site, so both addresses work with
+  no absolute URL in the build.
+- Session secret — not applicable: sessions are random tokens stored
+  hashed server-side; there is no signing secret to manage.
+- Ministry values (§28) — empty by design until the owner registers
+  the site as a service provider (see README "לפני ההפעלה").
+
+Cookies (`session`, `csrf`, `device`, ministry state/nonce) are
+host-only (no `Domain` attribute), so each address gets its own
+cookies and sign-in works independently on both. Because the API is
+same-origin, no CORS allow-list is needed for either address.
+
+## Verification
+
+- `npm run smoke:prod` — both addresses 200, identical hashed assets,
+  `/api/health` 200 on both.
+- `KARNI_PROD_E2E=1 npm run test:e2e:prod` — on both addresses: open
+  a review sheet, answer one question, check, result screen shows.
+- API sign-in exercised on both addresses (signup → sign-in → me →
+  two-factor toggle → delete test account).
+- Manual browser checks on both addresses: home (sidebar right),
+  games, videos, settings, sign-in modal — no console errors.

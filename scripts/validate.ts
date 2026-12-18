@@ -1154,6 +1154,53 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   scanValues(esStrings, 'es');
 }
 
+// --- §30 production addresses: one allowed literal, no suppressed build warnings ---
+{
+  const prodLiteralFiles: string[] = [];
+  const walkProd = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) walkProd(full);
+      else if (/\.(ts|tsx|html|json|css)$/.test(entry)) {
+        const text = readFileSync(full, 'utf8');
+        const hits = text.split('karni5.vercel.app').length - 1;
+        for (let i = 0; i < hits; i += 1) prodLiteralFiles.push(full);
+        if (text.includes('karni-exam-prep.vercel.app')) {
+          errors.push(`§30: automatic deployment hostname hard-coded in ${full}`);
+        }
+      }
+    }
+  };
+  walkProd(join(process.cwd(), 'src'));
+  if (existsSync(join(process.cwd(), 'public'))) walkProd(join(process.cwd(), 'public'));
+  const indexHtmlProd = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
+  const indexHits = indexHtmlProd.split('karni5.vercel.app').length - 1;
+  for (let i = 0; i < indexHits; i += 1) prodLiteralFiles.push(join(process.cwd(), 'index.html'));
+  const expectedSiteFile = join(process.cwd(), 'src', 'config', 'site.ts');
+  if (prodLiteralFiles.length !== 1 || prodLiteralFiles[0] !== expectedSiteFile) {
+    errors.push(
+      `§30: production address literal must appear exactly once, in src/config/site.ts (found ${prodLiteralFiles.length})`,
+    );
+  }
+  const viteConfigText = readFileSync(join(process.cwd(), 'vite.config.ts'), 'utf8');
+  if (/chunkSizeWarningLimit|reportCompressedSize\s*:\s*false/.test(viteConfigText)) {
+    errors.push('§30: build warnings must not be suppressed in vite.config.ts');
+  }
+  const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf8')) as {
+    allowScripts?: Record<string, unknown>;
+  };
+  if (pkg.allowScripts?.['esbuild@0.28.2'] !== true) {
+    errors.push('§30: esbuild install-scripts approval missing (build warning regression)');
+  }
+  const lockText = readFileSync(join(process.cwd(), 'package-lock.json'), 'utf8');
+  if (lockText.includes('"node_modules/whatwg-encoding"')) {
+    errors.push('§30: deprecated whatwg-encoding is back in the dependency tree');
+  }
+  if (!existsSync(join(process.cwd(), 'reports', 'deployment.md'))) {
+    errors.push('§30: reports/deployment.md is missing');
+  }
+}
+
 // --- §36 difficulty is measured, not assumed ---
 {
   if (!existsSync(join(process.cwd(), 'src', 'config', 'difficulty.ts'))) {
