@@ -1,14 +1,65 @@
-# תור תיקון (§25)
+# תור תיקון (§25, §34)
 
 שאלות לא־תקפות אינן נמחקות. הן נשארות בנתוני המקור, מוסתרות מהספרייה,
-וממתינות לתיקון: הוספת תנאי או שינוי ניסוח — ואז ביקורת חוזרת.
+וממתינות לתיקון הכותב: חסר תקין, הוספת תנאי או שינוי ניסוח — ואז ביקורת חוזרת.
 מחיקה מותרת רק אם הבעלים מסמן שאלה כמוסרת כאן.
 
-סיכום: 0 סותרות (עדיפות גבוהה), 22 לא־מוגדרות במלואן.
+סיכום: 0 סותרות (עדיפות גבוהה), 24 פגומות מבנית (MALFORMED), 22 לא־מוגדרות במלואן.
 
 ## CONTRADICTORY — תיקון בדחיפות
 
 אין שאלות סותרות.
+
+## MALFORMED — פגום מבנית (אין חסר נראה לעין או חוסר התאמה לשאלה)
+
+- [ ] שאלה q-321 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-322 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-323 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-324 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-325 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-326 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-328 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-330 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-422 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-425 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-426 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-521 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-522 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-523 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-525 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-529 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-533 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-608 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-609 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-623 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-624 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-669 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] שאלה q-699 (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
+- [ ] סרטון sentences-clues (sentences, relation-label)
+  - סיבה: no blank in stem; sentence complete; no unique answer
 
 ## UNDERSPECIFIED — דורש תנאי נוסף
 

@@ -145,7 +145,11 @@ describe('logic solver', () => {
 describe('relation-label families', () => {
   it('sentence questions carry a stored label and pass the label audit', async () => {
     const { questions } = await import('../src/data/content');
-    const sentence = questions.find((q) => q.topicId === 'sentences');
+    // §34: well-formed items (with a visible blank) pass the label
+    // audit; blank-less items are MALFORMED and queued for repair.
+    const sentence = questions.find(
+      (q) => q.topicId === 'sentences' && /□|____/.test(q.stem),
+    );
     expect(sentence).toBeTruthy();
     expect(sentence?.relationLabel).toBeTruthy();
     expect(auditQuestion(sentence as Question).status).toBe('label-pass');

@@ -82,11 +82,22 @@ for (const quiz of quizzes) {
 }
 
 // --- question shape ---
+const passageMapShape = new Map(passages.map((p) => [p.id, p]));
 for (const q of questions) {
   if (q.options.length !== 4) errors.push(`Question ${q.id} has ${q.options.length} options`);
   if (q.correctIndex < 0 || q.correctIndex > 3) errors.push(`Question ${q.id} correctIndex out of range`);
   if (!q.stem.trim()) errors.push(`Question ${q.id} has empty stem`);
-  if (!q.explanation.trim()) errors.push(`Question ${q.id} has empty explanation`);
+  if (!q.explanation.trim()) {
+    // §34: MALFORMED/UNDERSPECIFIED questions carry no explanation
+    // until the author repairs them; all others must have one.
+    const verdict = auditQuestion(
+      q,
+      q.passageId ? passageMapShape.get(q.passageId) : undefined,
+    ).verdict;
+    if (verdict !== 'MALFORMED' && verdict !== 'UNDERSPECIFIED') {
+      errors.push(`Question ${q.id} has empty explanation`);
+    }
+  }
   if (q.figure && q.figure.cells.length !== q.figure.rows * q.figure.cols) {
     errors.push(`Question ${q.id} figure cells ${q.figure.cells.length} != rows*cols ${q.figure.rows * q.figure.cols}`);
   }
@@ -654,6 +665,10 @@ for (const question of questions) {
     console.warn(
       `WARNING: §25 UNDERSPECIFIED question ${question.id} queued for repair (hidden from library, not deleted): ${outcome.problems.join('; ')}`,
     );
+  } else if (outcome.verdict === 'MALFORMED') {
+    console.warn(
+      `WARNING: §34 MALFORMED question ${question.id} queued for author repair (hidden from library, not deleted): ${outcome.problems.join('; ')}`,
+    );
   }
 }
 for (const { videoId, question, passageText } of videoWorkedQuestions) {
@@ -672,6 +687,10 @@ for (const { videoId, question, passageText } of videoWorkedQuestions) {
   } else if (outcome.verdict === 'UNDERSPECIFIED') {
     console.warn(
       `WARNING: §25 UNDERSPECIFIED video ${videoId} worked example queued for repair: ${outcome.problems.join('; ')}`,
+    );
+  } else if (outcome.verdict === 'MALFORMED') {
+    console.warn(
+      `WARNING: §34 MALFORMED video ${videoId} worked example queued for repair: ${outcome.problems.join('; ')}`,
     );
   }
 }
@@ -1165,6 +1184,40 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   scanValues(ruStrings, 'ru');
   scanValues(frStrings, 'fr');
   scanValues(esStrings, 'es');
+}
+
+// --- §34 malformed sentence-completion items (no blank): hidden, queued, explanation-free ---
+{
+  const passageMap34 = new Map(passages.map((p) => [p.id, p]));
+  const inAnyQuiz34 = new Set(quizzes.flatMap((z) => z.questionIds));
+  for (const q of questions) {
+    const outcome = auditQuestion(q, q.passageId ? passageMap34.get(q.passageId) : undefined);
+    if (q.topicId === 'sentences' && !/□|____/.test(q.stem) && outcome.verdict !== 'MALFORMED') {
+      errors.push(`§34: sentence-completion question ${q.id} has no blank but verdict is ${outcome.verdict}`);
+    }
+    if (outcome.verdict === 'MALFORMED') {
+      if (inAnyQuiz34.has(q.id)) {
+        errors.push(`§34: MALFORMED question ${q.id} is still visible in a children's sheet/exam`);
+      }
+      if (q.explanation.trim()) {
+        errors.push(`§34: MALFORMED question ${q.id} must not carry an explanation`);
+      }
+    }
+    if (outcome.verdict === 'UNDERSPECIFIED' && q.explanation.trim()) {
+      errors.push(`§34: UNDERSPECIFIED question ${q.id} must not carry an explanation`);
+    }
+  }
+  // The §34.1 question 8 stem (until the author repairs the generator):
+  const q8 = questions.find((q) => q.stem.includes('הלך לכיתה כדי ללמוד'));
+  if (q8) {
+    const outcome = auditQuestion(q8);
+    if (outcome.verdict !== 'MALFORMED') {
+      errors.push(`§34: question 8 verdict is ${outcome.verdict}, expected MALFORMED`);
+    }
+    if (inAnyQuiz34.has(q8.id)) {
+      errors.push('§34: question 8 is still visible in a sheet');
+    }
+  }
 }
 
 // --- §31 ages 9–14, exam-aligned chapters, corrected Latin rule, no deletion ---

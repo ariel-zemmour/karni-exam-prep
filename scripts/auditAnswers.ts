@@ -10,11 +10,11 @@ import type { Passage } from '../src/types';
  * Runs the §25 answer audit over every question (sheets, exams) and every
  * video worked example. Writes:
  *  - reports/answer-audit.md  (summary + verdict counts)
- *  - reports/repair-queue.md  (UNDERSPECIFIED + CONTRADICTORY, for repair)
+ *  - reports/repair-queue.md  (MALFORMED + UNDERSPECIFIED + CONTRADICTORY, for repair)
  *
  * Nothing is ever deleted: non-VALID questions stay in the source data,
  * are hidden from the children's library by the content builder, and wait
- * here for repair. Exit code 1 only when CONTRADICTORY verdicts exist.
+ * here for author repair (§34). Exit code 1 only when CONTRADICTORY exist.
  */
 
 interface AuditRow {
@@ -65,6 +65,7 @@ for (const { videoId, question, passageText } of videoWorkedQuestions) {
 const valid = rows.filter((r) => r.verdict === 'VALID');
 const underspecified = rows.filter((r) => r.verdict === 'UNDERSPECIFIED');
 const contradictory = rows.filter((r) => r.verdict === 'CONTRADICTORY');
+const malformed = rows.filter((r) => r.verdict === 'MALFORMED');
 const solverCounts = new Map<string, number>();
 for (const row of rows) solverCounts.set(row.solver, (solverCounts.get(row.solver) ?? 0) + 1);
 
@@ -80,6 +81,7 @@ const summary: string[] = [
   `- VALID: ${valid.length}`,
   `- UNDERSPECIFIED: ${underspecified.length} (בתור תיקון, מוסתרות מהספרייה, לא נמחקו)`,
   `- CONTRADICTORY: ${contradictory.length} (שגיאה אמיתית, תיקון בעדיפות גבוהה)`,
+  `- MALFORMED: ${malformed.length} (§34; מוסתרות מהספרייה, ממתינות לתיקון הכותב)`,
   `- ${hiddenNote}`,
   '',
   '## פירוט לפי סולבר',
@@ -104,15 +106,15 @@ if (contradictory.length === 0) {
 }
 summary.push('');
 
-// Repair queue: CONTRADICTORY first (high priority), then UNDERSPECIFIED.
+// Repair queue: CONTRADICTORY first (high priority), then MALFORMED (§34), then UNDERSPECIFIED.
 const queue: string[] = [
-  '# תור תיקון (§25)',
+  '# תור תיקון (§25, §34)',
   '',
   'שאלות לא־תקפות אינן נמחקות. הן נשארות בנתוני המקור, מוסתרות מהספרייה,',
-  'וממתינות לתיקון: הוספת תנאי או שינוי ניסוח — ואז ביקורת חוזרת.',
+  'וממתינות לתיקון הכותב: חסר תקין, הוספת תנאי או שינוי ניסוח — ואז ביקורת חוזרת.',
   'מחיקה מותרת רק אם הבעלים מסמן שאלה כמוסרת כאן.',
   '',
-  `סיכום: ${contradictory.length} סותרות (עדיפות גבוהה), ${underspecified.length} לא־מוגדרות במלואן.`,
+  `סיכום: ${contradictory.length} סותרות (עדיפות גבוהה), ${malformed.length} פגומות מבנית (MALFORMED), ${underspecified.length} לא־מוגדרות במלואן.`,
   '',
   '## CONTRADICTORY — תיקון בדחיפות',
   '',
@@ -121,6 +123,16 @@ if (contradictory.length === 0) {
   queue.push('אין שאלות סותרות.');
 } else {
   for (const item of contradictory) {
+    queue.push(
+      `- [ ] ${item.source} ${item.id} (${item.topicId}, ${item.solver})\n  - סיבה: ${item.problems.join('; ')}`,
+    );
+  }
+}
+queue.push('', '## MALFORMED — פגום מבנית (אין חסר נראה לעין או חוסר התאמה לשאלה)', '');
+if (malformed.length === 0) {
+  queue.push('אין שאלות פגומות מבנית.');
+} else {
+  for (const item of malformed) {
     queue.push(
       `- [ ] ${item.source} ${item.id} (${item.topicId}, ${item.solver})\n  - סיבה: ${item.problems.join('; ')}`,
     );
@@ -152,7 +164,7 @@ if (questions.length !== sourceCountBefore) {
 }
 
 console.log(
-  `AUDIT: ${rows.length} checked, ${valid.length} VALID, ${underspecified.length} UNDERSPECIFIED, ${contradictory.length} CONTRADICTORY -> reports/answer-audit.md, reports/repair-queue.md`,
+  `AUDIT: ${rows.length} checked, ${valid.length} VALID, ${underspecified.length} UNDERSPECIFIED, ${contradictory.length} CONTRADICTORY, ${malformed.length} MALFORMED -> reports/answer-audit.md, reports/repair-queue.md`,
 );
 if (contradictory.length > 0) {
   for (const failure of contradictory.slice(0, 40)) {

@@ -18,7 +18,8 @@ import type { Passage, Question } from '../types';
  */
 
 export type AuditStatus = 'pass' | 'label-pass' | 'fail';
-export type AuditVerdict = 'VALID' | 'UNDERSPECIFIED' | 'CONTRADICTORY';
+/** §34 adds MALFORMED: no visible blank, or stem/options do not match the asked task. */
+export type AuditVerdict = 'VALID' | 'UNDERSPECIFIED' | 'CONTRADICTORY' | 'MALFORMED';
 
 export interface AuditOutcome {
   solver: string;
@@ -133,6 +134,19 @@ function contentTokens(text: string): Set<string> {
 
 export function auditQuestion(question: Question, passage?: Passage): AuditOutcome {
   const problems: string[] = [];
+
+  // §34: a sentence-completion item with no visible blank is MALFORMED
+  // (complete sentence, nothing missing, possibly no unique answer).
+  // Kept in source, hidden from children, queued for author repair.
+  if (question.topicId === 'sentences' && !/□|____/.test(question.stem)) {
+    return {
+      solver: 'relation-label',
+      status: 'fail',
+      verdict: 'MALFORMED',
+      validIndices: [],
+      problems: ['no blank in stem; sentence complete; no unique answer'],
+    };
+  }
 
   if (question.topicId === 'sentences' || question.topicId === 'reading') {
     const label = question.relationLabel;

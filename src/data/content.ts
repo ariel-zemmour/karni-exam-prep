@@ -517,6 +517,11 @@ export function buildContent(): {
       if (verdict !== 'VALID') {
         verdictByIdSet(verdictOf, q.id, verdict);
         flaggedIds.add(q.id);
+        // §34.4: no explanation may be attached to a MALFORMED or
+        // UNDERSPECIFIED question (the author writes it at repair).
+        if (verdict === 'MALFORMED' || verdict === 'UNDERSPECIFIED') {
+          q.explanation = '';
+        }
       }
     }
     function verdictByIdSet(map: Map<string, string>, id: string, verdict: string) {

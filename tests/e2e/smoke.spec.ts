@@ -301,6 +301,21 @@ test('review sheet question 15: diamond option ג is correct, pentagon ב is wro
   expect(bodyText).not.toMatch(/[A-Za-z]/);
 });
 
+test('sheet-combined-2: malformed question 8 (no blank) is not presented to children (§34)', async ({
+  page,
+}) => {
+  await page.goto('/#/review/sheet-combined-2/computer');
+  await expect(page.locator('.question-card')).toHaveCount(15);
+  const stems = await page.locator('.question-card .question-stem').allInnerTexts();
+  // The malformed original ("…הלך לכיתה כדי ללמוד. איזו מילה חסרה?") must
+  // not appear; position 8 shows a repaired/valid replacement instead.
+  expect(stems.join('\n')).not.toContain('הלך לכיתה כדי ללמוד');
+  const eighthStem = stems[7] ?? '';
+  const eighthIsMalformedForm =
+    eighthStem.includes('איזו מילה חסרה?') && !/□|____/.test(eighthStem);
+  expect(eighthIsMalformedForm).toBe(false);
+});
+
 test('review sheet: no retry after check, answers locked, review persists (§35)', async ({
   page,
 }) => {

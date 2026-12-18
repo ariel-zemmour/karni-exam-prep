@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { passages, questionById, questions, quizzes } from '../src/data/content';
 import { domainOfTopic } from '../src/lib/domains';
 import { containsDisallowedLatin } from '../src/lib/latinText';
+import { auditQuestion } from '../src/lib/audit';
+
+const passageByIdLocal = new Map(passages.map((p) => [p.id, p]));
 import {
   generateAnalogy,
   generateArithmetic,
@@ -70,7 +73,17 @@ describe('content bundle', () => {
       expect(q.correctIndex).toBeGreaterThanOrEqual(0);
       expect(q.correctIndex).toBeLessThanOrEqual(3);
       expect(q.stem.trim().length).toBeGreaterThan(0);
-      expect(q.explanation.trim().length).toBeGreaterThan(0);
+      // §34: MALFORMED/UNDERSPECIFIED questions carry no explanation
+      // until the author repairs them; all others must have one.
+      const verdict = auditQuestion(
+        q,
+        q.passageId ? passageByIdLocal.get(q.passageId) : undefined,
+      ).verdict;
+      if (verdict === 'MALFORMED' || verdict === 'UNDERSPECIFIED') {
+        expect(q.explanation.trim()).toBe('');
+      } else {
+        expect(q.explanation.trim().length).toBeGreaterThan(0);
+      }
       // §31.4: English-chapter items exempt; single-letter math
       // variables allowed; any other Latin fails.
       if (q.topicId !== 'english') {

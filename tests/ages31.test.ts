@@ -84,6 +84,46 @@ describe('§31.5 no question is deleted because of letters or ambiguity', () => 
   });
 });
 
+describe('§34 malformed sentence-completion items', () => {
+  it('question 8 (no blank in stem) is MALFORMED, explanation-free, hidden, and queued for repair', () => {
+    const q8 = questions.find((q) => q.stem.includes('הלך לכיתה כדי ללמוד'));
+    expect(q8).toBeTruthy();
+    const outcome = auditQuestion(q8!);
+    expect(outcome.verdict).toBe('MALFORMED');
+    expect(outcome.problems.join(' ')).toContain('no blank in stem');
+    expect(q8!.explanation.trim()).toBe('');
+    const inAnyQuiz = quizzes.some((z) => z.questionIds.includes(q8!.id));
+    expect(inAnyQuiz).toBe(false);
+    const queue = readFileSync(join(process.cwd(), 'reports', 'repair-queue.md'), 'utf8');
+    expect(queue).toContain(q8!.id);
+    expect(queue).toContain('MALFORMED');
+  });
+
+  it('no MALFORMED or UNDERSPECIFIED question is visible in any sheet/exam, and none carries an explanation', () => {
+    const inAnyQuiz = new Set(quizzes.flatMap((z) => z.questionIds));
+    for (const q of questions) {
+      const outcome = auditQuestion(q, q.passageId ? passageById.get(q.passageId) : undefined);
+      if (outcome.verdict === 'MALFORMED' || outcome.verdict === 'UNDERSPECIFIED') {
+        expect(inAnyQuiz.has(q.id), `${q.id} visible despite ${outcome.verdict}`).toBe(false);
+        expect(q.explanation.trim(), `${q.id} explanation must be empty`).toBe('');
+      }
+      if (q.topicId === 'sentences' && /□|____/.test(q.stem) === false) {
+        expect(outcome.verdict).toBe('MALFORMED');
+      }
+    }
+  });
+
+  it('every visible sentence-completion question in sheet-combined-2 has a blank', () => {
+    const sheet = quizzes.find((z) => z.id === 'sheet-combined-2');
+    expect(sheet).toBeTruthy();
+    for (const qid of sheet!.questionIds) {
+      const q = questions.find((x) => x.id === qid);
+      if (q?.topicId !== 'sentences') continue;
+      expect(/□|____/.test(q.stem), `${q.id} stem lacks a blank`).toBe(true);
+    }
+  });
+});
+
 describe('§31.4 corrected Latin-letter rule', () => {
   it('single-letter math variables are allowed', () => {
     expect(containsDisallowedLatin('נתון: A + B = 10. מה הערך של A?')).toBe(false);
