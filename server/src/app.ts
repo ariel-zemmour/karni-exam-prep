@@ -37,6 +37,10 @@ export interface AppOptions {
   dbPath: string;
   outboxPath: string;
   publicBaseUrl?: string;
+  /** Optional synchronous hook run before each request (e.g. merging a freshly downloaded DB snapshot, §30.4). */
+  beforeRequest?: () => void;
+  /** Receives the live JsonDb instance (used by the merge hook). */
+  dbRef?: { current?: JsonDb };
   /**
    * When true, new accounts are verified immediately (used on the public
    * deployment until a mail provider is configured via RESEND_API_KEY).
@@ -69,6 +73,7 @@ function publicProfile(user: UserRecord) {
 
 export function createApp(options: AppOptions): (req: IncomingMessage, res: ServerResponse) => void {
   const db = new JsonDb(options.dbPath);
+  if (options.dbRef) options.dbRef.current = db;
   const limiter = new RateLimiter();
   const publicBase = options.publicBaseUrl ?? process.env.PUBLIC_BASE_URL ?? 'http://127.0.0.1:5173';
 
@@ -194,6 +199,11 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
 
   return async (req, res) => {
     try {
+      try {
+        options.beforeRequest?.();
+      } catch {
+        /* merge is best-effort; the local snapshot still serves */
+      }
       const url = new URL(req.url ?? '/', 'http://localhost');
       const path = url.pathname;
       const method = req.method ?? 'GET';

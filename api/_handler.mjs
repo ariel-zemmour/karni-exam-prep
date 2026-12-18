@@ -178,6 +178,23 @@ var JsonDb = class {
     return Object.values(this.data.users).find((u) => u.ministrySubjectHash === subjectHash) ?? null;
   }
 };
+function mergeDbData(target, source) {
+  for (const [id, user] of Object.entries(source.users ?? {})) {
+    if (!target.users[id]) target.users[id] = user;
+  }
+  Object.assign(target.usersByEmail, source.usersByEmail ?? {});
+  Object.assign(target.usersByMinistrySubject, source.usersByMinistrySubject ?? {});
+  for (const [tokenHash, session] of Object.entries(source.sessions ?? {})) {
+    if (!target.sessions[tokenHash]) target.sessions[tokenHash] = session;
+  }
+  for (const [userId, entries] of Object.entries(source.progress ?? {})) {
+    const mine = target.progress[userId] ??= {};
+    for (const [key, entry] of Object.entries(entries)) {
+      const existing = mine[key];
+      if (!existing || entry.updatedAt > existing.updatedAt) mine[key] = entry;
+    }
+  }
+}
 function appendOutbox(outboxPath, entry) {
   mkdirSync(dirname(outboxPath), { recursive: true });
   let items = [];
@@ -380,6 +397,7 @@ function publicProfile(user) {
 }
 function createApp(options) {
   const db = new JsonDb(options.dbPath);
+  if (options.dbRef) options.dbRef.current = db;
   const limiter = new RateLimiter();
   const publicBase = options.publicBaseUrl ?? process.env.PUBLIC_BASE_URL ?? "http://127.0.0.1:5173";
   const sendJson = (res, status, body) => {
@@ -474,6 +492,10 @@ function createApp(options) {
   };
   return async (req, res) => {
     try {
+      try {
+        options.beforeRequest?.();
+      } catch {
+      }
       const url = new URL(req.url ?? "/", "http://localhost");
       const path = url.pathname;
       const method = req.method ?? "GET";
@@ -1046,6 +1068,17 @@ async function uploadFromTmp(pathname, src) {
   } catch {
   }
 }
+var dbRef = {};
+function mergeDownloadedDb() {
+  const db = dbRef.current;
+  if (!db || !existsSync2(DB_TMP)) return;
+  try {
+    const parsed = JSON.parse(readFileSync2(DB_TMP, "utf8"));
+    mergeDbData(db.data, parsed);
+    db.save();
+  } catch {
+  }
+}
 function ensureApp() {
   if (!appPromise) {
     appPromise = (async () => {
@@ -1054,7 +1087,9 @@ function ensureApp() {
       return createApp({
         dbPath: DB_TMP,
         outboxPath: OUTBOX_TMP,
-        publicBaseUrl: process.env.PUBLIC_BASE_URL
+        publicBaseUrl: process.env.PUBLIC_BASE_URL,
+        dbRef,
+        beforeRequest: mergeDownloadedDb
       });
     })();
   }
@@ -1062,6 +1097,7 @@ function ensureApp() {
 }
 async function handler(req, res) {
   const app = await ensureApp();
+  await downloadToTmp(DB_BLOB, DB_TMP);
   await new Promise((resolve) => {
     const originalEnd = res.end.bind(res);
     let finished = false;

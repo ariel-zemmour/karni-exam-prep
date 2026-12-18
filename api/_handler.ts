@@ -2,6 +2,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { get, put } from '@vercel/blob';
 import { createApp } from '../server/src/app';
+import { mergeDbData } from '../server/src/db';
+import type { DbShape, JsonDb } from '../server/src/db';
 
 /**
  * Vercel Function entry for the auth/profile service (§23.9 + §26 fix):
@@ -44,6 +46,26 @@ async function uploadFromTmp(pathname: string, src: string): Promise<void> {
   }
 }
 
+const dbRef: { current?: JsonDb } = {};
+
+/**
+ * §30.4 multi-instance consistency: before each request, merge the
+ * just-downloaded Blob snapshot into the live DB (other concurrent
+ * function instances may have written since this instance loaded),
+ * then persist the merged state back to the tmp file for upload.
+ */
+function mergeDownloadedDb(): void {
+  const db = dbRef.current;
+  if (!db || !existsSync(DB_TMP)) return;
+  try {
+    const parsed = JSON.parse(readFileSync(DB_TMP, 'utf8')) as DbShape;
+    mergeDbData(db.data, parsed);
+    db.save();
+  } catch {
+    /* unreadable snapshot: keep serving the local state */
+  }
+}
+
 function ensureApp(): Promise<Handler> {
   if (!appPromise) {
     appPromise = (async () => {
@@ -53,6 +75,8 @@ function ensureApp(): Promise<Handler> {
         dbPath: DB_TMP,
         outboxPath: OUTBOX_TMP,
         publicBaseUrl: process.env.PUBLIC_BASE_URL,
+        dbRef,
+        beforeRequest: mergeDownloadedDb,
       });
     })();
   }
@@ -64,6 +88,9 @@ export default async function handler(
   res: ServerResponse,
 ): Promise<void> {
   const app = await ensureApp();
+  // Refresh from Blob so this instance merges other instances' writes
+  // (mergeDownloadedDb runs inside the app before handling).
+  await downloadToTmp(DB_BLOB, DB_TMP);
   await new Promise<void>((resolve) => {
     const originalEnd = res.end.bind(res) as (
       ...args: Parameters<ServerResponse['end']>

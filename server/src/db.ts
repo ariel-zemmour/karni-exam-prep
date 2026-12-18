@@ -106,6 +106,33 @@ export class JsonDb {
   }
 }
 
+/**
+ * Union-merge a freshly downloaded DB snapshot into the live one
+ * (§30.4 multi-instance safety): concurrent function instances each
+ * hold an in-memory copy, so before handling a request the instance
+ * merges the latest Blob state. Users/sessions/indexes are unioned;
+ * progress keeps the newer entry per key (last-write-wins, §23.9).
+ * A record deleted on another instance may briefly reappear — an
+ * accepted trade-off at this scale vs. sessions vanishing outright.
+ */
+export function mergeDbData(target: DbShape, source: DbShape): void {
+  for (const [id, user] of Object.entries(source.users ?? {})) {
+    if (!target.users[id]) target.users[id] = user;
+  }
+  Object.assign(target.usersByEmail, source.usersByEmail ?? {});
+  Object.assign(target.usersByMinistrySubject, source.usersByMinistrySubject ?? {});
+  for (const [tokenHash, session] of Object.entries(source.sessions ?? {})) {
+    if (!target.sessions[tokenHash]) target.sessions[tokenHash] = session;
+  }
+  for (const [userId, entries] of Object.entries(source.progress ?? {})) {
+    const mine = (target.progress[userId] ??= {});
+    for (const [key, entry] of Object.entries(entries)) {
+      const existing = mine[key];
+      if (!existing || entry.updatedAt > existing.updatedAt) mine[key] = entry;
+    }
+  }
+}
+
 export interface OutboxEntry {
   to: string;
   kind: 'verify' | 'reset' | 'twofactor' | 'alert';
