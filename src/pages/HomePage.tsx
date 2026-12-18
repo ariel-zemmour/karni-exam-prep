@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Mascot from '../components/Mascot';
+import SiteTourPanel from '../components/SiteTourPanel';
 import { getQuiz } from '../data/content';
 import { videos } from '../data/videos';
 import { useStoreVersion } from '../hooks/useStoreVersion';
@@ -36,6 +37,8 @@ export default function HomePage() {
         <h1>{name ? format(he.home.greeting, { name }) : he.home.greetingNoName}</h1>
         <p>{he.home.subtitle}</p>
       </section>
+
+      <SiteTourPanel />
 
       <div className="card resume-banner">
         <div>

@@ -456,6 +456,31 @@ test('age 14 child profile: English exam items and math variables render, interf
   expect(bodyText).toContain('מבחן כניסה');
 });
 
+test('first visit: site tour panel shows on home, dismiss persists, settings replays it (§39)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const panel = page.locator('.site-tour-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('ברוכים הבאים! רוצים סיור קצר באתר?');
+  // Never autoplay: no player until the visitor presses play.
+  await expect(panel.locator('.video-player')).toHaveCount(0);
+
+  await panel.getByRole('button', { name: /לא עכשיו/ }).click();
+  await expect(panel).toBeHidden();
+
+  await page.reload();
+  await expect(page.locator('.site-tour-panel')).toHaveCount(0);
+
+  // Settings replay: opens the tour even though the flag is set.
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: /הצג את סיור האתר שוב/ }).click();
+  const settingsPanel = page.locator('.site-tour-panel');
+  await expect(settingsPanel).toBeVisible();
+  await settingsPanel.getByRole('button', { name: /הפעל את הסיור/ }).click();
+  await expect(settingsPanel.locator('.video-player')).toBeVisible();
+});
+
 test('level map and race: runner moves, stars save, next level unlocks', async ({ page }) => {
   await page.goto('/#/games');
   await expect(page.locator('.level-node')).toHaveCount(24);

@@ -1330,6 +1330,39 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §39 first-visit site tour panel ---
+{
+  const homeText39 = readFileSync(join(process.cwd(), 'src', 'pages', 'HomePage.tsx'), 'utf8');
+  const panelCount = homeText39.split('<SiteTourPanel').length - 1;
+  if (panelCount !== 1) {
+    errors.push(`§39: home page must contain exactly one tour panel, found ${panelCount}`);
+  }
+  const panelText39 = readFileSync(join(process.cwd(), 'src', 'components', 'SiteTourPanel.tsx'), 'utf8');
+  if (!panelText39.includes("getVideo('site-tour')")) {
+    errors.push('§39: tour panel must play the library site-tour video');
+  }
+  if (/\bautoPlay\s*=/.test(panelText39) || /\bautoPlay\s*=/.test(readFileSync(join(process.cwd(), 'src', 'components', 'VideoPlayer.tsx'), 'utf8'))) {
+    errors.push('§39: tour player must never autoplay (§15.6)');
+  }
+  if (!panelText39.includes('visit.seenTour') && !readFileSync(join(process.cwd(), 'src', 'auth', 'profile.ts'), 'utf8').includes('visit.seenTour')) {
+    errors.push('§39: seen-tour flag must use karni.v1.visit.seenTour storage');
+  }
+  if (!panelText39.includes('onEnded')) {
+    errors.push('§39: finishing the tour video must mark the visit as seen');
+  }
+  const settingsText39 = readFileSync(join(process.cwd(), 'src', 'pages', 'SettingsPage.tsx'), 'utf8');
+  if (!settingsText39.includes('he.profile.tourShowAgain') || !settingsText39.includes('<SiteTourPanel force')) {
+    errors.push('§39: settings must offer "הצג את סיור האתר שוב" replaying the tour panel');
+  }
+  if (he.profile.tourWelcome !== 'ברוכים הבאים! רוצים סיור קצר באתר?') {
+    errors.push('§39: tour welcome line mismatch');
+  }
+  const serverApp39 = readFileSync(join(process.cwd(), 'server', 'src', 'app.ts'), 'utf8');
+  if (!serverApp39.includes('seenTour')) {
+    errors.push('§39: server profile must store the seen-tour flag (§39.4)');
+  }
+}
+
 // --- §38 question 15 key/explanation/stem (solver-confirmed) ---
 {
   const sheet2 = quizzes.find((q) => q.id === 'sheet-combined-2');

@@ -69,6 +69,7 @@ const baseProfile: AuthProfile = {
   ageGroup: '7-8',
   setupComplete: true,
   twoFactorEnabled: false,
+  seenTour: false,
   createdAt: 1700000000000,
   importedProgress: false,
 };

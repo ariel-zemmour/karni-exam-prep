@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Mascot from '../components/Mascot';
 import Modal from '../components/Modal';
+import SiteTourPanel from '../components/SiteTourPanel';
 import { useStoreVersion } from '../hooks/useStoreVersion';
 import {
   LANGUAGES,
@@ -96,6 +97,7 @@ export default function SettingsPage() {
   const savedTimer = useRef<number | null>(null);
   const [nameDraft, setNameDraft] = useState(() => getName());
   const [resetOpen, setResetOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const [includeSettings, setIncludeSettings] = useState(false);
   const [includeName, setIncludeName] = useState(false);
   const [resetDone, setResetDone] = useState(false);
@@ -127,8 +129,21 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      {tourOpen ? (
+        <SiteTourPanel force onClose={() => setTourOpen(false)} />
+      ) : null}
+
       <section className="card settings-section" aria-labelledby="settings-audio-title">
         <h2 id="settings-audio-title">{he.settings.audioTitle}</h2>
+        <div className="settings-row">
+          <button
+            type="button"
+            className="button small"
+            onClick={() => setTourOpen(true)}
+          >
+            🗺️ {he.profile.tourShowAgain}
+          </button>
+        </div>
         <ToggleRow
           id="setting-narration"
           label={he.settings.narration}

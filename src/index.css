@@ -1612,6 +1612,41 @@ select {
   padding-inline-start: 20px;
 }
 
+.site-tour-panel {
+  margin-bottom: 16px;
+}
+
+.site-tour-panel:focus {
+  outline: 3px solid var(--accent, #5b4bdb);
+  outline-offset: 2px;
+}
+
+.site-tour-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.site-tour-mascot {
+  width: 56px;
+  height: auto;
+  flex: none;
+}
+
+.site-tour-text {
+  margin: 0;
+  font-weight: 700;
+  flex: 1;
+}
+
+.site-tour-close {
+  flex: none;
+}
+
+.site-tour-actions {
+  margin-top: 12px;
+}
+
 .profile-import-box {
   background: #fff7e0;
   border: 2px solid #f5a623;

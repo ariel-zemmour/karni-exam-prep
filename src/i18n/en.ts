@@ -602,6 +602,10 @@ export default {
     currentPassword: 'Current password',
     newPassword: 'New password',
     passwordChanged: 'Password changed successfully.',
+    tourWelcome: 'Welcome! Would you like a short tour of the site?',
+    tourStart: 'Start the tour',
+    tourNotNow: 'Not now',
+    tourShowAgain: 'Show the site tour again',
     twoFactor: 'Two-step verification',
     twoFactorNote:
       'We recommend turning on two-step verification to protect your account and your children.',

@@ -11,6 +11,7 @@ import {
   authProfileFromServer,
   getAuthProfile,
   setAuthProfile,
+  syncSeenTourWithServer,
   syncSidebarName,
 } from '../auth/profile';
 import { fetchMe } from '../auth/providers/email';
@@ -73,6 +74,8 @@ export default function ProfileButton() {
     const authProfile = authProfileFromServer(serverProfile);
     setAuthProfile(authProfile);
     syncSidebarName(authProfile);
+    // §39.4: tour-seen follows the account across devices.
+    syncSeenTourWithServer(!!serverProfile.profile.seenTour);
     setView(authProfile.setupComplete ? 'panel' : 'setup');
   };
 

@@ -420,6 +420,7 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
             role: null,
             ageGroup: null,
             setupComplete: false,
+            seenTour: false,
           },
         };
         db.data.users[user.id] = user;
@@ -748,6 +749,9 @@ export function createApp(options: AppOptions): (req: IncomingMessage, res: Serv
         }
         if (typeof body.setupComplete === 'boolean') {
           user.profile.setupComplete = body.setupComplete;
+        }
+        if (typeof body.seenTour === 'boolean') {
+          user.profile.seenTour = body.seenTour;
         }
         db.save();
         sendJson(res, 200, { profile: publicProfile(user) });

@@ -15,6 +15,8 @@ export interface ServerProfile {
     role: ProfileRole | null;
     ageGroup: string | null;
     setupComplete: boolean;
+    /** §39.4 tour-seen flag stored with the account. */
+    seenTour: boolean;
   };
 }
 
@@ -31,6 +33,7 @@ export interface AuthProfile {
   ageGroup: string | null;
   setupComplete: boolean;
   twoFactorEnabled: boolean;
+  seenTour: boolean;
   createdAt: number;
   importedProgress: boolean;
 }

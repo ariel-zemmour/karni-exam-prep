@@ -28,6 +28,8 @@ export interface UserRecord {
     role: 'child' | 'parent' | null;
     ageGroup: string | null;
     setupComplete: boolean;
+    /** §39.4: site tour seen (surfaced in publicProfile via profile). */
+    seenTour?: boolean;
   };
 }
 

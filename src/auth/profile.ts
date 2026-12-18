@@ -7,6 +7,7 @@ import {
   setName,
 } from '../lib/storage';
 import type { AuthProfile, ServerProfile } from './types';
+import { updateServerProfile } from './providers/email';
 
 const AUTH_PROFILE_KEY = 'authProfile';
 
@@ -15,7 +16,49 @@ export function getAuthProfile(): AuthProfile | null {
   if (parsed && typeof parsed.twoFactorEnabled !== 'boolean') {
     parsed.twoFactorEnabled = false;
   }
+  if (parsed && typeof parsed.seenTour !== 'boolean') {
+    parsed.seenTour = false;
+  }
   return parsed;
+}
+
+/** §39.1 first-visit flag (localStorage karni.v1.visit.seenTour). */
+export function hasSeenTourLocal(): boolean {
+  try {
+    return getJSON<boolean>('visit.seenTour', false) === true;
+  } catch {
+    return false;
+  }
+}
+
+export function markTourSeenLocally(): void {
+  try {
+    setJSON('visit.seenTour', true);
+  } catch {
+    /* storage unavailable: tour simply shows again next visit */
+  }
+}
+
+/**
+ * §39.4: record the tour as seen locally and, when signed in, on the
+ * server with the profile (§29.2 source of truth).
+ */
+export function markTourSeen(): void {
+  markTourSeenLocally();
+  const profile = getAuthProfile();
+  if (profile) {
+    if (!profile.seenTour) setAuthProfile({ ...profile, seenTour: true });
+    void updateServerProfile({ seenTour: true }).catch(() => undefined);
+  }
+}
+
+/** §39.4: reconcile local/server seen flags right after sign-in. */
+export function syncSeenTourWithServer(serverSeen: boolean): void {
+  if (serverSeen && !hasSeenTourLocal()) {
+    markTourSeenLocally();
+  } else if (!serverSeen && hasSeenTourLocal()) {
+    void updateServerProfile({ seenTour: true }).catch(() => undefined);
+  }
 }
 
 export function setAuthProfile(profile: AuthProfile | null): void {
@@ -41,6 +84,7 @@ export function authProfileFromServer(server: ServerProfile): AuthProfile {
     ageGroup: server.profile.ageGroup,
     setupComplete: server.profile.setupComplete,
     twoFactorEnabled: !!server.twoFactorEnabled,
+    seenTour: !!server.profile.seenTour,
     createdAt: server.createdAt,
     importedProgress: previous?.id === server.id ? previous.importedProgress : false,
   };

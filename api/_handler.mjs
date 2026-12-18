@@ -693,7 +693,8 @@ function createApp(options) {
             pictureDataUrl: null,
             role: null,
             ageGroup: null,
-            setupComplete: false
+            setupComplete: false,
+            seenTour: false
           }
         };
         db.data.users[user.id] = user;
@@ -979,6 +980,9 @@ function createApp(options) {
         }
         if (typeof body.setupComplete === "boolean") {
           user.profile.setupComplete = body.setupComplete;
+        }
+        if (typeof body.seenTour === "boolean") {
+          user.profile.seenTour = body.seenTour;
         }
         db.save();
         sendJson(res, 200, { profile: publicProfile(user) });

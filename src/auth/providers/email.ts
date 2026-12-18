@@ -107,6 +107,7 @@ export function updateServerProfile(patch: {
   role?: 'child' | 'parent';
   ageGroup?: string | null;
   setupComplete?: boolean;
+  seenTour?: boolean;
 }): Promise<{ profile: ServerProfile }> {
   return apiRequest('/api/profile', { method: 'PATCH', csrf: true, body: patch });
 }

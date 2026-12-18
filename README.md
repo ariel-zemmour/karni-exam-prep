@@ -504,6 +504,10 @@ Run `npm run validate` after any content change.
   - §31.6 tone: new mechanics/English/variable items use a neutral
     tone by construction; the pre-existing presenter videos are
     shared across ages unchanged.
+  - §39 first-visit tour: the flag lives in
+    `karni.v1.visit.seenTour` (local) and on the account profile when
+    signed in. Clearing browser storage makes the next visit count
+    as a first visit again (tour panel shows once more) — expected.
   - §38 premise vs solver (§37.2 priority: §18 outranks §38 on the
     key): in the current bank, sheet-combined-2 question 15 is the
     circle/diamond/pentagon matrix whose unique solver answer is ג

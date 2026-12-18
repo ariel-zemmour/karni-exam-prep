@@ -602,6 +602,10 @@ export default {
     currentPassword: 'Contraseña actual',
     newPassword: 'Contraseña nueva',
     passwordChanged: 'Contraseña cambiada con éxito.',
+    tourWelcome: '¡Bienvenidos! ¿Quieren un recorrido corto por el sitio?',
+    tourStart: 'Iniciar el recorrido',
+    tourNotNow: 'Ahora no',
+    tourShowAgain: 'Mostrar el recorrido de nuevo',
     twoFactor: 'Verificación en dos pasos',
     twoFactorNote:
       'Te recomendamos activar la verificación en dos pasos para proteger tu cuenta y a tus hijos.',
