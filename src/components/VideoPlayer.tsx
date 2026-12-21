@@ -25,6 +25,7 @@ import {
   useHasHebrewVoice,
 } from '../utils/hebrewNarrator';
 import Mascot from './Mascot';
+import MathText from './MathText';
 import VideoScenes from './VideoScenes';
 import { useStoreVersion } from '../hooks/useStoreVersion';
 
@@ -474,7 +475,7 @@ function BuiltinPlayer({
                 key={wordIndex}
                 className={wordIndex <= activeWord ? 'caption-word active' : 'caption-word'}
               >
-                {word}{' '}
+                <MathText text={word} />{' '}
               </span>
             );
           })}

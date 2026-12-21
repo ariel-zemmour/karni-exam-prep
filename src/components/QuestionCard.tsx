@@ -9,6 +9,7 @@ import { domainOfTopicLabel } from '../lib/domains';
 import NarrateButton from './NarrateButton';
 import type { Question } from '../types';
 import FigureView from './FigureView';
+import MathText from './MathText';
 import StepPlayer from './StepPlayer';
 
 export const OPTION_LETTERS = ['א', 'ב', 'ג', 'ד'] as const;
@@ -42,7 +43,9 @@ export default function QuestionCard({
         {flagged ? <span className="flag-badge">🚩 {he.quiz.flagged}</span> : null}
       </legend>
 
-      <p className="question-stem">{question.stem}</p>
+      <p className="question-stem">
+        <MathText text={question.stem} />
+      </p>
 
       {question.figure ? (
         <div className="question-figure">
@@ -78,7 +81,9 @@ export default function QuestionCard({
               {option.figure ? (
                 <FigureView figure={option.figure} label={`אפשרות ${OPTION_LETTERS[index]}`} className="option-figure" />
               ) : (
-                <span className="option-text">{option.text}</span>
+                <span className="option-text">
+                  <MathText text={option.text ?? ''} />
+                </span>
               )}
               {locked && isCorrect ? <span className="option-mark" aria-hidden="true">✓</span> : null}
               {locked && isSelected && !isCorrect ? <span className="option-mark" aria-hidden="true">✗</span> : null}
@@ -107,21 +112,26 @@ export default function QuestionCard({
       {locked && structured ? (
         <div className="feedback-box">
           <p>
-            <strong>🎯 {he.walkthrough.goal}</strong> {structured.goal}
+            <strong>🎯 {he.walkthrough.goal}</strong>{' '}
+            <MathText text={structured.goal} />
           </p>
           <p>
             <strong>👣 {he.walkthrough.stepsTitle}</strong>
           </p>
           <ol className="explanation-steps">
             {structured.steps.map((step) => (
-              <li key={step}>{step}</li>
+              <li key={step}>
+                <MathText text={step} />
+              </li>
             ))}
           </ol>
           <p>
-            <strong>🧹 {he.walkthrough.eliminateTitle}</strong> {structured.eliminate}
+            <strong>🧹 {he.walkthrough.eliminateTitle}</strong>{' '}
+            <MathText text={structured.eliminate} />
           </p>
           <p>
-            <strong>🏁 {he.walkthrough.conclusionTitle}</strong> {structured.conclusion}
+            <strong>🏁 {he.walkthrough.conclusionTitle}</strong>{' '}
+            <MathText text={structured.conclusion} />
           </p>
           <button
             type="button"

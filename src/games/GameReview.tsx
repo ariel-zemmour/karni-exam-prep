@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import FigureView from '../components/FigureView';
+import MathText from '../components/MathText';
 import { OPTION_LETTERS } from '../components/QuestionCard';
 import { he } from '../i18n/he';
 import type { ReviewEntry } from './meta';
@@ -41,7 +42,9 @@ export default function GameReview({ entries }: { entries: ReviewEntry[] }) {
           key={entryIndex}
           className={`card game-review-item ${entry.isCorrect ? 'is-correct' : 'is-wrong'}`}
         >
-          <p className="question-stem">{entry.stem}</p>
+          <p className="question-stem">
+            <MathText text={entry.stem} />
+          </p>
           {entry.figure ? (
             <div className="question-figure">
               <FigureView figure={entry.figure} />
@@ -69,7 +72,9 @@ export default function GameReview({ entries }: { entries: ReviewEntry[] }) {
                     {option.figure ? (
                       <FigureView figure={option.figure} className="option-figure" />
                     ) : (
-                      <span className="option-text">{option.text}</span>
+                      <span className="option-text">
+                        <MathText text={option.text ?? ''} />
+                      </span>
                     )}
                     {isCorrectOption ? (
                       <span className="option-mark" aria-hidden="true">✓</span>
@@ -110,7 +115,9 @@ export default function GameReview({ entries }: { entries: ReviewEntry[] }) {
                   : `✗ ${he.games.wrongMark}`}
               </strong>
             </p>
-            <p>{entry.explanation}</p>
+            <p>
+              <MathText text={entry.explanation} />
+            </p>
           </div>
         </article>
       ))}

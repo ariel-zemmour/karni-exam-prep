@@ -10,6 +10,7 @@ import { stepDuration } from '../lib/walkthrough';
 import type { WalkthroughStep } from '../lib/walkthrough';
 import { hebrewNarrator, useHasHebrewVoice } from '../utils/hebrewNarrator';
 import FigureView from './FigureView';
+import MathText from './MathText';
 import { OPTION_LETTERS } from './QuestionCard';
 
 function buildStepSpeeds() {
@@ -104,7 +105,9 @@ function VisualState({ step }: { step: WalkthroughStep }) {
       return (
         <div className="step-visual-text" dir={visual.ltr ? 'ltr' : 'rtl'}>
           {visual.lines.map((line) => (
-            <p key={line}>{line}</p>
+            <p key={line}>
+              <MathText text={line} />
+            </p>
           ))}
         </div>
       );
@@ -143,7 +146,9 @@ function VisualState({ step }: { step: WalkthroughStep }) {
                     className="option-figure"
                   />
                 ) : (
-                  <span className="option-text">{option.text}</span>
+                  <span className="option-text">
+                    <MathText text={option.text ?? ''} />
+                  </span>
                 )}
                 {visual.highlightCorrect && index === visual.question.correctIndex ? (
                   <span className="option-mark">✓</span>
@@ -456,7 +461,7 @@ export default function StepPlayer({ steps, title }: StepPlayerProps) {
       </div>
 
       <p className="step-caption" role="status" aria-live="polite">
-        {currentStep.captionHe}
+        <MathText text={currentStep.captionHe} />
       </p>
 
       <div className="step-dots" role="group" aria-label={he.walkthrough.stepsTitle}>

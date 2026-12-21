@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import FigureView from '../components/FigureView';
 import Mascot from '../components/Mascot';
+import MathText from '../components/MathText';
 import { OPTION_LETTERS } from '../components/QuestionCard';
 import { he } from '../i18n/he';
 import { feedbackDelayMs } from '../config/games';
@@ -222,7 +223,9 @@ export default function GenericGame({
       ) : null}
 
       <div className="card" style={{ marginTop: 14 }}>
-        <p className="question-stem">{question.stem}</p>
+        <p className="question-stem">
+          <MathText text={question.stem} />
+        </p>
         {question.figure ? (
           <div className="question-figure">
             <FigureView figure={question.figure} />
@@ -252,7 +255,9 @@ export default function GenericGame({
                 {option.figure ? (
                   <FigureView figure={option.figure} label={`אפשרות ${OPTION_LETTERS[optionIndex]}`} className="option-figure" />
                 ) : (
-                  <span>{option.text}</span>
+                  <span>
+                    <MathText text={option.text ?? ''} />
+                  </span>
                 )}
                 {isMarked ? (
                   <span className="answer-mark" role="status">

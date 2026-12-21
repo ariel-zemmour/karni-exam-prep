@@ -1616,6 +1616,12 @@ select {
   margin-bottom: 16px;
 }
 
+.math-run {
+  unicode-bidi: isolate;
+  direction: ltr;
+  font-weight: inherit;
+}
+
 .site-tour-panel:focus {
   outline: 3px solid var(--accent, #5b4bdb);
   outline-offset: 2px;
