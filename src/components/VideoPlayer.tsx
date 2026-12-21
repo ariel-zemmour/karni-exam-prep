@@ -617,8 +617,8 @@ function FilePlayer({
   const videoRef = useRef<HTMLVideoElement>(null);
   useStoreVersion();
   const narrationOn = getNarrationEnabled();
-  // §40: the settings volume slider in the player is the native file
-  // player's own volume control as well — keep both in sync here.
+  // §40: loudness follows the settings volume. The file element's own
+  // volume is set below; the boolean here only gates the mute state.
   const volumeOn = getSettingsVolume() > 0;
 
   if (source.type !== 'file') return null;
@@ -628,11 +628,13 @@ function FilePlayer({
     if (el) onPositionChange?.(el.currentTime);
   };
 
-  // §40/§41: with narration OFF in settings, file playback stays muted.
+  // §40/§41: with narration OFF in settings, file playback stays muted;
+  // the level itself follows the settings volume slider.
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
     el.muted = !narrationOn || !volumeOn;
+    el.volume = getSettingsVolume() / 100;
   }, [narrationOn, volumeOn]);
 
   if (failed) {
