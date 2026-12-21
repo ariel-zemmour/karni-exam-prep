@@ -1279,6 +1279,36 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §46 exam pause: timed only, questions absent from DOM while paused ---
+{
+  const player46 = readFileSync(join(process.cwd(), 'src', 'pages', 'QuizPlayerPage.tsx'), 'utf8');
+  if (!player46.includes('he.quiz.pauseExam') || !player46.includes('pauseExam')) {
+    errors.push('§46: timed exam must show the "השהה" button');
+  }
+  if (!player46.includes('exam-paused-panel') || !player46.includes('he.quiz.pausedLine')) {
+    errors.push('§46: paused panel with the paused line is missing');
+  }
+  if (!player46.includes('{!paused && visibleItems.map')) {
+    errors.push('§46: questions must not render while paused (removed from DOM, not hidden)');
+  }
+  if (!player46.includes('!paused ?') && !player46.includes('&& !paused')) {
+    errors.push('§46: navigator must not render while paused');
+  }
+  if (!player46.includes('pausedSecondsLeft') || !player46.includes('totalPausedSeconds')) {
+    errors.push('§46: paused clock + total paused time must persist');
+  }
+  if (he.quiz.pausedLine !== 'ההבחינה מושהית. כשתהיה מוכן, לחץ על המשך.') {
+    errors.push('§46: paused line mismatch');
+  }
+  if (he.quiz.pauseExam !== 'השהה' || he.quiz.resumeExam !== 'המשך' || he.quiz.endEarly !== 'סיום מוקדם') {
+    errors.push('§46: pause/resume/end-early labels mismatch');
+  }
+  const storage46 = readFileSync(join(process.cwd(), 'src', 'lib', 'storage.ts'), 'utf8');
+  if (!storage46.includes('pausedSecondsLeft') || !storage46.includes('totalPausedSeconds')) {
+    errors.push('§46: pause state must be stored with quiz progress');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));

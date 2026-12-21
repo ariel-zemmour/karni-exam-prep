@@ -557,6 +557,18 @@ select {
   font-weight: 700;
 }
 
+.exam-paused-panel {
+  text-align: center;
+  padding: 32px 20px;
+  margin-bottom: 18px;
+}
+
+.exam-paused-mascot {
+  width: 72px;
+  height: auto;
+  margin: 0 auto 8px;
+}
+
 .progress-track {
   flex: 1 1 180px;
   height: 12px;

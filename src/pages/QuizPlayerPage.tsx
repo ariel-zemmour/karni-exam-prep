@@ -11,6 +11,8 @@ import { computeDomainBreakdown } from '../lib/domains';
 import { buildPassageNarrationText } from '../lib/explanation';
 import NarrateButton from '../components/NarrateButton';
 import { countCorrect, formatClock, percent, scoreBand } from '../lib/scoring';
+import Mascot from '../components/Mascot';
+import { hebrewNarrator } from '../utils/hebrewNarrator';
 import {
   getQuizProgress,
   recordQuizResult,
@@ -75,6 +77,20 @@ export default function QuizPlayerPage() {
   const [secondsLeft, setSecondsLeft] = useState(() => (quiz?.timeLimitMinutes ?? 70) * 60);
   const [elapsedSeconds, setElapsedSeconds] = useState<number | null>(null);
   const startedAtRef = useRef<number>(Date.now());
+  // §46 exam pause (timed exams only). Persisted so a reload while
+  // paused keeps the exam paused with the clock frozen.
+  const initialProgress = quiz && !onlyMistakes ? getQuizProgress(playerKey) : null;
+  const [paused, setPaused] = useState<boolean>(
+    () => quiz?.kind === 'exam' && !onlyMistakes && initialProgress?.paused === true,
+  );
+  const [pausedSecondsLeft, setPausedSecondsLeft] = useState<number | null>(
+    () => initialProgress?.pausedSecondsLeft ?? null,
+  );
+  const [totalPausedSeconds, setTotalPausedSeconds] = useState<number>(
+    () => initialProgress?.totalPausedSeconds ?? 0,
+  );
+  const pauseStartedAtRef = useRef<number | null>(null);
+  const savedPageRef = useRef<number>(initialProgress?.page ?? 0);
 
   const totalPages = isExam ? Math.max(1, Math.ceil(allQuestions.length / PAGE_SIZE)) : 1;
 
@@ -97,14 +113,14 @@ export default function QuizPlayerPage() {
 
   // Autosave answers/flags + resume pointer.
   useEffect(() => {
-    if (!quiz || checked) return;
-    saveQuizProgress(playerKey, { answers, flagged, checked: false });
+    if (!quiz || checked || paused) return;
+    saveQuizProgress(playerKey, { answers, flagged, checked: false, page });
     if (!onlyMistakes) setResume({ kind: quiz.kind, id: quiz.id, ts: Date.now() });
-  }, [answers, flagged, checked, quiz, playerKey, onlyMistakes]);
+  }, [answers, flagged, checked, paused, page, quiz, playerKey, onlyMistakes]);
 
-  // Exam countdown.
+  // Exam countdown. §46: it never advances while paused.
   useEffect(() => {
-    if (!clockOn || checked || timeUpOpen) return;
+    if (!clockOn || checked || timeUpOpen || paused) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -116,7 +132,7 @@ export default function QuizPlayerPage() {
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [clockOn, checked, timeUpOpen]);
+  }, [clockOn, checked, timeUpOpen, paused]);
 
   if (!quiz) return <NotFoundPage />;
 
@@ -166,12 +182,86 @@ export default function QuizPlayerPage() {
     );
   };
 
+  const persistPauseState = (next: {
+    paused: boolean;
+    pausedSecondsLeft: number | null;
+    totalPausedSeconds: number;
+    page: number;
+  }) => {
+    saveQuizProgress(playerKey, {
+      answers,
+      flagged,
+      checked: false,
+      paused: next.paused,
+      pausedSecondsLeft: next.pausedSecondsLeft,
+      totalPausedSeconds: next.totalPausedSeconds,
+      page: next.page,
+    });
+  };
+
+  const pauseExam = () => {
+    if (!isExam || !clockOn || checked || paused) return;
+    pauseStartedAtRef.current = Date.now();
+    savedPageRef.current = page;
+    // §46.4: stop any spoken narration at once.
+    try {
+      hebrewNarrator.stop();
+    } catch {
+      /* ignore */
+    }
+    setPausedSecondsLeft(secondsLeft);
+    setPaused(true);
+    persistPauseState({
+      paused: true,
+      pausedSecondsLeft: secondsLeft,
+      totalPausedSeconds,
+      page,
+    });
+  };
+
+  const resumeExam = () => {
+    if (!paused) return;
+    const extra = pauseStartedAtRef.current
+      ? Math.max(0, Math.floor((Date.now() - pauseStartedAtRef.current) / 1000))
+      : 0;
+    const nextTotalPaused = totalPausedSeconds + extra;
+    const restoredLeft = pausedSecondsLeft ?? secondsLeft;
+    pauseStartedAtRef.current = null;
+    setTotalPausedSeconds(nextTotalPaused);
+    setSecondsLeft(restoredLeft);
+    setPage(savedPageRef.current);
+    setPaused(false);
+    persistPauseState({
+      paused: false,
+      pausedSecondsLeft: restoredLeft,
+      totalPausedSeconds: nextTotalPaused,
+      page: savedPageRef.current,
+    });
+  };
+
+  const endExamEarly = () => {
+    // §46.1: same unanswered warning as the normal check flow.
+    if (unansweredCount > 0) {
+      setUnansweredOpen(true);
+    } else {
+      doCheck();
+    }
+  };
+
   const doCheck = () => {
     setChecked(true);
     setUnansweredOpen(false);
     setTimeUpOpen(false);
     setElapsedSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
-    saveQuizProgress(playerKey, { answers, flagged, checked: true });
+    saveQuizProgress(playerKey, {
+      answers,
+      flagged,
+      checked: true,
+      paused: false,
+      pausedSecondsLeft: null,
+      totalPausedSeconds,
+      page,
+    });
     if (!onlyMistakes) recordQuizResult(quiz.id, resultPercent);
   };
 
@@ -181,8 +271,20 @@ export default function QuizPlayerPage() {
     setChecked(false);
     setPage(0);
     setElapsedSeconds(null);
+    setPaused(false);
+    setPausedSecondsLeft(null);
+    setTotalPausedSeconds(0);
+    pauseStartedAtRef.current = null;
     startedAtRef.current = Date.now();
-    saveQuizProgress(playerKey, { answers: {}, flagged: [], checked: false });
+    saveQuizProgress(playerKey, {
+      answers: {},
+      flagged: [],
+      checked: false,
+      paused: false,
+      pausedSecondsLeft: null,
+      totalPausedSeconds: 0,
+      page: 0,
+    });
     if (isExam && withClock) {
       setClockOn(true);
       setSecondsLeft((quiz.timeLimitMinutes ?? 70) * 60);
@@ -248,7 +350,14 @@ export default function QuizPlayerPage() {
           />
         </div>
         {isExam && clockOn && !checked ? (
-          <span>⏱️ {format(he.quiz.timeLeft, { time: formatClock(secondsLeft) })}</span>
+          <>
+            <span>⏱️ {format(he.quiz.timeLeft, { time: formatClock(paused ? (pausedSecondsLeft ?? secondsLeft) : secondsLeft) })}</span>
+            {!paused ? (
+              <button type="button" className="button small" onClick={pauseExam}>
+                ⏸ {he.quiz.pauseExam}
+              </button>
+            ) : null}
+          </>
         ) : null}
         {isExam ? (
           <span>
@@ -289,6 +398,11 @@ export default function QuizPlayerPage() {
           {elapsedSeconds !== null ? (
             <p>
               {he.quiz.timeTaken}: {formatClock(elapsedSeconds)}
+            </p>
+          ) : null}
+          {isExam && (totalPausedSeconds > 0 || paused) ? (
+            <p>
+              {he.quiz.pausedTimeTaken}: {formatClock(totalPausedSeconds)}
             </p>
           ) : null}
           {isExam ? (
@@ -346,7 +460,31 @@ export default function QuizPlayerPage() {
         </section>
       ) : null}
 
-      {visibleItems.map((item, idx) => {
+      {/* §46: while paused nothing solvable is in the DOM at all. */}
+      {paused ? (
+        <section className="card exam-paused-panel" aria-live="polite">
+          <Mascot className="exam-paused-mascot" mood="explaining" />
+          <h2>{quiz.title}</h2>
+          <p>{he.quiz.pausedLine}</p>
+          <p>
+            ⏱️ {format(he.quiz.timeLeft, { time: formatClock(pausedSecondsLeft ?? secondsLeft) })}
+          </p>
+          <p>
+            {format(he.quiz.answeredOf, { answered: answeredCount, total: allQuestions.length })} ·{' '}
+            {format(he.quiz.flaggedSummary, { n: flagged.length })}
+          </p>
+          <div className="chip-row">
+            <button type="button" className="button primary" onClick={resumeExam}>
+              ▶ {he.quiz.resumeExam}
+            </button>
+            <button type="button" className="button" onClick={endExamEarly}>
+              {he.quiz.endEarly}
+            </button>
+          </div>
+        </section>
+      ) : null}
+
+      {!paused && visibleItems.map((item, idx) => {
         const showPassage =
           item.passage &&
           (idx === 0 || visibleItems[idx - 1].passage?.title !== item.passage.title);
@@ -375,7 +513,7 @@ export default function QuizPlayerPage() {
         );
       })}
 
-      {isExam && !checked ? (
+      {isExam && !checked && !paused ? (
         <section className="card">
           <h2>{he.quiz.navigator}</h2>
           <div className="navigator">
@@ -436,7 +574,7 @@ export default function QuizPlayerPage() {
         </section>
       ) : null}
 
-      {!isExam && !checked ? (
+      {!isExam && !checked && !paused ? (
         <div className="pager-row">
           <span>{format(he.quiz.answeredOf, { answered: answeredCount, total: allQuestions.length })}</span>
           <button type="button" className="button primary" onClick={onCheckClick}>

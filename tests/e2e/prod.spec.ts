@@ -99,6 +99,31 @@ test('prod §41: each renamed grades 7-9 exam has no English words, and a variab
   }
 });
 
+test('prod §46: exam pause stops the clock and removes questions from the DOM', async ({
+  page,
+}) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/exams/exam-g79-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.locator('.question-card').nth(0).locator('.option-card').nth(0).click();
+  await page.locator('.question-card').nth(1).locator('.option-card').nth(1).click();
+  await page.getByRole('button', { name: /השהה/ }).click();
+  await expect(page.locator('.exam-paused-panel')).toBeVisible();
+  await expect(page.locator('.question-stem')).toHaveCount(0);
+  await expect(page.locator('input[type=radio]')).toHaveCount(0);
+  await expect(page.locator('.navigator button')).toHaveCount(0);
+  const frozen = (await page.locator('.exam-paused-panel').innerText()).match(/נשארו ([\d:]+)/)?.[1];
+  await page.waitForTimeout(3200);
+  const still = await page.locator('.exam-paused-panel').innerText();
+  expect(still.match(/נשארו ([\d:]+)/)?.[1]).toBe(frozen);
+  await page.reload();
+  await expect(page.locator('.exam-paused-panel')).toBeVisible();
+  await expect(page.locator('.question-stem')).toHaveCount(0);
+  await page.getByRole('button', { name: /המשך/ }).click();
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await expect(page.locator('input[type=radio]:checked')).toHaveCount(2);
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

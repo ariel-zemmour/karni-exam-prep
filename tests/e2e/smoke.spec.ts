@@ -457,6 +457,52 @@ test('age 14 child profile: no English words, math variables render, interface H
   expect(bodyText).toContain('מבחן כניסה');
 });
 
+test('exam pause: clock stops, questions leave the DOM, resume restores answers and time (§46)', async ({
+  page,
+}) => {
+  await page.goto('/#/exams/exam-g79-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /השהה/ })).toBeVisible();
+
+  // Answer two questions and flag one.
+  await page.locator('.question-card').nth(0).locator('.option-card').nth(0).click();
+  await page.locator('.question-card').nth(1).locator('.option-card').nth(1).click();
+  await page.locator('.question-card').nth(0).getByRole('button', { name: /סמן לבדיקה/ }).click();
+  await expect(page.locator('.quiz-sticky-bar')).toContainText('ענית על 2 מתוך 100');
+  const timeBefore = (await page.locator('.quiz-sticky-bar').innerText()).match(/נשארו ([\d:]+)/)?.[1];
+  expect(timeBefore).toBeTruthy();
+
+  await page.getByRole('button', { name: /השהה/ }).click();
+  await expect(page.locator('.exam-paused-panel')).toBeVisible();
+  await expect(page.locator('.exam-paused-panel')).toContainText('ההבחינה מושהית');
+  // Nothing solvable is in the DOM.
+  await expect(page.locator('.question-stem')).toHaveCount(0);
+  await expect(page.locator('input[type=radio]')).toHaveCount(0);
+  await expect(page.locator('.navigator button')).toHaveCount(0);
+  const panelText = await page.locator('.exam-paused-panel').innerText();
+  expect(panelText).toMatch(/נשארו [\d:]+/);
+
+  // The clock does not advance while paused.
+  const frozen = panelText.match(/נשארו ([\d:]+)/)?.[1];
+  await page.waitForTimeout(3200);
+  const stillFrozen = await page.locator('.exam-paused-panel').innerText();
+  expect(stillFrozen.match(/נשארו ([\d:]+)/)?.[1]).toBe(frozen);
+
+  // Reload: still paused, still no questions.
+  await page.reload();
+  await expect(page.locator('.exam-paused-panel')).toBeVisible();
+  await expect(page.locator('.question-stem')).toHaveCount(0);
+
+  // Resume: same answers/flags, clock continues.
+  await page.getByRole('button', { name: /המשך/ }).click();
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await expect(page.locator('.quiz-sticky-bar')).toContainText('ענית על 2 מתוך 100');
+  await expect(page.locator('input[type=radio]:checked')).toHaveCount(2);
+  await expect(page.locator('.flag-badge')).toHaveCount(1);
+  const resumed = await page.locator('.quiz-sticky-bar').innerText();
+  expect(resumed.match(/נשארו ([\d:]+)/)?.[1]).toBe(frozen);
+});
+
 test('first visit: site tour panel shows on home, dismiss persists, settings replays it (§39)', async ({
   page,
 }) => {

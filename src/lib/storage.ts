@@ -78,6 +78,14 @@ export interface QuizProgress {
   best: number | null;
   last: number | null;
   completed: boolean;
+  /** §46 exam pause: survives reload; the exam stays paused until resumed. */
+  paused?: boolean;
+  /** §46 remaining exam seconds at pause time (clock does not advance while paused). */
+  pausedSecondsLeft?: number | null;
+  /** §46 accumulated paused seconds, shown on the result screen. */
+  totalPausedSeconds?: number;
+  /** §46 current page index, restored on resume. */
+  page?: number;
   updatedAt: number;
 }
 
