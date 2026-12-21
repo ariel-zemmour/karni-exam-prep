@@ -20,8 +20,6 @@ interface QuestionCardProps {
   selected: number | undefined;
   onSelect: (optionIndex: number) => void;
   locked?: boolean;
-  flagged?: boolean;
-  onToggleFlag?: () => void;
 }
 
 export default function QuestionCard({
@@ -30,8 +28,6 @@ export default function QuestionCard({
   selected,
   onSelect,
   locked = false,
-  flagged = false,
-  onToggleFlag,
 }: QuestionCardProps) {
   const [showPlayer, setShowPlayer] = useState(false);
   const structured = locked ? buildStructuredExplanation(question) : null;
@@ -40,7 +36,6 @@ export default function QuestionCard({
       <legend className="question-title">
         {format(he.quiz.questionNumber, { n: number })}
         <span className="domain-badge">{domainOfTopicLabel(question.topicId)}</span>
-        {flagged ? <span className="flag-badge">🚩 {he.quiz.flagged}</span> : null}
       </legend>
 
       <p className="question-stem">
@@ -97,16 +92,6 @@ export default function QuestionCard({
           text={buildQuestionNarrationText(question)}
           label={he.narration.readQuestion}
         />
-        {onToggleFlag ? (
-          <button
-            type="button"
-            className={flagged ? 'chip-button active' : 'chip-button'}
-            aria-pressed={flagged}
-            onClick={onToggleFlag}
-          >
-            🚩 {flagged ? he.quiz.unflagQuestion : he.quiz.flagQuestion}
-          </button>
-        ) : null}
       </div>
 
       {locked && structured ? (

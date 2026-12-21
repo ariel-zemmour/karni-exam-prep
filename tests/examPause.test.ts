@@ -104,7 +104,6 @@ describe('§46 exam pause', () => {
       };
       chooseOption(0, 0);
       chooseOption(1, 1);
-      click(findButton('סמן לבדיקה'));
       expect(container.textContent).toContain('ענית על 2 מתוך 100');
       const timeBefore = container.textContent?.match(/נשארו ([\d:]+)/)?.[1];
       expect(timeBefore).toBeTruthy();
@@ -131,7 +130,8 @@ describe('§46 exam pause', () => {
       click(findButton('המשך'));
       expect(container.querySelectorAll('.question-stem').length).toBeGreaterThan(0);
       expect(container.querySelectorAll('input[type=radio]:checked').length).toBe(2);
-      expect(container.querySelectorAll('.flag-badge').length).toBe(1);
+      expect(findButton('סמן לבדיקה')).toBeUndefined();
+      expect(container.querySelectorAll('.flag-badge').length).toBe(0);
       const progress = getQuizProgress('exam-g79-1');
       expect(progress.paused).toBe(false);
       expect(progress.totalPausedSeconds ?? 0).toBeGreaterThanOrEqual(30);

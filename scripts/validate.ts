@@ -1300,6 +1300,21 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- owner request (2026-12-21): no flag-for-review UI; answers auto-captured ---
+{
+  const cardTextNoFlag = readFileSync(join(process.cwd(), 'src', 'components', 'QuestionCard.tsx'), 'utf8');
+  const playerTextNoFlag = readFileSync(join(process.cwd(), 'src', 'pages', 'QuizPlayerPage.tsx'), 'utf8');
+  if (cardTextNoFlag.includes('onToggleFlag') || cardTextNoFlag.includes('flag-badge')) {
+    errors.push('OWNER: QuestionCard must not contain a flag-for-review control');
+  }
+  if (playerTextNoFlag.includes('toggleFlag') || playerTextNoFlag.includes('flaggedCell')) {
+    errors.push('OWNER: QuizPlayerPage must not contain flag state/UI');
+  }
+  if (/setFlagged/.test(playerTextNoFlag)) {
+    errors.push('OWNER: answers are captured automatically; no flag state setter may exist');
+  }
+}
+
 // --- §46 exam pause: timed only, questions absent from DOM while paused ---
 {
   const player46 = readFileSync(join(process.cwd(), 'src', 'pages', 'QuizPlayerPage.tsx'), 'utf8');

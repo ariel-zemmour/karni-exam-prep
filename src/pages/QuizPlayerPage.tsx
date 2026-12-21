@@ -58,10 +58,6 @@ export default function QuizPlayerPage() {
     if (!quiz) return {};
     return { ...getQuizProgress(playerKey).answers };
   });
-  const [flagged, setFlagged] = useState<string[]>(() => {
-    if (!quiz) return [];
-    return [...getQuizProgress(playerKey).flagged];
-  });
   const [hadSavedAnswers] = useState<boolean>(() => {
     if (!quiz) return false;
     return Object.keys(getQuizProgress(playerKey).answers).length > 0;
@@ -109,7 +105,6 @@ export default function QuizPlayerPage() {
   useEffect(() => {
     const progress = getQuizProgress(playerKey);
     setAnswers({ ...progress.answers });
-    setFlagged([...progress.flagged]);
     // §35.3: keep a checked review sheet locked on (re)open.
     setChecked(quiz?.kind === 'review' && !onlyMistakes ? progress.checked : false);
     setPage(0);
@@ -118,12 +113,14 @@ export default function QuizPlayerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playerKey]);
 
-  // Autosave answers/flags + resume pointer.
+  // Autosave answers (captured automatically on every selection) +
+  // resume pointer. Legacy flagged field is written empty so old
+  // records stay shape-compatible without any flag UI.
   useEffect(() => {
     if (!quiz || checked || paused) return;
-    saveQuizProgress(playerKey, { answers, flagged, checked: false, page });
+    saveQuizProgress(playerKey, { answers, flagged: [], checked: false, page });
     if (!onlyMistakes) setResume({ kind: quiz.kind, id: quiz.id, ts: Date.now() });
-  }, [answers, flagged, checked, paused, page, quiz, playerKey, onlyMistakes]);
+  }, [answers, checked, paused, page, quiz, playerKey, onlyMistakes]);
 
   // Exam countdown. §46: it never advances while paused.
   useEffect(() => {
@@ -179,14 +176,10 @@ export default function QuizPlayerPage() {
   }));
 
   const selectAnswer = (questionId: string, optionIndex: number) => {
-    if (checked) return;
+    if (checked || paused) return;
+    // Answers are captured automatically on selection (autosaved by
+    // the effect above) — no separate mark/confirm step.
     setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
-  };
-
-  const toggleFlag = (questionId: string) => {
-    setFlagged((prev) =>
-      prev.includes(questionId) ? prev.filter((x) => x !== questionId) : [...prev, questionId],
-    );
   };
 
   const persistPauseState = (next: {
@@ -197,7 +190,7 @@ export default function QuizPlayerPage() {
   }) => {
     saveQuizProgress(playerKey, {
       answers,
-      flagged,
+      flagged: [],
       checked: false,
       paused: next.paused,
       pausedSecondsLeft: next.pausedSecondsLeft,
@@ -264,7 +257,7 @@ export default function QuizPlayerPage() {
     setElapsedSeconds(Math.floor((Date.now() - startedAtRef.current) / 1000));
     saveQuizProgress(playerKey, {
       answers,
-      flagged,
+      flagged: [],
       checked: true,
       paused: false,
       pausedSecondsLeft: null,
@@ -277,7 +270,6 @@ export default function QuizPlayerPage() {
   const tryAgain = () => {
     setScratchClearSignal((n) => n + 1);
     setAnswers({});
-    setFlagged([]);
     setChecked(false);
     setPage(0);
     setElapsedSeconds(null);
@@ -370,10 +362,7 @@ export default function QuizPlayerPage() {
           </>
         ) : null}
         {isExam ? (
-          <span>
-            {format(he.quiz.unansweredSummary, { n: unansweredCount })} ·{' '}
-            {format(he.quiz.flaggedSummary, { n: flagged.length })}
-          </span>
+          <span>{format(he.quiz.unansweredSummary, { n: unansweredCount })}</span>
         ) : null}
         {isExam && !checked && !paused ? (
           <button
@@ -490,8 +479,7 @@ export default function QuizPlayerPage() {
             ⏱️ {format(he.quiz.timeLeft, { time: formatClock(pausedSecondsLeft ?? secondsLeft) })}
           </p>
           <p>
-            {format(he.quiz.answeredOf, { answered: answeredCount, total: allQuestions.length })} ·{' '}
-            {format(he.quiz.flaggedSummary, { n: flagged.length })}
+            {format(he.quiz.answeredOf, { answered: answeredCount, total: allQuestions.length })}
           </p>
           <div className="chip-row">
             <button type="button" className="button primary" onClick={resumeExam}>
@@ -538,8 +526,6 @@ export default function QuizPlayerPage() {
               selected={answers[item.question.id]}
               onSelect={(optionIndex) => selectAnswer(item.question.id, optionIndex)}
               locked={checked}
-              flagged={flagged.includes(item.question.id)}
-              onToggleFlag={isExam && !checked ? () => toggleFlag(item.question.id) : undefined}
             />
           </div>
         );
@@ -552,12 +538,11 @@ export default function QuizPlayerPage() {
             {allQuestions.map((q, index) => {
               const state = answers[q.id] !== undefined ? 'answered' : '';
               const current = page === Math.floor(index / PAGE_SIZE) ? 'current' : '';
-              const flaggedCell = flagged.includes(q.id) ? 'flagged-cell' : '';
               return (
                 <button
                   key={q.id}
                   type="button"
-                  className={`${state} ${current} ${flaggedCell}`.trim()}
+                  className={`${state} ${current}`.trim()}
                   aria-label={`${format(he.quiz.questionNumber, { n: index + 1 })} – ${
                     answers[q.id] !== undefined ? he.quiz.answered : he.quiz.unanswered
                   }`}
@@ -595,8 +580,6 @@ export default function QuizPlayerPage() {
           </div>
           <p>
             {unansweredCount === 0 ? he.quiz.allAnswered : format(he.quiz.unansweredSummary, { n: unansweredCount })}
-            {' · '}
-            {format(he.quiz.flaggedSummary, { n: flagged.length })}
           </p>
           {onLastPage ? (
             <button type="button" className="button primary" onClick={onCheckClick}>
@@ -632,10 +615,7 @@ export default function QuizPlayerPage() {
       >
         <p>{format(he.quiz.unansweredBody, { n: unansweredCount })}</p>
         {isExam ? (
-          <p>
-            {format(he.quiz.unansweredSummary, { n: unansweredCount })} ·{' '}
-            {format(he.quiz.flaggedSummary, { n: flagged.length })}
-          </p>
+          <p>{format(he.quiz.unansweredSummary, { n: unansweredCount })}</p>
         ) : null}
       </Modal>
 
