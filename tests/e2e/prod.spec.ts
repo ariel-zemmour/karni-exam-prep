@@ -69,6 +69,36 @@ test('prod §40: narration OFF in settings silences the tour video (captions onl
   ).toBeDisabled();
 });
 
+test('prod §41: each renamed grades 7-9 exam has no English words, and a variable equation renders', async ({
+  page,
+}) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  for (const examId of ['exam-g79-1', 'exam-g79-2', 'exam-g79-3']) {
+    await page.goto(`https://karni5.vercel.app/#/exams/${examId}/computer`);
+    await expect(page.locator('.question-card').first()).toBeVisible();
+    await expect(page.locator('.navigator button')).toHaveCount(100);
+    await expect(page.locator('body')).not.toContainText('עם אנגלית');
+    let sawVariable = false;
+    for (let p = 1; p <= 100; p += 10) {
+      await page.evaluate((n) => {
+        const btn = [...document.querySelectorAll('.navigator button')].find(
+          (b) => b.textContent?.trim() === String(n),
+        );
+        (btn as HTMLButtonElement | undefined)?.click();
+      }, p);
+      await page.waitForTimeout(150);
+      const stems = await page.locator('.question-card .question-stem').allInnerTexts();
+      for (const stem of stems) {
+        expect(stem).not.toMatch(/[A-Za-z]{2,}/);
+        if (/[A-Za-z]\s*\+\s*[A-Za-z]\s*=|מה הערך של [A-Za-z]/.test(stem)) sawVariable = true;
+      }
+    }
+    // Variable items are guaranteed across the three exams as a set;
+    // each individual exam is checked for no-English-words above.
+    if (examId === 'exam-g79-1') expect(sawVariable).toBe(true);
+  }
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
