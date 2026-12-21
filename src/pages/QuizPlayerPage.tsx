@@ -12,6 +12,8 @@ import { buildPassageNarrationText } from '../lib/explanation';
 import NarrateButton from '../components/NarrateButton';
 import { countCorrect, formatClock, percent, scoreBand } from '../lib/scoring';
 import Mascot from '../components/Mascot';
+import ScratchPad from '../components/ScratchPad';
+import type { ScratchState } from '../components/ScratchPad';
 import { hebrewNarrator } from '../utils/hebrewNarrator';
 import {
   getQuizProgress,
@@ -91,6 +93,11 @@ export default function QuizPlayerPage() {
   );
   const pauseStartedAtRef = useRef<number | null>(null);
   const savedPageRef = useRef<number>(initialProgress?.page ?? 0);
+  // §47 scratch area (exams only, memory-only content, kept in this
+  // parent so it survives the pause unmount and is never persisted).
+  const [scratchOpen, setScratchOpen] = useState(false);
+  const [scratchClearSignal, setScratchClearSignal] = useState(0);
+  const [scratchState, setScratchState] = useState<ScratchState>({ strokes: [], notes: '' });
 
   const totalPages = isExam ? Math.max(1, Math.ceil(allQuestions.length / PAGE_SIZE)) : 1;
 
@@ -249,6 +256,8 @@ export default function QuizPlayerPage() {
   };
 
   const doCheck = () => {
+    // §47.3: ending the attempt clears the scratch content.
+    setScratchClearSignal((n) => n + 1);
     setChecked(true);
     setUnansweredOpen(false);
     setTimeUpOpen(false);
@@ -266,6 +275,7 @@ export default function QuizPlayerPage() {
   };
 
   const tryAgain = () => {
+    setScratchClearSignal((n) => n + 1);
     setAnswers({});
     setFlagged([]);
     setChecked(false);
@@ -364,6 +374,16 @@ export default function QuizPlayerPage() {
             {format(he.quiz.unansweredSummary, { n: unansweredCount })} ·{' '}
             {format(he.quiz.flaggedSummary, { n: flagged.length })}
           </span>
+        ) : null}
+        {isExam && !checked && !paused ? (
+          <button
+            type="button"
+            className="button small scratch-toggle-btn"
+            aria-expanded={scratchOpen}
+            onClick={() => setScratchOpen((v) => !v)}
+          >
+            ✏️ {he.quiz.scratchToggle}
+          </button>
         ) : null}
       </div>
 
@@ -482,6 +502,18 @@ export default function QuizPlayerPage() {
             </button>
           </div>
         </section>
+      ) : null}
+
+      {/* §47: scratch area beside the questions on wide screens,
+          below them on phones; hidden while paused (with the
+          questions) and after the check. Exams only. */}
+      {isExam && !checked && !paused && scratchOpen ? (
+        <ScratchPad
+          clearSignal={scratchClearSignal}
+          onClose={() => setScratchOpen(false)}
+          state={scratchState}
+          onStateChange={setScratchState}
+        />
       ) : null}
 
       {!paused && visibleItems.map((item, idx) => {

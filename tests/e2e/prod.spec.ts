@@ -124,6 +124,34 @@ test('prod §46: exam pause stops the clock and removes questions from the DOM',
   await expect(page.locator('input[type=radio]:checked')).toHaveCount(2);
 });
 
+test('prod §47: scratch area draws, pauses hidden, resumes with content, review excludes it', async ({
+  page,
+}) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/exams/exam-g79-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.getByRole('button', { name: /מחשבון ומקום לחישובים/ }).click();
+  const box = await page.locator('.scratch-canvas').boundingBox();
+  expect(box).toBeTruthy();
+  await page.mouse.move(box!.x + 20, box!.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + 120, box!.y + 80, { steps: 8 });
+  await page.mouse.up();
+  await page.locator('#scratch-notes').fill('12 × 7 = 84');
+  await page.locator('.question-card').nth(0).locator('.option-card').nth(0).click();
+  await page.getByRole('button', { name: /השהה/ }).click();
+  await expect(page.locator('.scratch-pad')).toHaveCount(0);
+  await page.getByRole('button', { name: /המשך/ }).click();
+  await expect(page.locator('#scratch-notes')).toHaveValue('12 × 7 = 84');
+  await expect(page.locator('.scratch-canvas')).toHaveAttribute('data-has-ink', 'true');
+  await page.getByRole('button', { name: /השהה/ }).click();
+  await page.getByRole('button', { name: /סיום מוקדם/ }).click();
+  await page.getByRole('button', { name: /לבדוק בכל זאת/ }).click();
+  await expect(page.locator('.results-card')).toBeVisible();
+  await expect(page.locator('.scratch-pad')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('12 × 7 = 84');
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

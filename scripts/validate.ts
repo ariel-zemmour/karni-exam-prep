@@ -1279,6 +1279,27 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §47 exam scratch area: exams only, memory-only, no calculator ---
+{
+  const scratchText47 = readFileSync(join(process.cwd(), 'src', 'components', 'ScratchPad.tsx'), 'utf8');
+  if (!scratchText47.includes('onPointerDown') || !scratchText47.includes('destination-out')) {
+    errors.push('§47: scratch pad must draw with pointer events and an eraser');
+  }
+  if (/localStorage|fetch\(|apiRequest|saveQuizProgress/.test(scratchText47)) {
+    errors.push('§47: scratch content must never be stored or sent anywhere');
+  }
+  const player47 = readFileSync(join(process.cwd(), 'src', 'pages', 'QuizPlayerPage.tsx'), 'utf8');
+  if (!player47.includes('<ScratchPad') || !player47.includes('isExam && !checked && !paused')) {
+    errors.push('§47: scratch area must render only in exams, hidden while paused/checked');
+  }
+  if (he.quiz.scratchToggle !== 'מחשבון ומקום לחישובים') {
+    errors.push('§47: scratch toggle label mismatch');
+  }
+  if (he.quiz.scratchClear !== 'נקה' || he.quiz.scratchClose !== 'סגור') {
+    errors.push('§47: scratch clear/close labels mismatch');
+  }
+}
+
 // --- §46 exam pause: timed only, questions absent from DOM while paused ---
 {
   const player46 = readFileSync(join(process.cwd(), 'src', 'pages', 'QuizPlayerPage.tsx'), 'utf8');

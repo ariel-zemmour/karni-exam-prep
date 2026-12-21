@@ -503,6 +503,42 @@ test('exam pause: clock stops, questions leave the DOM, resume restores answers 
   expect(resumed.match(/נשארו ([\d:]+)/)?.[1]).toBe(frozen);
 });
 
+test('exam scratch area: draw + type, pause hides it, resume restores, review excludes it (§47)', async ({
+  page,
+}) => {
+  await page.goto('/#/exams/exam-g79-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.getByRole('button', { name: /מחשבון ומקום לחישובים/ }).click();
+  const pad = page.locator('.scratch-pad');
+  await expect(pad).toBeVisible();
+  await expect(pad).toContainText('מקום לחישובים');
+
+  const box = await page.locator('.scratch-canvas').boundingBox();
+  expect(box).toBeTruthy();
+  await page.mouse.move(box!.x + 20, box!.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + 120, box!.y + 80, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator('.scratch-canvas')).toHaveAttribute('data-has-ink', 'true');
+
+  await pad.locator('#scratch-notes').fill('12 × 7 = 84');
+  await page.locator('.question-card').nth(0).locator('.option-card').nth(0).click();
+
+  await page.getByRole('button', { name: /השהה/ }).click();
+  await expect(page.locator('.scratch-pad')).toHaveCount(0);
+  await page.getByRole('button', { name: /המשך/ }).click();
+  await expect(page.locator('#scratch-notes')).toHaveValue('12 × 7 = 84');
+  await expect(page.locator('.scratch-canvas')).toHaveAttribute('data-has-ink', 'true');
+
+  // End via early finish → unanswered warning → check anyway.
+  await page.getByRole('button', { name: /השהה/ }).click();
+  await page.getByRole('button', { name: /סיום מוקדם/ }).click();
+  await page.getByRole('button', { name: /לבדוק בכל זאת/ }).click();
+  await expect(page.locator('.results-card')).toBeVisible();
+  await expect(page.locator('.scratch-pad')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('12 × 7 = 84');
+});
+
 test('first visit: site tour panel shows on home, dismiss persists, settings replays it (§39)', async ({
   page,
 }) => {
