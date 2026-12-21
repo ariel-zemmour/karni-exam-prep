@@ -388,7 +388,7 @@ test('sheet labels match computed difficulty levels; quarter question not presen
   expect(firstStem).not.toContain('רבע מ־104');
 });
 
-test('age 14 child profile: English exam items and math variables render, interface Hebrew only (§31)', async ({
+test('age 14 child profile: no English words, math variables render, interface Hebrew only (§41)', async ({
   page,
 }) => {
   const email = `e2e-age14-${Date.now()}@test.local`;
@@ -422,13 +422,13 @@ test('age 14 child profile: English exam items and math variables render, interf
   await expect(page.getByRole('dialog', { name: 'דנה' })).toBeVisible();
   await page.keyboard.press('Escape');
 
-  // Open the age-14 (with-English) exam: exactly 100 items in the navigator.
-  await page.goto('/#/exams/exam-g79-en-1/computer');
+  // Open a grades 7-9 exam (age 14 pool): exactly 100 items, renamed title.
+  await page.goto('/#/exams/exam-g79-1/computer');
   await expect(page.locator('.question-card').first()).toBeVisible();
   await expect(page.locator('.navigator button')).toHaveCount(100);
 
-  // Scan every page: English items and math-variable items both render.
-  let sawEnglish = false;
+  // Scan sampled pages: no English words anywhere; math variables render.
+  let sawEnglishWord = false;
   let sawVariable = false;
   for (let p = 1; p <= 100; p += 10) {
     await page.evaluate((n) => {
@@ -442,12 +442,13 @@ test('age 14 child profile: English exam items and math variables render, interf
       .locator('.question-card .question-stem')
       .allInnerTexts();
     for (const stem of stems) {
-      if (/[A-Za-z]{2,}/.test(stem)) sawEnglish = true;
+      if (/[A-Za-z]{2,}/.test(stem)) sawEnglishWord = true;
       if (/[A-Za-z]\s*\+\s*[A-Za-z]\s*=|מה הערך של [A-Za-z]/.test(stem)) sawVariable = true;
     }
   }
-  expect(sawEnglish).toBe(true);
+  expect(sawEnglishWord).toBe(false);
   expect(sawVariable).toBe(true);
+  await expect(page.locator('body')).not.toContainText('עם אנגלית');
 
   // The interface chrome stays Hebrew-only (sidebar has no Latin).
   const sidebarText = await page.locator('aside').first().innerText();

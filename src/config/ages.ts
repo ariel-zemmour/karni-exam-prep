@@ -70,11 +70,13 @@ export const AGE_MAPPINGS: AgeMapping[] = [
     includeEnglish: false,
   },
   {
+    // §41: no English chapter at any age; age 14 uses the grades-7-9
+    // track at difficulty 3.
     ageGroup: '14',
-    tracks: ['grades-7-9-en'],
+    tracks: ['grades-7-9'],
     difficulties: [3],
-    chapters: [...QUANTITATIVE, ...VERBAL, ...FIGURAL, ...MECHANICS, 'english'],
-    includeEnglish: true,
+    chapters: [...QUANTITATIVE, ...VERBAL, ...FIGURAL, ...MECHANICS],
+    includeEnglish: false,
   },
 ];
 

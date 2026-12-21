@@ -462,22 +462,26 @@ Run `npm run validate` after any content change.
 - Progress is stored in the browser (`localStorage`) and, when signed
   in, synced to the account server (§23/§29); the site also works
   fully offline while signed out.
-- §31 age mapping (default, pending owner approval) — dropdown values
-  are exactly `7-8, 9, 10, 11, 12, 13, 14` (`src/config/ages.ts`):
+- §31/§41 age mapping (default, pending owner approval) — dropdown
+  values are exactly `7-8, 9, 10, 11, 12, 13, 14` (`src/config/ages.ts`):
   - `7-8`: track stage A (reading + arithmetic), difficulty 1.
   - `9`: stage A plus stage B verbal/figural chapters, difficulty 1.
   - `10`–`11`: track stage B (`שלב ב'`), difficulties 1–2, all §31.2
-    chapters except English.
-  - `12`–`13`: track `כניסה לז׳–ט׳`, difficulties 2–3, all §31.2 chapters
-    except English.
-  - `14`: track `כניסה לז׳–ט׳ עם אנגלית`, difficulty 3, including the
-    English chapter (the only age group with English items).
+    chapters.
+  - `12`–`13`: track `כניסה לז׳–ט׳`, difficulties 2–3, all §31.2 chapters.
+  - `14`: same `כניסה לז׳–ט׳` track, difficulty 3. §41 removed the
+    English chapter from every age group: no English-language items
+    anywhere, exam cards are named "מבחן כניסה לז׳–ט׳ 1..6" (100
+    questions, 90 minutes), and the removed items stay in the bank
+    marked REMOVED-BY-OWNER-RULE and listed in
+    `reports/repair-queue.md`. Single-letter math variables
+    (A, B, x, y…) in equations stay allowed (`src/config/allowedLatin.ts`).
   Every age group maps to at least 15 review sheets and 3 exams of
   exactly 100 questions (enforced by the validator).
-- §31.2 structure source: content for ages 9–14 follows the chapter
+- §31.2/§41 structure source: content for ages 9–14 follows the chapter
   structure of the Karni grades 7–9 sample (quantitative, verbal,
-  figural, mechanical reasoning, English for grade 8+) in structure
-  only; every item is original.
+  figural, mechanical reasoning) in structure only; every item is
+  original. (§41 removed the sample's English chapter.)
 - Lev institute (מכון לב) admission: the stated purpose of the older
   content is admission to the Lev institute, but no Lev syllabus,
   dates, scoring, or rules are implemented here. They will be added
@@ -501,9 +505,9 @@ Run `npm run validate` after any content change.
     measured scores: currently no sheet reaches the level-3 average
     band, so sheets 13–18 display as בינוני (see
     `reports/difficulty-audit.md` for every sheet and swap).
-  - §31.6 tone: new mechanics/English/variable items use a neutral
-    tone by construction; the pre-existing presenter videos are
-    shared across ages unchanged.
+  - §31.6/§41 tone: mechanics/variable items use a neutral tone by
+    construction; the pre-existing presenter videos are shared across
+    ages unchanged. English items were removed by §41 (see above).
   - §39 first-visit tour: the flag lives in
     `karni.v1.visit.seenTour` (local) and on the account profile when
     signed in. Clearing browser storage makes the next visit count

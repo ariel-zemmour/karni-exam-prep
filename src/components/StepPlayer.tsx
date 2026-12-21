@@ -276,6 +276,8 @@ export default function StepPlayer({ steps, title }: StepPlayerProps) {
   // §40: narration is governed only by the settings toggle (already
   // subscribed via useStoreVersion above) — no local switch.
   const narrationOn = getNarrationEnabled();
+  const narrationOnRef = useRef(narrationOn);
+  narrationOnRef.current = narrationOn;
   const [speakingStep, setSpeakingStep] = useState<number | null>(null);
   const [restartToken, setRestartToken] = useState(0);
   const hasHebrewVoice = useHasHebrewVoice();
@@ -400,6 +402,14 @@ export default function StepPlayer({ steps, title }: StepPlayerProps) {
     }
     if (soundOn && playing && !(narrationOn && hasHebrewVoice)) beep(stepIndex);
   }, [stepIndex, soundOn, playing, narrationOn, hasHebrewVoice]);
+
+  // §40.5: turning narration OFF in settings stops speech at once.
+  useEffect(() => {
+    if (!narrationOn) {
+      hebrewNarrator.stop();
+      setSpeakingStep(null);
+    }
+  }, [narrationOn]);
 
   // Closing/unmounting the player stops narration immediately.
   useEffect(() => {

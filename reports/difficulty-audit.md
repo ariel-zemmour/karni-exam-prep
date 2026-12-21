@@ -18,8 +18,8 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-combined-11: computed level 1 (average 2.87), label 1, score ≥7: 0% — RELABELED from target level 2
 - sheet-combined-12: computed level 2 (average 3.33), label 2, score ≥7: 0%
 - sheet-combined-13: computed level 2 (average 4.27), label 2, score ≥7: 20% — RELABELED from target level 3
-- sheet-combined-14: computed level 2 (average 4.40), label 2, score ≥7: 27% — RELABELED from target level 3
-- sheet-combined-15: computed level 2 (average 5.13), label 2, score ≥7: 33% — RELABELED from target level 3
+- sheet-combined-14: computed level 2 (average 4.73), label 2, score ≥7: 33% — RELABELED from target level 3
+- sheet-combined-15: computed level 2 (average 5.20), label 2, score ≥7: 33% — RELABELED from target level 3
 - sheet-combined-16: computed level 2 (average 4.27), label 2, score ≥7: 27% — RELABELED from target level 3
 - sheet-combined-17: computed level 2 (average 4.60), label 2, score ≥7: 33% — RELABELED from target level 3
 - sheet-combined-18: computed level 2 (average 4.40), label 2, score ≥7: 20% — RELABELED from target level 3
@@ -38,36 +38,36 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-stage-a-13: computed level 1 (average 3.00), label 1, score ≥7: 0%
 - sheet-stage-a-14: computed level 1 (average 2.67), label 1, score ≥7: 0%
 - sheet-stage-a-15: computed level 1 (average 2.73), label 1, score ≥7: 0%
-- sheet-g79-1: computed level 2 (average 4.27), label 2, score ≥7: 27%
-- sheet-g79-2: computed level 2 (average 4.33), label 2, score ≥7: 20%
-- sheet-g79-3: computed level 2 (average 4.07), label 2, score ≥7: 27%
-- sheet-g79-4: computed level 2 (average 5.27), label 2, score ≥7: 47%
-- sheet-g79-5: computed level 2 (average 5.33), label 2, score ≥7: 53%
-- sheet-g79-6: computed level 2 (average 4.80), label 2, score ≥7: 40%
+- sheet-g79-1: computed level 2 (average 4.47), label 2, score ≥7: 27%
+- sheet-g79-2: computed level 2 (average 4.73), label 2, score ≥7: 27%
+- sheet-g79-3: computed level 2 (average 4.20), label 2, score ≥7: 27%
+- sheet-g79-4: computed level 2 (average 5.40), label 2, score ≥7: 47%
+- sheet-g79-5: computed level 2 (average 5.20), label 2, score ≥7: 53%
+- sheet-g79-6: computed level 2 (average 4.93), label 2, score ≥7: 40%
 - sheet-g79-7: computed level 2 (average 4.40), label 2, score ≥7: 27%
 - sheet-g79-8: computed level 2 (average 4.73), label 2, score ≥7: 27%
 - sheet-g79-9: computed level 2 (average 3.80), label 2, score ≥7: 20%
-- sheet-g79-10: computed level 2 (average 4.73), label 2, score ≥7: 40%
-- sheet-g79-11: computed level 2 (average 4.27), label 2, score ≥7: 20%
-- sheet-g79-12: computed level 2 (average 4.93), label 2, score ≥7: 40%
-- sheet-g79-13: computed level 2 (average 4.60), label 2, score ≥7: 33%
-- sheet-g79-14: computed level 2 (average 4.73), label 2, score ≥7: 27%
-- sheet-g79-15: computed level 2 (average 4.20), label 2, score ≥7: 33%
-- sheet-g79-en-1: computed level 2 (average 4.87), label 2, score ≥7: 40%
-- sheet-g79-en-2: computed level 2 (average 4.27), label 2, score ≥7: 27%
-- sheet-g79-en-3: computed level 2 (average 4.93), label 2, score ≥7: 40%
-- sheet-g79-en-4: computed level 2 (average 4.40), label 2, score ≥7: 27%
-- sheet-g79-en-5: computed level 2 (average 4.67), label 2, score ≥7: 27%
-- sheet-g79-en-6: computed level 2 (average 4.40), label 2, score ≥7: 27%
-- sheet-g79-en-7: computed level 2 (average 5.07), label 2, score ≥7: 40%
-- sheet-g79-en-8: computed level 2 (average 4.67), label 2, score ≥7: 33%
-- sheet-g79-en-9: computed level 2 (average 4.33), label 2, score ≥7: 20%
-- sheet-g79-en-10: computed level 2 (average 4.73), label 2, score ≥7: 27%
-- sheet-g79-en-11: computed level 2 (average 4.07), label 2, score ≥7: 20%
-- sheet-g79-en-12: computed level 2 (average 5.13), label 2, score ≥7: 40%
-- sheet-g79-en-13: computed level 2 (average 4.13), label 2, score ≥7: 20%
-- sheet-g79-en-14: computed level 2 (average 3.40), label 2, score ≥7: 13%
-- sheet-g79-en-15: computed level 2 (average 4.73), label 2, score ≥7: 33%
+- sheet-g79-10: computed level 2 (average 4.53), label 2, score ≥7: 33%
+- sheet-g79-11: computed level 2 (average 4.20), label 2, score ≥7: 20%
+- sheet-g79-12: computed level 2 (average 4.80), label 2, score ≥7: 40%
+- sheet-g79-13: computed level 2 (average 4.80), label 2, score ≥7: 33%
+- sheet-g79-14: computed level 2 (average 4.67), label 2, score ≥7: 27%
+- sheet-g79-15: computed level 2 (average 4.60), label 2, score ≥7: 40%
+- sheet-g79-d3-1: computed level 2 (average 5.00), label 2, score ≥7: 43%
+- sheet-g79-d3-2: computed level 2 (average 5.00), label 2, score ≥7: 36%
+- sheet-g79-d3-3: computed level 2 (average 5.36), label 2, score ≥7: 43%
+- sheet-g79-d3-4: computed level 2 (average 3.93), label 2, score ≥7: 14%
+- sheet-g79-d3-5: computed level 2 (average 4.93), label 2, score ≥7: 29%
+- sheet-g79-d3-6: computed level 2 (average 5.21), label 2, score ≥7: 43%
+- sheet-g79-d3-7: computed level 2 (average 5.21), label 2, score ≥7: 36%
+- sheet-g79-d3-8: computed level 2 (average 5.07), label 2, score ≥7: 36%
+- sheet-g79-d3-9: computed level 2 (average 4.57), label 2, score ≥7: 29%
+- sheet-g79-d3-10: computed level 2 (average 4.50), label 2, score ≥7: 29%
+- sheet-g79-d3-11: computed level 2 (average 5.29), label 2, score ≥7: 43%
+- sheet-g79-d3-12: computed level 2 (average 5.07), label 2, score ≥7: 43%
+- sheet-g79-d3-13: computed level 2 (average 4.50), label 2, score ≥7: 21%
+- sheet-g79-d3-14: computed level 2 (average 4.50), label 2, score ≥7: 29%
+- sheet-g79-d3-15: computed level 2 (average 5.00), label 2, score ≥7: 43%
 
 ## Questions whose score band does not match their sheet level
 
@@ -76,8 +76,8 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-combined-1 / q-603: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 44 שקלים. מחיר של 2 מחברות ו־3"
 - sheet-combined-1 / q-605: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 32, 41, 50, 59, □"
 - sheet-combined-1 / q-607: score 3 (level 1) in sheet level 2 — "יד : כפפה = גוף : ?"
-- sheet-combined-1 / q-2179: score 1 (level 1) in sheet level 2 — "נועם שם □ על הרגל."
-- sheet-combined-1 / q-2180: score 1 (level 1) in sheet level 2 — "נועם שם □ על היד."
+- sheet-combined-1 / q-608: score 1 (level 1) in sheet level 2 — "הספר משתמש □ בעבודתו."
+- sheet-combined-1 / q-609: score 1 (level 1) in sheet level 2 — "נועם הלך □ כדי לקרוא ספרים."
 - sheet-combined-1 / q-610: score 1 (level 1) in sheet level 2 — "יעל גבוהה מ־שירה, מאיה גבוהה מ־יעל, תמר גבוהה מ־מאיה. מי הנמ"
 - sheet-combined-1 / q-611: score 3 (level 1) in sheet level 2 — "אנלוגיה: מהיר : איטי — איזו תשובה מקיימת אותו קשר?"
 - sheet-combined-1 / q-612: score 3 (level 1) in sheet level 2 — "אנלוגיה: גוף : חולצה — איזו תשובה מקיימת אותו קשר?"
@@ -107,7 +107,7 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-combined-5 / q-666: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 19, 25, 23, 29, □"
 - sheet-combined-5 / q-667: score 3 (level 1) in sheet level 2 — "ברזל : מסמר = עץ : ?"
 - sheet-combined-5 / q-668: score 1 (level 1) in sheet level 2 — "איתי שם □ על הראש."
-- sheet-combined-5 / q-2186: score 1 (level 1) in sheet level 2 — "אורי שם □ על הרגל."
+- sheet-combined-5 / q-669: score 1 (level 1) in sheet level 2 — "איתי הלך □ כדי לשתול פרחים."
 - sheet-combined-5 / q-670: score 1 (level 1) in sheet level 2 — "יוסי גבוה מ־אורי, דני גבוה מ־יוסי, נועם גבוה מ־דני. מי הנמוך"
 - sheet-combined-5 / q-671: score 3 (level 1) in sheet level 2 — "אנלוגיה: סטטוסקופ : רופא — איזו תשובה מקיימת אותו קשר?"
 - sheet-combined-5 / q-672: score 3 (level 1) in sheet level 2 — "גדול : קטן = חם : ?"
@@ -128,7 +128,7 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-combined-7 / q-693: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 45 שקלים. מחיר של 2 מחברות ו־3"
 - sheet-combined-7 / q-697: score 3 (level 1) in sheet level 2 — "רגל : נעל = ראש : ?"
 - sheet-combined-7 / q-698: score 1 (level 1) in sheet level 2 — "נועם שמר את הכסף בכל חודש, כדי שבעתיד יוכל ____ לימודים וגם "
-- sheet-combined-7 / q-2188: score 1 (level 1) in sheet level 2 — "אלון שם □ על הצוואר."
+- sheet-combined-7 / q-699: score 1 (level 1) in sheet level 2 — "דני הלך □ כדי לבשל ארוחה."
 - sheet-combined-7 / q-700: score 1 (level 1) in sheet level 2 — "נועה נמוכה מ־תמר, יעל גבוהה מ־דנה, תמר נמוכה מ־דנה. מי הגבוה"
 - sheet-combined-7 / q-701: score 3 (level 1) in sheet level 2 — "חלון : בית = דלת : ?"
 - sheet-combined-7 / q-702: score 1 (level 1) in sheet level 2 — "מהי משמעות הביטוי "הרים ידיים"?"
@@ -180,7 +180,7 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-combined-12 / q-777: score 3 (level 1) in sheet level 2 — "מברשת : צבע = מחבט : ?"
 - sheet-combined-12 / q-779: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. מספר הצלעות גדל בכל צעד והנקודה מתקדמת סביב"
 - sheet-combined-12 / q-780: score 3 (level 1) in sheet level 2 — "הסתכלו על הסדרה. הצורה גדלה בכל צעד. איזו צורה תבוא במקום סי"
-- sheet-combined-13 / q-2213: score 8 (level 3) in sheet level 2 — "כמה זה (36 + 45) × 11?"
+- sheet-combined-13 / q-2228: score 8 (level 3) in sheet level 2 — "כמה זה (20 + 48) × 5?"
 - sheet-combined-13 / q-782: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 5, 23, 17, 55"
 - sheet-combined-13 / q-787: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־בהיר?"
 - sheet-combined-13 / q-788: score 2 (level 1) in sheet level 2 — "אורי לא ויתר על המשימה, אף שהייתה ____ ודרשה זמן ____."
@@ -188,29 +188,29 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-combined-13 / q-790: score 1 (level 1) in sheet level 2 — "דני נמוך מ־אורי, נועם גבוה מ־רון, נועם נמוך מ־דני. מי הנמוך "
 - sheet-combined-13 / q-791: score 3 (level 1) in sheet level 2 — "ראש : כובע = יד : ?"
 - sheet-combined-13 / q-792: score 3 (level 1) in sheet level 2 — "עלה : עץ = שורש : ?"
-- sheet-combined-13 / q-2504: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-combined-14 / q-2520: score 8 (level 3) in sheet level 2 — "כמה זה (47 + 58) × 9?"
-- sheet-combined-14 / q-797: score 3 (level 1) in sheet level 2 — "כמה זה 2 × 2 + 5?"
+- sheet-combined-13 / q-2560: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-combined-14 / q-2603: score 8 (level 3) in sheet level 2 — "כמה זה (50 + 36) × 5?"
+- sheet-combined-14 / q-2608: score 8 (level 3) in sheet level 2 — "כמה זה (34 + 31) × 9?"
 - sheet-combined-14 / q-802: score 3 (level 1) in sheet level 2 — "חלון : בית = ענף : ?"
 - sheet-combined-14 / q-803: score 1 (level 1) in sheet level 2 — "רון שמר את הכסף בכל חודש, כדי שבעתיד יוכל ____ לימודים וגם _"
 - sheet-combined-14 / q-804: score 2 (level 1) in sheet level 2 — "דני לא ויתר על המשימה, אף שהייתה ____ ודרשה זמן ____."
 - sheet-combined-14 / q-805: score 1 (level 1) in sheet level 2 — "מאיה גבוהה מ־יעל, תמר נמוכה מ־יעל, נועה גבוהה מ־תמר, מאיה נמ"
 - sheet-combined-14 / q-806: score 3 (level 1) in sheet level 2 — "אנלוגיה: יובש : מים — איזו תשובה מקיימת אותו קשר?"
 - sheet-combined-14 / q-807: score 3 (level 1) in sheet level 2 — "מספריים : גזירה = מטאטא : ?"
-- sheet-combined-14 / q-2797: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
+- sheet-combined-14 / q-2826: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
 - sheet-combined-14 / q-809: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-combined-14 / q-2799: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-combined-15 / q-2803: score 8 (level 3) in sheet level 2 — "כמה זה (23 + 55) × 6?"
-- sheet-combined-15 / q-2816: score 8 (level 3) in sheet level 2 — "כמה זה (50 + 32) × 4?"
+- sheet-combined-14 / q-2827: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-combined-15 / q-2846: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 97, 106, 47, 102"
+- sheet-combined-15 / q-2856: score 9 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 8, 86, 5, 87, 9"
 - sheet-combined-15 / q-817: score 2 (level 1) in sheet level 2 — "מהו הנושא העיקרי של הקטע?"
 - sheet-combined-15 / q-818: score 3 (level 1) in sheet level 2 — "כמה הוקצו להדפסת הכרזות?"
 - sheet-combined-15 / q-820: score 2 (level 1) in sheet level 2 — "כמה נותר מתקציב התערוכה הכולל?"
 - sheet-combined-15 / q-821: score 2 (level 1) in sheet level 2 — "לאילו מטרה יועד הכסף שנותר?"
 - sheet-combined-15 / q-822: score 3 (level 1) in sheet level 2 — "אנלוגיה: כלב : חיה — איזו תשובה מקיימת אותו קשר?"
-- sheet-combined-15 / q-2820: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-combined-15 / q-2822: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-combined-15 / q-2826: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-combined-16 / q-2828: score 8 (level 3) in sheet level 2 — "כמה זה (46 + 43) × 9?"
+- sheet-combined-15 / q-2865: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
+- sheet-combined-15 / q-2869: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-combined-15 / q-2871: score 8 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-combined-16 / q-2880: score 8 (level 3) in sheet level 2 — "כמה זה (43 + 21) × 6?"
 - sheet-combined-16 / q-832: score 3 (level 1) in sheet level 2 — "כבשה : טלה = פרה : ?"
 - sheet-combined-16 / q-833: score 1 (level 1) in sheet level 2 — "רון חקר את התופעה ____, ולבסוף ____ את מסקנותיו."
 - sheet-combined-16 / q-834: score 1 (level 1) in sheet level 2 — "החלון הוא חלק חשוב של □."
@@ -219,7 +219,7 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-combined-16 / q-837: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־רווח?"
 - sheet-combined-16 / q-838: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
 - sheet-combined-16 / q-839: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-combined-16 / q-2890: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-combined-16 / q-2942: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
 - sheet-combined-17 / q-842: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 68, 19, 50, 19"
 - sheet-combined-17 / q-843: score 8 (level 3) in sheet level 2 — "חבילה של 4 עטיפות מחברות עולה 20 שקלים, ומחברת אחת בודדת עול"
 - sheet-combined-17 / q-847: score 3 (level 1) in sheet level 2 — "גוף : חולצה = יד : ?"
@@ -228,18 +228,18 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-combined-17 / q-850: score 3 (level 1) in sheet level 2 — "חלק מהספרים שעל השולחן הם בעלי כריכה אדומה. כל הספרים בעלי ה"
 - sheet-combined-17 / q-851: score 3 (level 1) in sheet level 2 — "מפתח : פתיחה = מטאטא : ?"
 - sheet-combined-17 / q-852: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־גדול?"
-- sheet-combined-17 / q-2952: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-combined-17 / q-3005: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
 - sheet-combined-17 / q-854: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
-- sheet-combined-17 / q-2953: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-combined-18 / q-2954: score 8 (level 3) in sheet level 2 — "כמה זה (57 + 60) × 6?"
+- sheet-combined-17 / q-3012: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-combined-18 / q-3022: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 80, 87, 64, 112, 127"
 - sheet-combined-18 / q-862: score 2 (level 1) in sheet level 2 — "מהו הנושא העיקרי של הקטע?"
 - sheet-combined-18 / q-863: score 2 (level 1) in sheet level 2 — "אילו נתונים נמדדו בכל בוקר?"
 - sheet-combined-18 / q-864: score 2 (level 1) in sheet level 2 — "מדוע נמדדו הנתונים באותה שעה בכל יום?"
 - sheet-combined-18 / q-865: score 2 (level 1) in sheet level 2 — "מה למדו מן הגרף?"
 - sheet-combined-18 / q-866: score 2 (level 1) in sheet level 2 — "כמה מילימטרים ירדו ביום הגשום ביותר?"
 - sheet-combined-18 / q-867: score 3 (level 1) in sheet level 2 — "בצורת : גשם = צמא : ?"
-- sheet-combined-18 / q-2955: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-combined-18 / q-2956: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-combined-18 / q-3025: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-combined-18 / q-3026: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
 - sheet-stage-a-1 / q-881: score 4 (level 2) in sheet level 1 — "כמה זה 165 ÷ 11?"
 - sheet-stage-a-1 / q-883: score 4 (level 2) in sheet level 1 — "כמה מחומשים יש בציור?"
 - sheet-stage-a-1 / q-884: score 4 (level 2) in sheet level 1 — "כמה כוכבים יש בציור?"
@@ -310,26 +310,27 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-stage-a-15 / q-1088: score 4 (level 2) in sheet level 1 — "סכום 4 מספרים עוקבים הוא 122. מהו המספר הגדול מביניהם?"
 - sheet-stage-a-15 / q-1090: score 4 (level 2) in sheet level 1 — "כמה זה 93 + 116?"
 - sheet-stage-a-15 / q-1094: score 4 (level 2) in sheet level 1 — "כמה ריבועים יש בציור?"
-- sheet-g79-1 / q-2957: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 12, 29, 6, 5"
+- sheet-g79-1 / q-3048: score 9 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 98, 13, 33, 124"
 - sheet-g79-1 / q-1097: score 8 (level 3) in sheet level 2 — "כמה זה (25 + 43) × 4?"
-- sheet-g79-1 / q-2959: score 7 (level 3) in sheet level 2 — "מחלקים 63 תפוחים שווה בשווה בין 7 ילדים. כמה תפוחים יקבל כל "
+- sheet-g79-1 / q-3055: score 8 (level 3) in sheet level 2 — "חבילה של 4 עטיפות מחברות עולה 12 שקלים, ומחברת אחת בודדת עול"
 - sheet-g79-1 / q-1102: score 3 (level 1) in sheet level 2 — "אנלוגיה: ספרייה : קריאה — איזו תשובה מקיימת אותו קשר?"
 - sheet-g79-1 / q-1103: score 3 (level 1) in sheet level 2 — "כלב : מלונה = עכביש : ?"
 - sheet-g79-1 / q-1104: score 1 (level 1) in sheet level 2 — "הצמח צריך □ כדי לגדול."
 - sheet-g79-1 / q-1105: score 1 (level 1) in sheet level 2 — "אורי הלך לרופא כי כאבה לו □."
 - sheet-g79-1 / q-1106: score 1 (level 1) in sheet level 2 — "טל קרא את ההוראות □ לפני שהתחיל להרכיב."
 - sheet-g79-1 / q-1107: score 2 (level 1) in sheet level 2 — "כל הספרנים קוראים ספרים. מרים קוראת ספרים. איזו מסקנה נכונה "
-- sheet-g79-1 / q-3022: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-2 / q-3049: score 8 (level 3) in sheet level 2 — "כמה זה (33 + 31) × 7?"
-- sheet-g79-2 / q-3052: score 7 (level 3) in sheet level 2 — "מחלקים 49 תפוחים שווה בשווה בין 7 ילדים. כמה תפוחים יקבל כל "
+- sheet-g79-1 / q-3119: score 8 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-2 / q-3129: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 42, 73, 56, 153"
+- sheet-g79-2 / q-3130: score 9 (level 3) in sheet level 2 — "כמה זה (42 + 58) × 10?"
+- sheet-g79-2 / q-3133: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 37 שקלים. מחיר של 2 מחברות ו־3"
 - sheet-g79-2 / q-1117: score 3 (level 1) in sheet level 2 — "לגמוע : לשתות = לצעוק : ?"
 - sheet-g79-2 / q-1118: score 3 (level 1) in sheet level 2 — "אנלוגיה: ענף : עץ — איזו תשובה מקיימת אותו קשר?"
 - sheet-g79-2 / q-1119: score 1 (level 1) in sheet level 2 — "המים בבריכה היו □, ולכן הילדים לא רצו לשחות."
 - sheet-g79-2 / q-1120: score 1 (level 1) in sheet level 2 — "דני פתח את הספר ב□ הראשון."
 - sheet-g79-2 / q-1121: score 1 (level 1) in sheet level 2 — "הגשם □ בערב, ולכן הכבישים רטובים."
 - sheet-g79-2 / q-1123: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-3 / q-3083: score 8 (level 3) in sheet level 2 — "כמה זה (38 + 54) × 6?"
-- sheet-g79-3 / q-3098: score 7 (level 3) in sheet level 2 — "מחלקים 195 שקלים בין שני אחים ביחס של 5 ל־8. כמה שקלים מקבל "
+- sheet-g79-3 / q-3144: score 8 (level 3) in sheet level 2 — "כמה זה (39 + 33) × 10?"
+- sheet-g79-3 / q-3150: score 7 (level 3) in sheet level 2 — "מחלקים 297 שקלים בין שני אחים ביחס של 4 ל־7. כמה שקלים מקבל "
 - sheet-g79-3 / q-1131: score 3 (level 1) in sheet level 2 — "מנוף מאוזן על ציר במרכז. בצד שמאל תלוי משא של 4 ק״ג במרחק 3 "
 - sheet-g79-3 / q-1132: score 3 (level 1) in sheet level 2 — "מגרש : משחק = בריכה : ?"
 - sheet-g79-3 / q-1133: score 1 (level 1) in sheet level 2 — "מהי משמעות הביטוי "פה אחד"?"
@@ -338,36 +339,36 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-g79-3 / q-1136: score 1 (level 1) in sheet level 2 — "נועם שם את התיק □, כדי שיהיה קרוב אליו."
 - sheet-g79-3 / q-1137: score 3 (level 1) in sheet level 2 — "רק מי שלמד היטב התקבל לקבוצה. דני התקבל לקבוצה. איזו מסקנה נ"
 - sheet-g79-3 / q-1139: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-3 / q-3220: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-4 / q-3255: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 23, 52, 50, 44, 151"
-- sheet-g79-4 / q-3262: score 9 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 32, 22, 19, 14, 3"
-- sheet-g79-4 / q-3263: score 7 (level 3) in sheet level 2 — "מחלקים 45 תפוחים שווה בשווה בין 5 ילדים. כמה תפוחים יקבל כל "
-- sheet-g79-4 / q-3267: score 7 (level 3) in sheet level 2 — "מחלקים 60 תפוחים שווה בשווה בין 6 ילדים. כמה תפוחים יקבל כל "
+- sheet-g79-3 / q-3272: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-4 / q-3293: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 96, 80, 73, 40, 146"
+- sheet-g79-4 / q-3298: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 11, 18, 8, 41, 17"
+- sheet-g79-4 / q-3301: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 81, 82, 55, 90. מה הציון הד"
+- sheet-g79-4 / q-3307: score 7 (level 3) in sheet level 2 — "במחסן היו 198 כדורים. בשיעור הספורט השתמשו ב־3/6 מהכדורים. כ"
 - sheet-g79-4 / q-1147: score 3 (level 1) in sheet level 2 — "אנלוגיה: צרפת : פריז — איזו תשובה מקיימת אותו קשר?"
 - sheet-g79-4 / q-1148: score 3 (level 1) in sheet level 2 — "אנלוגיה: לדהור : לרוץ — איזו תשובה מקיימת אותו קשר?"
 - sheet-g79-4 / q-1149: score 1 (level 1) in sheet level 2 — "יוסי קרא את ההוראות □ לפני שהתחיל להרכיב."
 - sheet-g79-4 / q-1150: score 1 (level 1) in sheet level 2 — "רון חיפש את המשקפיים בכל החדר, אך לא □ אותם."
 - sheet-g79-4 / q-1151: score 1 (level 1) in sheet level 2 — "איתן קרא את ההוראות □ לפני שהתחיל להרכיב."
 - sheet-g79-4 / q-1152: score 2 (level 1) in sheet level 2 — "כל העכברים הם חיות. חלק מהחיות הן חתולים. איזו מסקנה נכונה ב"
-- sheet-g79-4 / q-3328: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-4 / q-3330: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-4 / q-3368: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-4 / q-3369: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
 - sheet-g79-4 / q-1155: score 8 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-5 / q-3333: score 8 (level 3) in sheet level 2 — "כמה זה (21 + 29) × 8?"
-- sheet-g79-5 / q-3337: score 8 (level 3) in sheet level 2 — "כמה זה (25 + 44) × 9?"
-- sheet-g79-5 / q-3343: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 44, 86, 2"
-- sheet-g79-5 / q-3346: score 10 (level 3) in sheet level 2 — "רכב נסע במהירות 100 קמ״ש במשך 1 שעות, ולאחר מכן במהירות 70 ק"
-- sheet-g79-5 / q-3347: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 84, 88, 95, 76. מה הציון הד"
+- sheet-g79-5 / q-3382: score 8 (level 3) in sheet level 2 — "כמה זה (33 + 39) × 12?"
+- sheet-g79-5 / q-3399: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 52, 6, 12, 18"
+- sheet-g79-5 / q-3400: score 8 (level 3) in sheet level 2 — "כמה זה (42 + 30) × 10?"
+- sheet-g79-5 / q-3407: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 40 שקלים. מחיר של 2 מחברות ו־3"
+- sheet-g79-5 / q-3410: score 8 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 60 שקלים. מחיר של 2 מחברות ו־3"
 - sheet-g79-5 / q-1162: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־פתוח?"
 - sheet-g79-5 / q-1163: score 3 (level 1) in sheet level 2 — "כלב : חיה = כיסא : ?"
 - sheet-g79-5 / q-1164: score 1 (level 1) in sheet level 2 — "הרוח הייתה חזקה, ולכן העלים □ על המדרכה."
 - sheet-g79-5 / q-1165: score 1 (level 1) in sheet level 2 — "עומר אכל את המרק □, כי עדיין היה חם."
 - sheet-g79-5 / q-1166: score 1 (level 1) in sheet level 2 — "אלון קרא את ההוראות □ לפני שהתחיל להרכיב."
 - sheet-g79-5 / q-1167: score 1 (level 1) in sheet level 2 — "נועה גבוהה מ־יעל, יעל גבוהה מ־תמר, נועה גבוהה מ־דנה, תמר גבו"
-- sheet-g79-5 / q-3410: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-5 / q-3471: score 9 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
 - sheet-g79-5 / q-1169: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
 - sheet-g79-5 / q-1170: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
-- sheet-g79-6 / q-3416: score 8 (level 3) in sheet level 2 — "כמה זה (58 + 20) × 6?"
-- sheet-g79-6 / q-3427: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 95, 62, 100, 3"
+- sheet-g79-6 / q-3496: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 51, 50, 61, 9, 14"
+- sheet-g79-6 / q-3502: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 6, 16, 26, 136"
 - sheet-g79-6 / q-1175: score 7 (level 3) in sheet level 2 — "מחלקים 180 שקלים בין שני אחים ביחס של 3 ל־7. כמה שקלים מקבל "
 - sheet-g79-6 / q-1177: score 3 (level 1) in sheet level 2 — "לחרוק : לנשוך = לדהור : ?"
 - sheet-g79-6 / q-1178: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־מהיר?"
@@ -375,20 +376,20 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-g79-6 / q-1180: score 1 (level 1) in sheet level 2 — "הספר היה □, ולכן כולם רצו לקרוא אותו."
 - sheet-g79-6 / q-1181: score 1 (level 1) in sheet level 2 — "דני הלך לישון מוקדם כי היה □."
 - sheet-g79-6 / q-1182: score 1 (level 1) in sheet level 2 — "נועה גבוהה מ־דנה, דנה גבוהה מ־מאיה, שירה גבוהה מ־מאיה, שירה "
-- sheet-g79-6 / q-3493: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-6 / q-3565: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
 - sheet-g79-6 / q-1184: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
 - sheet-g79-6 / q-1185: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-7 / q-3507: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 21, 21, 21, 21, 21"
-- sheet-g79-7 / q-3513: score 8 (level 3) in sheet level 2 — "כמה זה (60 + 26) × 10?"
+- sheet-g79-7 / q-3569: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 33, 16, 15, 107, 4"
+- sheet-g79-7 / q-3577: score 8 (level 3) in sheet level 2 — "כמה זה (25 + 43) × 7?"
 - sheet-g79-7 / q-1192: score 3 (level 1) in sheet level 2 — "אנלוגיה: יפן : טוקיו — איזו תשובה מקיימת אותו קשר?"
 - sheet-g79-7 / q-1193: score 3 (level 1) in sheet level 2 — "אנלוגיה: גרמניה : ברלין — איזו תשובה מקיימת אותו קשר?"
 - sheet-g79-7 / q-1194: score 1 (level 1) in sheet level 2 — "אלון שם את המפתח □, כדי שלא יאבד."
 - sheet-g79-7 / q-1195: score 1 (level 1) in sheet level 2 — "גיא שמר את הפירורים □, כדי שהציפורים יבואו."
 - sheet-g79-7 / q-1196: score 1 (level 1) in sheet level 2 — "עידו שמר את הפירורים □, כדי שהציפורים יבואו."
 - sheet-g79-7 / q-1197: score 1 (level 1) in sheet level 2 — "מאיה גבוהה מ־שירה, יעל גבוהה מ־נועה, מאיה גבוהה מ־נועה, שירה"
-- sheet-g79-7 / q-3574: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-7 / q-3575: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-8 / q-3576: score 8 (level 3) in sheet level 2 — "כמה זה (50 + 28) × 8?"
+- sheet-g79-7 / q-3639: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-7 / q-3641: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-8 / q-3648: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 39, 61, 11, 85"
 - sheet-g79-8 / q-1207: score 3 (level 1) in sheet level 2 — "אנלוגיה: מטף : כבאי — איזו תשובה מקיימת אותו קשר?"
 - sheet-g79-8 / q-1208: score 3 (level 1) in sheet level 2 — "קטן : זעיר = גדול : ?"
 - sheet-g79-8 / q-1209: score 1 (level 1) in sheet level 2 — "הילדים □ את הכדור במגרש עד הערב."
@@ -396,8 +397,8 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-g79-8 / q-1211: score 1 (level 1) in sheet level 2 — "נועם הלך לספרייה כדי □ ספר חדש."
 - sheet-g79-8 / q-1212: score 1 (level 1) in sheet level 2 — "יוסי גבוה מ־רון, רון גבוה מ־אורי, נועם גבוה מ־אורי, נועם גבו"
 - sheet-g79-8 / q-1213: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-8 / q-3640: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-8 / q-3642: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
+- sheet-g79-8 / q-3709: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-8 / q-3710: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
 - sheet-g79-9 / q-1219: score 7 (level 3) in sheet level 2 — "משפחה נוסעת במכונית במהירות של 46 קילומטרים בשעה. המרחק הכול"
 - sheet-g79-9 / q-1222: score 3 (level 1) in sheet level 2 — "אנלוגיה: כיסא : רהיט — איזו תשובה מקיימת אותו קשר?"
 - sheet-g79-9 / q-1223: score 3 (level 1) in sheet level 2 — "סרגל : שרטט = מברשת : ?"
@@ -405,21 +406,20 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-g79-9 / q-1225: score 1 (level 1) in sheet level 2 — "אבי הלך לישון מוקדם כי היה □."
 - sheet-g79-9 / q-1226: score 1 (level 1) in sheet level 2 — "דני אכל את המרק □, כי עדיין היה חם."
 - sheet-g79-9 / q-1227: score 1 (level 1) in sheet level 2 — "אורי נמוך מ־דני, רון גבוה מ־דני, נועם גבוה מ־רון, נועם גבוה "
-- sheet-g79-9 / q-3706: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-9 / q-3777: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
 - sheet-g79-9 / q-1230: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-10 / q-3749: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 70, 23, 90"
-- sheet-g79-10 / q-3753: score 8 (level 3) in sheet level 2 — "כמה זה (42 + 23) × 7?"
-- sheet-g79-10 / q-3755: score 8 (level 3) in sheet level 2 — "כמה זה (16 + 21) × 6?"
+- sheet-g79-10 / q-3785: score 8 (level 3) in sheet level 2 — "כמה זה (35 + 54) × 9?"
+- sheet-g79-10 / q-3789: score 8 (level 3) in sheet level 2 — "כמה זה (17 + 50) × 4?"
 - sheet-g79-10 / q-1237: score 3 (level 1) in sheet level 2 — "סטטוסקופ : רופא = מצלמה : ?"
 - sheet-g79-10 / q-1238: score 3 (level 1) in sheet level 2 — "רגל : נעל = עין : ?"
 - sheet-g79-10 / q-1239: score 1 (level 1) in sheet level 2 — "טל חיפש את המשקפיים בכל החדר, אך לא □ אותם."
 - sheet-g79-10 / q-1240: score 1 (level 1) in sheet level 2 — "איתן שמר את הפירורים □, כדי שהציפורים יבואו."
 - sheet-g79-10 / q-1241: score 1 (level 1) in sheet level 2 — "עידו שם את המפתח □, כדי שלא יאבד."
 - sheet-g79-10 / q-1242: score 1 (level 1) in sheet level 2 — "רון גבוה מ־נועם, אורי נמוך מ־יוסי, רון גבוה מ־יוסי, אורי גבו"
-- sheet-g79-10 / q-3818: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-10 / q-3854: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
 - sheet-g79-10 / q-1244: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-10 / q-3831: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-11 / q-3850: score 8 (level 3) in sheet level 2 — "כמה זה (23 + 39) × 4?"
+- sheet-g79-10 / q-3855: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-11 / q-2211: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 112, 17, 72"
 - sheet-g79-11 / q-1249: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 25 שקלים. מחיר של 2 מחברות ו־3"
 - sheet-g79-11 / q-1252: score 3 (level 1) in sheet level 2 — "אנלוגיה: נמלה : קן נמלים — איזו תשובה מקיימת אותו קשר?"
 - sheet-g79-11 / q-1253: score 3 (level 1) in sheet level 2 — "אנלוגיה: כבשה : טלה — איזו תשובה מקיימת אותו קשר?"
@@ -428,8 +428,8 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-g79-11 / q-1256: score 1 (level 1) in sheet level 2 — "שחר שם את התיק □, כדי שיהיה קרוב אליו."
 - sheet-g79-11 / q-1257: score 1 (level 1) in sheet level 2 — "איתי נמוך מ־אורי, יוסי גבוה מ־אורי, יוסי נמוך מ־נועם. מי הגב"
 - sheet-g79-11 / q-1260: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-12 / q-3921: score 8 (level 3) in sheet level 2 — "כמה זה (40 + 51) × 10?"
-- sheet-g79-12 / q-3929: score 8 (level 3) in sheet level 2 — "כמה זה (45 + 55) × 5?"
+- sheet-g79-12 / q-3920: score 8 (level 3) in sheet level 2 — "כמה זה (15 + 52) × 7?"
+- sheet-g79-12 / q-3927: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 107, 19, 117"
 - sheet-g79-12 / q-1265: score 9 (level 3) in sheet level 2 — "חבילה של 8 עטיפות מחברות עולה 48 שקלים, ומחברת אחת בודדת עול"
 - sheet-g79-12 / q-1267: score 3 (level 1) in sheet level 2 — "ענף : עץ = גלגל : ?"
 - sheet-g79-12 / q-1268: score 3 (level 1) in sheet level 2 — "גוף : חולצה = רגל : ?"
@@ -437,11 +437,11 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-g79-12 / q-1270: score 1 (level 1) in sheet level 2 — "עומר חיפש את המשקפיים בכל החדר, אך לא □ אותם."
 - sheet-g79-12 / q-1271: score 1 (level 1) in sheet level 2 — "ליאור רץ ל□ כדי לתפוס את האוטובוס."
 - sheet-g79-12 / q-1272: score 1 (level 1) in sheet level 2 — "איתי גבוה מ־אורי, אורי גבוה מ־נועם, יוסי נמוך מ־נועם, איתי ג"
+- sheet-g79-12 / q-3993: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
 - sheet-g79-12 / q-3997: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-12 / q-4000: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-12 / q-4003: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-13 / q-2195: score 8 (level 3) in sheet level 2 — "כמה זה (44 + 34) × 8?"
-- sheet-g79-13 / q-4052: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 36, 101, 145"
+- sheet-g79-12 / q-3998: score 9 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-13 / q-4010: score 8 (level 3) in sheet level 2 — "כמה זה (16 + 33) × 9?"
+- sheet-g79-13 / q-4013: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 100, 39, 70, 32, 34"
 - sheet-g79-13 / q-1279: score 7 (level 3) in sheet level 2 — "מחלקים 16 תפוחים שווה בשווה בין 8 ילדים. כמה תפוחים יקבל כל "
 - sheet-g79-13 / q-1282: score 1 (level 1) in sheet level 2 — "מהי משמעות הביטוי "לקח ללב"?"
 - sheet-g79-13 / q-1283: score 3 (level 1) in sheet level 2 — "מטבח : בישול = בריכה : ?"
@@ -451,185 +451,178 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-g79-13 / q-1287: score 1 (level 1) in sheet level 2 — "יעל גבוהה מ־מאיה, יעל נמוכה מ־תמר, מאיה גבוהה מ־נועה, תמר גב"
 - sheet-g79-13 / q-1288: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
 - sheet-g79-13 / q-1290: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-14 / q-4117: score 8 (level 3) in sheet level 2 — "כמה זה (55 + 17) × 10?"
-- sheet-g79-14 / q-4125: score 9 (level 3) in sheet level 2 — "כמה זה (31 + 53) × 12?"
+- sheet-g79-14 / q-4082: score 8 (level 3) in sheet level 2 — "כמה זה (20 + 51) × 11?"
+- sheet-g79-14 / q-4097: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 60, 75, 7, 134"
 - sheet-g79-14 / q-1297: score 3 (level 1) in sheet level 2 — "אנלוגיה: מטבח : בישול — איזו תשובה מקיימת אותו קשר?"
 - sheet-g79-14 / q-1298: score 3 (level 1) in sheet level 2 — "יובש : מים = רעב : ?"
 - sheet-g79-14 / q-1299: score 2 (level 1) in sheet level 2 — "העץ היה □ מאוד, ולכן רק מבוגר יכול היה לטפס עליו."
 - sheet-g79-14 / q-1300: score 1 (level 1) in sheet level 2 — "אורי קרא את ההוראות □ לפני שהתחיל להרכיב."
 - sheet-g79-14 / q-1301: score 2 (level 1) in sheet level 2 — "השאלה הייתה □, ולכן אף תלמיד לא ידע לענות."
 - sheet-g79-14 / q-1302: score 1 (level 1) in sheet level 2 — "דני נמוך מ־רון, נועם נמוך מ־יוסי, דני גבוה מ־יוסי, רון גבוה "
-- sheet-g79-14 / q-4188: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-14 / q-4189: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-15 / q-4193: score 8 (level 3) in sheet level 2 — "כמה זה (29 + 26) × 4?"
-- sheet-g79-15 / q-4194: score 7 (level 3) in sheet level 2 — "מחלקים 24 תפוחים שווה בשווה בין 4 ילדים. כמה תפוחים יקבל כל "
+- sheet-g79-14 / q-4158: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-14 / q-4160: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-15 / q-4169: score 8 (level 3) in sheet level 2 — "כמה זה (45 + 31) × 9?"
+- sheet-g79-15 / q-4170: score 8 (level 3) in sheet level 2 — "כמה זה (18 + 44) × 8?"
+- sheet-g79-15 / q-4179: score 7 (level 3) in sheet level 2 — "מחלקים 14 תפוחים שווה בשווה בין 7 ילדים. כמה תפוחים יקבל כל "
 - sheet-g79-15 / q-1312: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־גבוה?"
 - sheet-g79-15 / q-1313: score 3 (level 1) in sheet level 2 — "חול : זכוכית = עץ : ?"
 - sheet-g79-15 / q-1314: score 1 (level 1) in sheet level 2 — "יוסי שם את התיק □, כדי שיהיה קרוב אליו."
 - sheet-g79-15 / q-1315: score 1 (level 1) in sheet level 2 — "אלון ניקה את החדר ו□ את החלון."
 - sheet-g79-15 / q-1316: score 1 (level 1) in sheet level 2 — "טל כתב את התשובה בעיפרון, כדי שיוכל □ אותה."
 - sheet-g79-15 / q-1317: score 1 (level 1) in sheet level 2 — "רון גבוה מ־נועם, יוסי גבוה מ־נועם, דני נמוך מ־רון, דני גבוה "
-- sheet-g79-15 / q-4255: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-15 / q-4245: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
 - sheet-g79-15 / q-4257: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-15 / q-4259: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-en-1 / q-4260: score 8 (level 3) in sheet level 2 — "כמה זה (23 + 25) × 5?"
-- sheet-g79-en-1 / q-4264: score 8 (level 3) in sheet level 2 — "כמה זה (25 + 53) × 10?"
-- sheet-g79-en-1 / q-1323: score 7 (level 3) in sheet level 2 — "מחלקים 209 שקלים בין שני אחים ביחס של 4 ל־7. כמה שקלים מקבל "
-- sheet-g79-en-1 / q-1327: score 3 (level 1) in sheet level 2 — "מספריים : גזירה = מפתח : ?"
-- sheet-g79-en-1 / q-1328: score 3 (level 1) in sheet level 2 — "אנלוגיה: בריכה : שחייה — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-1 / q-1329: score 1 (level 1) in sheet level 2 — "ליאור כתב את התשובה בעיפרון, כדי שיוכל □ אותה."
-- sheet-g79-en-1 / q-1330: score 1 (level 1) in sheet level 2 — "אורי התאמן בכל יום, ובסוף □ בתחרות."
-- sheet-g79-en-1 / q-1331: score 1 (level 1) in sheet level 2 — "נועה גבוהה מ־מאיה, נועה נמוכה מ־תמר, יעל גבוהה מ־מאיה, יעל ג"
-- sheet-g79-en-1 / q-1332: score 8 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-en-1 / q-1333: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-en-1 / q-1334: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-en-1 / q-1335: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "We watch the star"
-- sheet-g79-en-2 / q-4351: score 8 (level 3) in sheet level 2 — "כמה זה (18 + 25) × 6?"
-- sheet-g79-en-2 / q-1342: score 3 (level 1) in sheet level 2 — "ספרד : מדריד = איטליה : ?"
-- sheet-g79-en-2 / q-1343: score 3 (level 1) in sheet level 2 — "אנלוגיה: בצורת : גשם — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-2 / q-1344: score 1 (level 1) in sheet level 2 — "טל הלך לרופא כי כאבה לו □."
-- sheet-g79-en-2 / q-1345: score 1 (level 1) in sheet level 2 — "נועם כיבה את האור ו□ לישון."
-- sheet-g79-en-2 / q-1346: score 1 (level 1) in sheet level 2 — "רון גבוה מ־אורי, איתי גבוה מ־אורי, דני גבוה מ־רון, איתי גבוה"
-- sheet-g79-en-2 / q-4417: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-en-2 / q-4419: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-2 / q-4428: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
-- sheet-g79-en-2 / q-1350: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The cat sits on t"
-- sheet-g79-en-3 / q-4439: score 8 (level 3) in sheet level 2 — "כמה זה (24 + 28) × 11?"
-- sheet-g79-en-3 / q-4447: score 9 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 52, 23, 98, 28, 14"
-- sheet-g79-en-3 / q-1353: score 7 (level 3) in sheet level 2 — "מחלקים 208 שקלים בין שני אחים ביחס של 3 ל־5. כמה שקלים מקבל "
-- sheet-g79-en-3 / q-4451: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 93, 95, 88, 93. מה הציון הד"
-- sheet-g79-en-3 / q-1357: score 3 (level 1) in sheet level 2 — "אנלוגיה: גשם : שלולית — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-3 / q-1358: score 3 (level 1) in sheet level 2 — "אנלוגיה: מגהץ : גיהוץ — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-3 / q-1359: score 1 (level 1) in sheet level 2 — "איתי חיפש את המשקפיים בכל החדר, אך לא □ אותם."
-- sheet-g79-en-3 / q-1360: score 1 (level 1) in sheet level 2 — "רון אכל את המרק □, כי עדיין היה חם."
-- sheet-g79-en-3 / q-1361: score 1 (level 1) in sheet level 2 — "מאיה נמוכה מ־יעל, נועה גבוהה מ־מאיה, תמר נמוכה מ־נועה, יעל נ"
-- sheet-g79-en-3 / q-4512: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-3 / q-4513: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-en-3 / q-1365: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The boy loves the"
-- sheet-g79-en-4 / q-4522: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 45, 41, 104, 71, 59"
-- sheet-g79-en-4 / q-1372: score 1 (level 1) in sheet level 2 — "מהי המילה הנרדפת ל־גדול?"
-- sheet-g79-en-4 / q-1373: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־חזק?"
-- sheet-g79-en-4 / q-1374: score 1 (level 1) in sheet level 2 — "עומר רץ ל□ כדי לתפוס את האוטובוס."
-- sheet-g79-en-4 / q-1375: score 1 (level 1) in sheet level 2 — "איתי התאמן בכל יום, ובסוף □ בתחרות."
-- sheet-g79-en-4 / q-1376: score 1 (level 1) in sheet level 2 — "יוסי גבוה מ־אורי, יוסי גבוה מ־דני, איתי נמוך מ־אורי, איתי גב"
-- sheet-g79-en-4 / q-4592: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-en-4 / q-4595: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-en-4 / q-1379: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-4 / q-1380: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The duck touches "
-- sheet-g79-en-5 / q-4596: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 59, 33, 45, 10, 3"
-- sheet-g79-en-5 / q-1387: score 3 (level 1) in sheet level 2 — "אנלוגיה: חושך : אור — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-5 / q-1388: score 3 (level 1) in sheet level 2 — "אנלוגיה: עין : משקפיים — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-5 / q-1389: score 1 (level 1) in sheet level 2 — "אורי הלך לספרייה כדי □ ספר חדש."
-- sheet-g79-en-5 / q-1390: score 1 (level 1) in sheet level 2 — "אורי חיפש את המשקפיים בכל החדר, אך לא □ אותם."
-- sheet-g79-en-5 / q-1391: score 1 (level 1) in sheet level 2 — "אורי גבוה מ־יוסי, רון גבוה מ־יוסי, איתי גבוה מ־אורי, רון גבו"
-- sheet-g79-en-5 / q-4657: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-en-5 / q-1393: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-5 / q-4660: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
-- sheet-g79-en-5 / q-1395: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The boy loves the"
-- sheet-g79-en-6 / q-4666: score 8 (level 3) in sheet level 2 — "כמה זה (54 + 33) × 11?"
-- sheet-g79-en-6 / q-1398: score 8 (level 3) in sheet level 2 — "חבילה של 6 עטיפות מחברות עולה 24 שקלים, ומחברת אחת בודדת עול"
-- sheet-g79-en-6 / q-1402: score 3 (level 1) in sheet level 2 — "אנלוגיה: לזלול : לאכול — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-6 / q-1403: score 3 (level 1) in sheet level 2 — "אנלוגיה: דלת : ארון — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-6 / q-1404: score 1 (level 1) in sheet level 2 — "דני שמר את הפירורים □, כדי שהציפורים יבואו."
-- sheet-g79-en-6 / q-1405: score 1 (level 1) in sheet level 2 — "איתן כיבה את האור ו□ לישון."
-- sheet-g79-en-6 / q-1406: score 1 (level 1) in sheet level 2 — "איתי גבוה מ־נועם, רון גבוה מ־יוסי, רון גבוה מ־איתי, נועם גבו"
-- sheet-g79-en-6 / q-1407: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
-- sheet-g79-en-6 / q-1408: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-en-6 / q-1410: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The fish chases t"
-- sheet-g79-en-7 / q-4729: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 102, 75, 33, 71, 154"
-- sheet-g79-en-7 / q-1412: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 17, 52, 159"
-- sheet-g79-en-7 / q-1414: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 73, 75, 78, 97. מה הציון הד"
-- sheet-g79-en-7 / q-1417: score 3 (level 1) in sheet level 2 — "חום : הזעה = גשם : ?"
-- sheet-g79-en-7 / q-1418: score 3 (level 1) in sheet level 2 — "אנלוגיה: כיתה : לימוד — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-7 / q-1419: score 1 (level 1) in sheet level 2 — "אלון שמר את הפירורים □, כדי שהציפורים יבואו."
-- sheet-g79-en-7 / q-1420: score 1 (level 1) in sheet level 2 — "יוסי התאמן בכל יום, ובסוף □ בתחרות."
-- sheet-g79-en-7 / q-1421: score 1 (level 1) in sheet level 2 — "איתי נמוך מ־דני, נועם נמוך מ־איתי, דני גבוה מ־אורי, אורי נמו"
-- sheet-g79-en-7 / q-1422: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-7 / q-4791: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-7 / q-1424: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
-- sheet-g79-en-7 / q-1425: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The cat sees the "
-- sheet-g79-en-8 / q-4796: score 8 (level 3) in sheet level 2 — "כמה זה (45 + 34) × 4?"
-- sheet-g79-en-8 / q-1427: score 8 (level 3) in sheet level 2 — "כמה זה (48 + 31) × 11?"
-- sheet-g79-en-8 / q-1428: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 39 שקלים. מחיר של 2 מחברות ו־3"
-- sheet-g79-en-8 / q-1432: score 3 (level 1) in sheet level 2 — "מטאטא : ניקוי = מגהץ : ?"
-- sheet-g79-en-8 / q-1433: score 3 (level 1) in sheet level 2 — "חושך : אור = צמא : ?"
-- sheet-g79-en-8 / q-1434: score 1 (level 1) in sheet level 2 — "איתן הלך לרופא כי כאבה לו □."
-- sheet-g79-en-8 / q-1435: score 1 (level 1) in sheet level 2 — "עידו התאמן בכל יום, ובסוף □ בתחרות."
-- sheet-g79-en-8 / q-1436: score 1 (level 1) in sheet level 2 — "יעל גבוהה מ־תמר, נועה גבוהה מ־תמר, נועה גבוהה מ־מאיה, יעל נמ"
-- sheet-g79-en-8 / q-4857: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-8 / q-1439: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-8 / q-1440: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The water in the "
-- sheet-g79-en-9 / q-4865: score 8 (level 3) in sheet level 2 — "כמה זה (51 + 30) × 8?"
-- sheet-g79-en-9 / q-1447: score 3 (level 1) in sheet level 2 — "קשה : מאתגר = קטן : ?"
-- sheet-g79-en-9 / q-1448: score 3 (level 1) in sheet level 2 — "אנלוגיה: יד : כפפה — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-9 / q-1449: score 1 (level 1) in sheet level 2 — "אורי פתח את הספר ב□ הראשון."
-- sheet-g79-en-9 / q-1450: score 1 (level 1) in sheet level 2 — "עידו הלך לישון מוקדם כי היה □."
-- sheet-g79-en-9 / q-1451: score 1 (level 1) in sheet level 2 — "נועם נמוך מ־יוסי, נועם גבוה מ־דני, רון גבוה מ־יוסי, רון גבוה"
-- sheet-g79-en-9 / q-4927: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-en-9 / q-4932: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-en-9 / q-1455: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The baby eats the"
-- sheet-g79-en-10 / q-4947: score 8 (level 3) in sheet level 2 — "כמה זה (49 + 24) × 5?"
-- sheet-g79-en-10 / q-4951: score 9 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 10, 8, 18, 57, 37"
-- sheet-g79-en-10 / q-1459: score 10 (level 3) in sheet level 2 — "רכב נסע במהירות 50 קמ״ש במשך 2 שעות, ולאחר מכן במהירות 70 קמ"
-- sheet-g79-en-10 / q-1462: score 3 (level 1) in sheet level 2 — "אנלוגיה: רעב : אכילה — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-10 / q-1463: score 3 (level 1) in sheet level 2 — "אנלוגיה: צמא : מים — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-10 / q-1464: score 1 (level 1) in sheet level 2 — "יוסי כתב את התשובה בעיפרון, כדי שיוכל □ אותה."
-- sheet-g79-en-10 / q-1465: score 1 (level 1) in sheet level 2 — "רון קרא את ההוראות □ לפני שהתחיל להרכיב."
-- sheet-g79-en-10 / q-1466: score 1 (level 1) in sheet level 2 — "רון גבוה מ־דני, יוסי גבוה מ־איתי, איתי גבוה מ־דני, רון גבוה "
-- sheet-g79-en-10 / q-5019: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
-- sheet-g79-en-10 / q-1470: score 2 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The horse watches"
-- sheet-g79-en-11 / q-5024: score 8 (level 3) in sheet level 2 — "כמה זה (17 + 59) × 8?"
-- sheet-g79-en-11 / q-1473: score 7 (level 3) in sheet level 2 — "במחסן היו 140 כדורים. בשיעור הספורט השתמשו ב־3/4 מהכדורים. כ"
-- sheet-g79-en-11 / q-1477: score 3 (level 1) in sheet level 2 — "חכם : נבון = שמח : ?"
-- sheet-g79-en-11 / q-1478: score 3 (level 1) in sheet level 2 — "סוס : אורווה = כלב : ?"
-- sheet-g79-en-11 / q-1479: score 1 (level 1) in sheet level 2 — "ליאור אכל את המרק □, כי עדיין היה חם."
-- sheet-g79-en-11 / q-1480: score 1 (level 1) in sheet level 2 — "ליאור הלך לספרייה כדי □ ספר חדש."
-- sheet-g79-en-11 / q-1481: score 1 (level 1) in sheet level 2 — "דני גבוה מ־רון, נועם גבוה מ־רון, נועם נמוך מ־אורי, דני גבוה "
-- sheet-g79-en-11 / q-5089: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-en-11 / q-1485: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "She draws a pictu"
-- sheet-g79-en-12 / q-5092: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 97, 60, 13, 70"
-- sheet-g79-en-12 / q-1488: score 9 (level 3) in sheet level 2 — "חבילה של 6 עטיפות מחברות עולה 48 שקלים, ומחברת אחת בודדת עול"
-- sheet-g79-en-12 / q-1489: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 96, 87, 79, 92. מה הציון הד"
-- sheet-g79-en-12 / q-1492: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־שמח?"
-- sheet-g79-en-12 / q-1493: score 3 (level 1) in sheet level 2 — "אנלוגיה: לחרוק : לנשוך — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-12 / q-1494: score 1 (level 1) in sheet level 2 — "אבי רץ ל□ כדי לתפוס את האוטובוס."
-- sheet-g79-en-12 / q-1495: score 1 (level 1) in sheet level 2 — "גיא הלך לישון מוקדם כי היה □."
-- sheet-g79-en-12 / q-1496: score 1 (level 1) in sheet level 2 — "יעל נמוכה מ־מאיה, דנה גבוהה מ־נועה, דנה נמוכה מ־יעל, מאיה גב"
-- sheet-g79-en-12 / q-1497: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-en-12 / q-1498: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-12 / q-5154: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-en-12 / q-1500: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The clock shows t"
-- sheet-g79-en-13 / q-5157: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 10, 82, 22, 126"
-- sheet-g79-en-13 / q-5161: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 97, 95, 73, 91. מה הציון הד"
-- sheet-g79-en-13 / q-1507: score 3 (level 1) in sheet level 2 — "חושך : אור = בצורת : ?"
-- sheet-g79-en-13 / q-1508: score 3 (level 1) in sheet level 2 — "רעב : מזון = יובש : ?"
-- sheet-g79-en-13 / q-1509: score 1 (level 1) in sheet level 2 — "רון ניקה את החדר ו□ את החלון."
-- sheet-g79-en-13 / q-1510: score 1 (level 1) in sheet level 2 — "רון כיבה את האור ו□ לישון."
-- sheet-g79-en-13 / q-1511: score 1 (level 1) in sheet level 2 — "יוסי נמוך מ־נועם, אורי נמוך מ־רון, נועם נמוך מ־אורי, רון גבו"
-- sheet-g79-en-13 / q-5222: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-13 / q-1515: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The cat sees the "
-- sheet-g79-en-14 / q-1516: score 3 (level 1) in sheet level 2 — "נתון: x + y = 83 וגם x − y = 25. מה הערך של x?"
-- sheet-g79-en-14 / q-1519: score 7 (level 3) in sheet level 2 — "מחלקים 50 תפוחים שווה בשווה בין 5 ילדים. כמה תפוחים יקבל כל "
-- sheet-g79-en-14 / q-1520: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 5, 5, 10, 15, □"
-- sheet-g79-en-14 / q-1521: score 3 (level 1) in sheet level 2 — "מנוף מאוזן על ציר במרכז. בצד שמאל תלוי משא של 6 ק״ג במרחק 3 "
-- sheet-g79-en-14 / q-1522: score 3 (level 1) in sheet level 2 — "אנלוגיה: ברזל : מסמר — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-14 / q-1523: score 3 (level 1) in sheet level 2 — "אנלוגיה: סוס : אורווה — איזו תשובה מקיימת אותו קשר?"
-- sheet-g79-en-14 / q-1524: score 1 (level 1) in sheet level 2 — "אלון חיפש את המשקפיים בכל החדר, אך לא □ אותם."
-- sheet-g79-en-14 / q-1525: score 1 (level 1) in sheet level 2 — "עידו ניקה את החדר ו□ את החלון."
-- sheet-g79-en-14 / q-1526: score 1 (level 1) in sheet level 2 — "יוסי נמוך מ־איתי, רון נמוך מ־אורי, רון גבוה מ־איתי, אורי גבו"
-- sheet-g79-en-14 / q-5468: score 8 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-en-14 / q-1530: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The fish swims in"
-- sheet-g79-en-15 / q-5472: score 8 (level 3) in sheet level 2 — "כמה זה (26 + 34) × 7?"
-- sheet-g79-en-15 / q-1533: score 8 (level 3) in sheet level 2 — "חבילה של 6 עטיפות מחברות עולה 54 שקלים, ומחברת אחת בודדת עול"
-- sheet-g79-en-15 / q-5474: score 8 (level 3) in sheet level 2 — "חבילה של 6 עטיפות מחברות עולה 48 שקלים, ומחברת אחת בודדת עול"
-- sheet-g79-en-15 / q-1537: score 3 (level 1) in sheet level 2 — "מספריים : גזירה = מברשת שיניים : ?"
-- sheet-g79-en-15 / q-1538: score 3 (level 1) in sheet level 2 — "ארוך : קצר = חם : ?"
-- sheet-g79-en-15 / q-1539: score 1 (level 1) in sheet level 2 — "רון רץ ל□ כדי לתפוס את האוטובוס."
-- sheet-g79-en-15 / q-1540: score 1 (level 1) in sheet level 2 — "רון הלך לרופא כי כאבה לו □."
-- sheet-g79-en-15 / q-1541: score 1 (level 1) in sheet level 2 — "יעל גבוהה מ־תמר, דנה גבוהה מ־יעל, דנה נמוכה מ־נועה, נועה גבו"
-- sheet-g79-en-15 / q-5536: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
-- sheet-g79-en-15 / q-5537: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
-- sheet-g79-en-15 / q-1545: score 1 (level 1) in sheet level 2 — "במשפטים הבאים, מהו התרגום הנכון של המשפט? "The baby eats the"
+- sheet-g79-15 / q-4258: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-1 / q-4268: score 8 (level 3) in sheet level 2 — "כמה זה (33 + 43) × 7?"
+- sheet-g79-d3-1 / q-4273: score 8 (level 3) in sheet level 2 — "כמה זה (40 + 28) × 6?"
+- sheet-g79-d3-1 / q-1398: score 9 (level 3) in sheet level 2 — "חבילה של 8 עטיפות מחברות עולה 56 שקלים, ומחברת אחת בודדת עול"
+- sheet-g79-d3-1 / q-1399: score 7 (level 3) in sheet level 2 — "מחלקים 100 שקלים בין שני אחים ביחס של 2 ל־3. כמה שקלים מקבל "
+- sheet-g79-d3-1 / q-1400: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 4, 6, 10, 16, □"
+- sheet-g79-d3-1 / q-1402: score 3 (level 1) in sheet level 2 — "צמר : סוודר = ברזל : ?"
+- sheet-g79-d3-1 / q-1403: score 3 (level 1) in sheet level 2 — "אנלוגיה: גלגל : מכונית — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-1 / q-1404: score 1 (level 1) in sheet level 2 — "אבי ניקה את החדר ו□ את החלון."
+- sheet-g79-d3-1 / q-1405: score 1 (level 1) in sheet level 2 — "עומר כתב את התשובה בעיפרון, כדי שיוכל □ אותה."
+- sheet-g79-d3-1 / q-1406: score 1 (level 1) in sheet level 2 — "דנה נמוכה מ־נועה, שירה גבוהה מ־דנה, שירה גבוהה מ־מאיה, מאיה "
+- sheet-g79-d3-1 / q-4398: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-1 / q-4399: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-2 / q-4400: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 120, 48, 100, 39, 133"
+- sheet-g79-d3-2 / q-4452: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 78, 39, 110, 39, 134"
+- sheet-g79-d3-2 / q-4453: score 7 (level 3) in sheet level 2 — "מחלקים 325 שקלים בין שני אחים ביחס של 5 ל־8. כמה שקלים מקבל "
+- sheet-g79-d3-2 / q-1414: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 4, 7, 11, 18, □"
+- sheet-g79-d3-2 / q-1416: score 3 (level 1) in sheet level 2 — "אנלוגיה: בריכה : שחייה — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-2 / q-1417: score 3 (level 1) in sheet level 2 — "מהיר : איטי = שמח : ?"
+- sheet-g79-d3-2 / q-1418: score 1 (level 1) in sheet level 2 — "איתן הלך לישון מוקדם כי היה □."
+- sheet-g79-d3-2 / q-1419: score 1 (level 1) in sheet level 2 — "אורי חיפש את המשקפיים בכל החדר, אך לא □ אותם."
+- sheet-g79-d3-2 / q-1420: score 1 (level 1) in sheet level 2 — "אורי גבוה מ־רון, נועם גבוה מ־רון, נועם נמוך מ־יוסי, יוסי נמו"
+- sheet-g79-d3-2 / q-4577: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-2 / q-4588: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
+- sheet-g79-d3-3 / q-4595: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 76, 17, 114, 98, 30"
+- sheet-g79-d3-3 / q-4596: score 9 (level 3) in sheet level 2 — "חבילה של 4 עטיפות מחברות עולה 16 שקלים, ומחברת אחת בודדת עול"
+- sheet-g79-d3-3 / q-1427: score 10 (level 3) in sheet level 2 — "רכב נסע במהירות 80 קמ״ש במשך 1.5 שעות, ולאחר מכן במהירות 60 "
+- sheet-g79-d3-3 / q-1430: score 3 (level 1) in sheet level 2 — "סוס : אורווה = כלב : ?"
+- sheet-g79-d3-3 / q-1431: score 3 (level 1) in sheet level 2 — "לדהור : לרוץ = לגמוע : ?"
+- sheet-g79-d3-3 / q-1432: score 1 (level 1) in sheet level 2 — "אבי הלך לרופא כי כאבה לו □."
+- sheet-g79-d3-3 / q-1433: score 1 (level 1) in sheet level 2 — "רון אכל את המרק □, כי עדיין היה חם."
+- sheet-g79-d3-3 / q-1434: score 1 (level 1) in sheet level 2 — "נועם גבוה מ־איתי, יוסי נמוך מ־דני, דני נמוך מ־איתי, נועם גבו"
+- sheet-g79-d3-3 / q-1435: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-d3-3 / q-4661: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-3 / q-4675: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-d3-4 / q-4687: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 7, 52, 9, 16"
+- sheet-g79-d3-4 / q-1444: score 3 (level 1) in sheet level 2 — "אנלוגיה: מספריים : גזירה — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-4 / q-1445: score 3 (level 1) in sheet level 2 — "שמח : עליז = חכם : ?"
+- sheet-g79-d3-4 / q-1446: score 1 (level 1) in sheet level 2 — "אבי אכל את המרק □, כי עדיין היה חם."
+- sheet-g79-d3-4 / q-1447: score 1 (level 1) in sheet level 2 — "אלון הלך לישון מוקדם כי היה □."
+- sheet-g79-d3-4 / q-1448: score 1 (level 1) in sheet level 2 — "נועה גבוהה מ־שירה, דנה גבוהה מ־שירה, מאיה נמוכה מ־דנה, נועה "
+- sheet-g79-d3-4 / q-4751: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-5 / q-4769: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 59, 9, 118"
+- sheet-g79-d3-5 / q-1458: score 3 (level 1) in sheet level 2 — "צמא : מים = חושך : ?"
+- sheet-g79-d3-5 / q-1459: score 3 (level 1) in sheet level 2 — "אנלוגיה: חום : הזעה — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-5 / q-1460: score 1 (level 1) in sheet level 2 — "איתי שמר את הפירורים □, כדי שהציפורים יבואו."
+- sheet-g79-d3-5 / q-1461: score 1 (level 1) in sheet level 2 — "אלון רץ ל□ כדי לתפוס את האוטובוס."
+- sheet-g79-d3-5 / q-1462: score 1 (level 1) in sheet level 2 — "נועם גבוה מ־אורי, נועם גבוה מ־יוסי, אורי נמוך מ־איתי, איתי נ"
+- sheet-g79-d3-5 / q-4831: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-5 / q-4834: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-5 / q-4847: score 8 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-6 / q-4862: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 62, 104, 92"
+- sheet-g79-d3-6 / q-4876: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 33, 33, 15, 7"
+- sheet-g79-d3-6 / q-1469: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 80, 98, 70, 77. מה הציון הד"
+- sheet-g79-d3-6 / q-1472: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־חזק?"
+- sheet-g79-d3-6 / q-1473: score 1 (level 1) in sheet level 2 — "מהי המילה הנרדפת ל־גדול?"
+- sheet-g79-d3-6 / q-1474: score 1 (level 1) in sheet level 2 — "ליאור חיפש את המשקפיים בכל החדר, אך לא □ אותם."
+- sheet-g79-d3-6 / q-1475: score 1 (level 1) in sheet level 2 — "רון הלך לרופא כי כאבה לו □."
+- sheet-g79-d3-6 / q-1476: score 1 (level 1) in sheet level 2 — "נועה גבוהה מ־דנה, תמר גבוהה מ־דנה, תמר נמוכה מ־מאיה, נועה גב"
+- sheet-g79-d3-6 / q-1477: score 8 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-6 / q-1478: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-6 / q-1479: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-7 / q-2216: score 8 (level 3) in sheet level 2 — "כמה זה (36 + 40) × 5?"
+- sheet-g79-d3-7 / q-4944: score 8 (level 3) in sheet level 2 — "כמה זה (29 + 16) × 5?"
+- sheet-g79-d3-7 / q-1486: score 3 (level 1) in sheet level 2 — "כלב : גור = סוס : ?"
+- sheet-g79-d3-7 / q-1487: score 1 (level 1) in sheet level 2 — "מהי המילה ההפוכה ל־שמח?"
+- sheet-g79-d3-7 / q-1488: score 1 (level 1) in sheet level 2 — "ליאור שם את התיק □, כדי שיהיה קרוב אליו."
+- sheet-g79-d3-7 / q-1489: score 1 (level 1) in sheet level 2 — "איתן רץ ל□ כדי לתפוס את האוטובוס."
+- sheet-g79-d3-7 / q-1490: score 1 (level 1) in sheet level 2 — "נועה גבוהה מ־מאיה, תמר גבוהה מ־מאיה, נועה גבוהה מ־יעל, יעל ג"
+- sheet-g79-d3-7 / q-5005: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-d3-7 / q-1492: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-7 / q-5006: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-8 / q-5007: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 15, 12, 13, 110, 105"
+- sheet-g79-d3-8 / q-5009: score 10 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 53, 118, 70, 25, 94"
+- sheet-g79-d3-8 / q-1498: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 3, 5, 7, 11, □"
+- sheet-g79-d3-8 / q-1500: score 3 (level 1) in sheet level 2 — "מברשת : צבע = מצלמה : ?"
+- sheet-g79-d3-8 / q-1501: score 3 (level 1) in sheet level 2 — "מאמץ : עייפות = חום : ?"
+- sheet-g79-d3-8 / q-1502: score 1 (level 1) in sheet level 2 — "עידו כיבה את האור ו□ לישון."
+- sheet-g79-d3-8 / q-1503: score 1 (level 1) in sheet level 2 — "שחר קרא את ההוראות □ לפני שהתחיל להרכיב."
+- sheet-g79-d3-8 / q-1504: score 1 (level 1) in sheet level 2 — "דני גבוה מ־אורי, נועם גבוה מ־אורי, נועם גבוה מ־יוסי, יוסי גב"
+- sheet-g79-d3-8 / q-1505: score 8 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-8 / q-5132: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-d3-8 / q-5134: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-9 / q-5143: score 8 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 20, 63, 24, 77"
+- sheet-g79-d3-9 / q-1514: score 3 (level 1) in sheet level 2 — "אנלוגיה: סוס : אורווה — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-9 / q-1515: score 3 (level 1) in sheet level 2 — "אנלוגיה: מצלמה : צלם — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-9 / q-1516: score 1 (level 1) in sheet level 2 — "שחר שמר את הפירורים □, כדי שהציפורים יבואו."
+- sheet-g79-d3-9 / q-1517: score 1 (level 1) in sheet level 2 — "אבי קרא את ההוראות □ לפני שהתחיל להרכיב."
+- sheet-g79-d3-9 / q-1518: score 1 (level 1) in sheet level 2 — "אורי גבוה מ־יוסי, רון נמוך מ־יוסי, איתי גבוה מ־רון, אורי נמו"
+- sheet-g79-d3-9 / q-5208: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
+- sheet-g79-d3-9 / q-1520: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-9 / q-5211: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-d3-10 / q-5220: score 8 (level 3) in sheet level 2 — "כמה זה (59 + 22) × 7?"
+- sheet-g79-d3-10 / q-5225: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 102, 7, 128"
+- sheet-g79-d3-10 / q-1528: score 3 (level 1) in sheet level 2 — "אנלוגיה: חלב : גבינה — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-10 / q-1529: score 3 (level 1) in sheet level 2 — "חלב : גבינה = צמר : ?"
+- sheet-g79-d3-10 / q-1530: score 1 (level 1) in sheet level 2 — "דני כיבה את האור ו□ לישון."
+- sheet-g79-d3-10 / q-1531: score 1 (level 1) in sheet level 2 — "רון שמר את הפירורים □, כדי שהציפורים יבואו."
+- sheet-g79-d3-10 / q-1532: score 1 (level 1) in sheet level 2 — "נועם גבוה מ־איתי, יוסי גבוה מ־איתי, דני גבוה מ־נועם, דני נמו"
+- sheet-g79-d3-10 / q-1533: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-10 / q-5286: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-11 / q-5320: score 7 (level 3) in sheet level 2 — "מהו הממוצע של המספרים? 27, 16, 25, 16"
+- sheet-g79-d3-11 / q-1537: score 8 (level 3) in sheet level 2 — "כמה זה (59 + 36) × 5?"
+- sheet-g79-d3-11 / q-5341: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 70, 90, 96, 78. מה הציון הד"
+- sheet-g79-d3-11 / q-1542: score 3 (level 1) in sheet level 2 — "מאמץ : עייפות = גשם : ?"
+- sheet-g79-d3-11 / q-1543: score 3 (level 1) in sheet level 2 — "גלגל : מכונית = מסך : ?"
+- sheet-g79-d3-11 / q-1544: score 1 (level 1) in sheet level 2 — "עידו קרא את ההוראות □ לפני שהתחיל להרכיב."
+- sheet-g79-d3-11 / q-1545: score 1 (level 1) in sheet level 2 — "יוסי הלך לישון מוקדם כי היה □."
+- sheet-g79-d3-11 / q-1546: score 1 (level 1) in sheet level 2 — "איתי גבוה מ־דני, איתי נמוך מ־נועם, יוסי גבוה מ־נועם, יוסי גב"
+- sheet-g79-d3-11 / q-5404: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-11 / q-5406: score 10 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-11 / q-1549: score 8 (level 3) in sheet level 2 — "התבוננו במטריצה. איזו צורה משלימה את המשבצת המסומנת?"
+- sheet-g79-d3-12 / q-5440: score 8 (level 3) in sheet level 2 — "כמה זה (32 + 50) × 8?"
+- sheet-g79-d3-12 / q-1551: score 8 (level 3) in sheet level 2 — "כמה זה (39 + 38) × 8?"
+- sheet-g79-d3-12 / q-1552: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 84, 93, 89, 69. מה הציון הד"
+- sheet-g79-d3-12 / q-1556: score 3 (level 1) in sheet level 2 — "גרמניה : ברלין = מצרים : ?"
+- sheet-g79-d3-12 / q-1557: score 3 (level 1) in sheet level 2 — "גבוה : נמוך = חם : ?"
+- sheet-g79-d3-12 / q-1558: score 1 (level 1) in sheet level 2 — "נועם ניקה את החדר ו□ את החלון."
+- sheet-g79-d3-12 / q-1559: score 1 (level 1) in sheet level 2 — "אורי שם את התיק □, כדי שיהיה קרוב אליו."
+- sheet-g79-d3-12 / q-1560: score 1 (level 1) in sheet level 2 — "נועה גבוהה מ־דנה, נועה גבוהה מ־שירה, תמר נמוכה מ־דנה, תמר גב"
+- sheet-g79-d3-12 / q-5501: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-12 / q-1562: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-12 / q-1563: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-d3-13 / q-5504: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 92, 82, 81, 98. מה הציון הד"
+- sheet-g79-d3-13 / q-1567: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 22 שקלים. מחיר של 2 מחברות ו־3"
+- sheet-g79-d3-13 / q-1570: score 3 (level 1) in sheet level 2 — "אנלוגיה: קמח : לחם — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-13 / q-1571: score 3 (level 1) in sheet level 2 — "אנלוגיה: מגהץ : גיהוץ — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-13 / q-1572: score 1 (level 1) in sheet level 2 — "עידו שם את התיק □, כדי שיהיה קרוב אליו."
+- sheet-g79-d3-13 / q-1573: score 1 (level 1) in sheet level 2 — "יוסי כיבה את האור ו□ לישון."
+- sheet-g79-d3-13 / q-1574: score 1 (level 1) in sheet level 2 — "רון נמוך מ־דני, איתי גבוה מ־נועם, רון גבוה מ־איתי, דני גבוה "
+- sheet-g79-d3-13 / q-1575: score 8 (level 3) in sheet level 2 — "מבנה קוביות בנוי בשכבות (הציור מראה את המבנה מלפנים): שכבה 1"
+- sheet-g79-d3-14 / q-5585: score 8 (level 3) in sheet level 2 — "כמה זה (19 + 46) × 10?"
+- sheet-g79-d3-14 / q-5612: score 8 (level 3) in sheet level 2 — "כמה זה (28 + 37) × 9?"
+- sheet-g79-d3-14 / q-1584: score 3 (level 1) in sheet level 2 — "אנלוגיה: לצעוק : לדבר — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-14 / q-1585: score 3 (level 1) in sheet level 2 — "שמח : עצוב = גדול : ?"
+- sheet-g79-d3-14 / q-1586: score 1 (level 1) in sheet level 2 — "טל שם את התיק □, כדי שיהיה קרוב אליו."
+- sheet-g79-d3-14 / q-1587: score 1 (level 1) in sheet level 2 — "שחר הלך לרופא כי כאבה לו □."
+- sheet-g79-d3-14 / q-1588: score 1 (level 1) in sheet level 2 — "אורי גבוה מ־יוסי, אורי גבוה מ־רון, יוסי נמוך מ־נועם, רון גבו"
+- sheet-g79-d3-14 / q-5674: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-d3-14 / q-1591: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-15 / q-5679: score 8 (level 3) in sheet level 2 — "כמה זה (47 + 31) × 6?"
+- sheet-g79-d3-15 / q-5683: score 7 (level 3) in sheet level 2 — "מחלקים 273 שקלים בין שני אחים ביחס של 5 ל־8. כמה שקלים מקבל "
+- sheet-g79-d3-15 / q-5688: score 9 (level 3) in sheet level 2 — "מחיר של 3 מחברות ו־2 עטים הוא 33 שקלים. מחיר של 2 מחברות ו־3"
+- sheet-g79-d3-15 / q-1598: score 3 (level 1) in sheet level 2 — "אנלוגיה: מפתח : פתיחה — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-15 / q-1599: score 3 (level 1) in sheet level 2 — "אנלוגיה: חתול : חתלתול — איזו תשובה מקיימת אותו קשר?"
+- sheet-g79-d3-15 / q-1600: score 1 (level 1) in sheet level 2 — "דני ניקה את החדר ו□ את החלון."
+- sheet-g79-d3-15 / q-1601: score 1 (level 1) in sheet level 2 — "גיא פתח את הספר ב□ הראשון."
+- sheet-g79-d3-15 / q-1602: score 1 (level 1) in sheet level 2 — "נועם גבוה מ־דני, נועם גבוה מ־רון, רון נמוך מ־יוסי, יוסי נמוך"
+- sheet-g79-d3-15 / q-5749: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
+- sheet-g79-d3-15 / q-5750: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-g79-d3-15 / q-5755: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
 
 ## Relabeled sheets
 
@@ -648,112 +641,124 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 
 ## Replacements (easy questions removed from challenging sheets)
 
-- sheet-combined-13: q-781 (score 3) → q-2213 (score 8)
-- sheet-combined-13: q-793 (score 2) → q-2504 (score 8)
-- sheet-combined-14: q-796 (score 3) → q-2520 (score 8)
-- sheet-combined-14: q-808 (score 2) → q-2797 (score 8)
-- sheet-combined-14: q-810 (score 2) → q-2799 (score 8)
-- sheet-combined-15: q-811 (score 3) → q-2803 (score 8)
-- sheet-combined-15: q-812 (score 3) → q-2816 (score 8)
-- sheet-combined-15: q-823 (score 3) → q-2820 (score 10)
-- sheet-combined-15: q-824 (score 3) → q-2822 (score 8)
-- sheet-combined-15: q-825 (score 2) → q-2826 (score 8)
-- sheet-combined-16: q-827 (score 1) → q-2828 (score 8)
-- sheet-combined-16: q-840 (score 3) → q-2890 (score 8)
-- sheet-combined-17: q-853 (score 3) → q-2952 (score 8)
-- sheet-combined-17: q-855 (score 3) → q-2953 (score 8)
-- sheet-combined-18: q-856 (score 2) → q-2954 (score 8)
-- sheet-combined-18: q-869 (score 3) → q-2955 (score 10)
-- sheet-combined-18: q-870 (score 3) → q-2956 (score 8)
-- sheet-g79-1: q-1096 (score 3) → q-2957 (score 7)
-- sheet-g79-1: q-1100 (score 3) → q-2959 (score 7)
-- sheet-g79-1: q-1108 (score 1) → q-3022 (score 8)
-- sheet-g79-2: q-1112 (score 3) → q-3049 (score 8)
-- sheet-g79-2: q-1114 (score 3) → q-3052 (score 7)
-- sheet-g79-3: q-1126 (score 3) → q-3083 (score 8)
-- sheet-g79-3: q-1129 (score 3) → q-3098 (score 7)
-- sheet-g79-3: q-1140 (score 3) → q-3220 (score 8)
-- sheet-g79-4: q-1142 (score 3) → q-3255 (score 10)
-- sheet-g79-4: q-1143 (score 3) → q-3262 (score 9)
-- sheet-g79-4: q-1144 (score 3) → q-3263 (score 7)
-- sheet-g79-4: q-1145 (score 3) → q-3267 (score 7)
-- sheet-g79-4: q-1153 (score 2) → q-3328 (score 10)
-- sheet-g79-4: q-1154 (score 2) → q-3330 (score 8)
-- sheet-g79-5: q-2190 (score 2) → q-3333 (score 8)
-- sheet-g79-5: q-1157 (score 3) → q-3337 (score 8)
-- sheet-g79-5: q-1158 (score 3) → q-3343 (score 7)
-- sheet-g79-5: q-1159 (score 3) → q-3346 (score 10)
-- sheet-g79-5: q-1160 (score 3) → q-3347 (score 10)
-- sheet-g79-5: q-1168 (score 3) → q-3410 (score 8)
-- sheet-g79-6: q-2191 (score 3) → q-3416 (score 8)
-- sheet-g79-6: q-1172 (score 3) → q-3427 (score 8)
-- sheet-g79-6: q-1183 (score 3) → q-3493 (score 10)
-- sheet-g79-7: q-1186 (score 3) → q-3507 (score 8)
-- sheet-g79-7: q-1187 (score 2) → q-3513 (score 8)
-- sheet-g79-7: q-1198 (score 3) → q-3574 (score 10)
-- sheet-g79-7: q-1200 (score 3) → q-3575 (score 8)
-- sheet-g79-8: q-2192 (score 3) → q-3576 (score 8)
-- sheet-g79-8: q-1214 (score 3) → q-3640 (score 10)
-- sheet-g79-8: q-1215 (score 3) → q-3642 (score 8)
-- sheet-g79-9: q-1229 (score 1) → q-3706 (score 8)
-- sheet-g79-10: q-2193 (score 3) → q-3749 (score 7)
-- sheet-g79-10: q-1232 (score 3) → q-3753 (score 8)
-- sheet-g79-10: q-1233 (score 3) → q-3755 (score 8)
-- sheet-g79-10: q-1243 (score 3) → q-3818 (score 8)
-- sheet-g79-10: q-1245 (score 3) → q-3831 (score 8)
-- sheet-g79-11: q-2194 (score 3) → q-3850 (score 8)
-- sheet-g79-12: q-1261 (score 3) → q-3921 (score 8)
-- sheet-g79-12: q-1262 (score 3) → q-3929 (score 8)
-- sheet-g79-12: q-1273 (score 3) → q-3997 (score 8)
-- sheet-g79-12: q-1274 (score 3) → q-4000 (score 8)
-- sheet-g79-12: q-1275 (score 3) → q-4003 (score 10)
-- sheet-g79-13: q-1277 (score 3) → q-4052 (score 7)
-- sheet-g79-14: q-1291 (score 3) → q-4117 (score 8)
-- sheet-g79-14: q-1293 (score 3) → q-4125 (score 9)
-- sheet-g79-14: q-1303 (score 1) → q-4188 (score 10)
-- sheet-g79-14: q-1304 (score 3) → q-4189 (score 8)
-- sheet-g79-15: q-1308 (score 3) → q-4193 (score 8)
-- sheet-g79-15: q-1310 (score 3) → q-4194 (score 7)
-- sheet-g79-15: q-1318 (score 3) → q-4255 (score 8)
+- sheet-combined-13: q-781 (score 3) → q-2228 (score 8)
+- sheet-combined-13: q-793 (score 2) → q-2560 (score 8)
+- sheet-combined-14: q-796 (score 3) → q-2603 (score 8)
+- sheet-combined-14: q-797 (score 3) → q-2608 (score 8)
+- sheet-combined-14: q-808 (score 2) → q-2826 (score 8)
+- sheet-combined-14: q-810 (score 2) → q-2827 (score 8)
+- sheet-combined-15: q-811 (score 3) → q-2846 (score 8)
+- sheet-combined-15: q-812 (score 3) → q-2856 (score 9)
+- sheet-combined-15: q-823 (score 3) → q-2865 (score 8)
+- sheet-combined-15: q-824 (score 3) → q-2869 (score 10)
+- sheet-combined-15: q-825 (score 2) → q-2871 (score 8)
+- sheet-combined-16: q-827 (score 1) → q-2880 (score 8)
+- sheet-combined-16: q-840 (score 3) → q-2942 (score 8)
+- sheet-combined-17: q-853 (score 3) → q-3005 (score 8)
+- sheet-combined-17: q-855 (score 3) → q-3012 (score 8)
+- sheet-combined-18: q-856 (score 2) → q-3022 (score 10)
+- sheet-combined-18: q-869 (score 3) → q-3025 (score 8)
+- sheet-combined-18: q-870 (score 3) → q-3026 (score 8)
+- sheet-g79-1: q-1096 (score 3) → q-3048 (score 9)
+- sheet-g79-1: q-1100 (score 3) → q-3055 (score 8)
+- sheet-g79-1: q-1108 (score 1) → q-3119 (score 8)
+- sheet-g79-2: q-2206 (score 3) → q-3129 (score 8)
+- sheet-g79-2: q-1112 (score 3) → q-3130 (score 9)
+- sheet-g79-2: q-1114 (score 3) → q-3133 (score 9)
+- sheet-g79-3: q-1126 (score 3) → q-3144 (score 8)
+- sheet-g79-3: q-1129 (score 3) → q-3150 (score 7)
+- sheet-g79-3: q-1140 (score 3) → q-3272 (score 10)
+- sheet-g79-4: q-1142 (score 3) → q-3293 (score 10)
+- sheet-g79-4: q-1143 (score 3) → q-3298 (score 8)
+- sheet-g79-4: q-1144 (score 3) → q-3301 (score 10)
+- sheet-g79-4: q-1145 (score 3) → q-3307 (score 7)
+- sheet-g79-4: q-1153 (score 2) → q-3368 (score 10)
+- sheet-g79-4: q-1154 (score 2) → q-3369 (score 8)
+- sheet-g79-5: q-2207 (score 3) → q-3382 (score 8)
+- sheet-g79-5: q-1157 (score 3) → q-3399 (score 7)
+- sheet-g79-5: q-1158 (score 3) → q-3400 (score 8)
+- sheet-g79-5: q-1159 (score 3) → q-3407 (score 9)
+- sheet-g79-5: q-1160 (score 3) → q-3410 (score 8)
+- sheet-g79-5: q-1168 (score 3) → q-3471 (score 9)
+- sheet-g79-6: q-2208 (score 3) → q-3496 (score 10)
+- sheet-g79-6: q-1172 (score 3) → q-3502 (score 8)
+- sheet-g79-6: q-1183 (score 3) → q-3565 (score 10)
+- sheet-g79-7: q-1186 (score 3) → q-3569 (score 10)
+- sheet-g79-7: q-1187 (score 2) → q-3577 (score 8)
+- sheet-g79-7: q-1198 (score 3) → q-3639 (score 8)
+- sheet-g79-7: q-1200 (score 3) → q-3641 (score 8)
+- sheet-g79-8: q-2209 (score 3) → q-3648 (score 8)
+- sheet-g79-8: q-1214 (score 3) → q-3709 (score 10)
+- sheet-g79-8: q-1215 (score 3) → q-3710 (score 8)
+- sheet-g79-9: q-1229 (score 1) → q-3777 (score 8)
+- sheet-g79-10: q-1232 (score 3) → q-3785 (score 8)
+- sheet-g79-10: q-1233 (score 3) → q-3789 (score 8)
+- sheet-g79-10: q-1243 (score 3) → q-3854 (score 8)
+- sheet-g79-10: q-1245 (score 3) → q-3855 (score 8)
+- sheet-g79-12: q-1261 (score 3) → q-3920 (score 8)
+- sheet-g79-12: q-1262 (score 3) → q-3927 (score 7)
+- sheet-g79-12: q-1273 (score 3) → q-3993 (score 8)
+- sheet-g79-12: q-1274 (score 3) → q-3997 (score 8)
+- sheet-g79-12: q-1275 (score 3) → q-3998 (score 9)
+- sheet-g79-13: q-2212 (score 3) → q-4010 (score 8)
+- sheet-g79-13: q-1277 (score 3) → q-4013 (score 10)
+- sheet-g79-14: q-1291 (score 3) → q-4082 (score 8)
+- sheet-g79-14: q-1293 (score 3) → q-4097 (score 8)
+- sheet-g79-14: q-1303 (score 1) → q-4158 (score 10)
+- sheet-g79-14: q-1304 (score 3) → q-4160 (score 8)
+- sheet-g79-15: q-2213 (score 3) → q-4169 (score 8)
+- sheet-g79-15: q-1308 (score 3) → q-4170 (score 8)
+- sheet-g79-15: q-1310 (score 3) → q-4179 (score 7)
+- sheet-g79-15: q-1318 (score 3) → q-4245 (score 8)
 - sheet-g79-15: q-1319 (score 3) → q-4257 (score 8)
-- sheet-g79-15: q-1320 (score 3) → q-4259 (score 8)
-- sheet-g79-en-1: q-2197 (score 1) → q-4260 (score 8)
-- sheet-g79-en-1: q-1322 (score 1) → q-4264 (score 8)
-- sheet-g79-en-2: q-2198 (score 1) → q-4351 (score 8)
-- sheet-g79-en-2: q-1347 (score 3) → q-4417 (score 8)
-- sheet-g79-en-2: q-1348 (score 3) → q-4419 (score 8)
-- sheet-g79-en-2: q-1349 (score 3) → q-4428 (score 8)
-- sheet-g79-en-3: q-2199 (score 3) → q-4439 (score 8)
-- sheet-g79-en-3: q-1352 (score 2) → q-4447 (score 9)
-- sheet-g79-en-3: q-1354 (score 3) → q-4451 (score 10)
-- sheet-g79-en-3: q-1363 (score 3) → q-4512 (score 8)
-- sheet-g79-en-3: q-1364 (score 3) → q-4513 (score 8)
-- sheet-g79-en-4: q-2200 (score 2) → q-4522 (score 10)
-- sheet-g79-en-4: q-1377 (score 3) → q-4592 (score 8)
-- sheet-g79-en-4: q-1378 (score 3) → q-4595 (score 10)
-- sheet-g79-en-5: q-1382 (score 3) → q-4596 (score 8)
-- sheet-g79-en-5: q-1392 (score 2) → q-4657 (score 10)
-- sheet-g79-en-5: q-1394 (score 2) → q-4660 (score 8)
-- sheet-g79-en-6: q-1397 (score 3) → q-4666 (score 8)
-- sheet-g79-en-7: q-1411 (score 2) → q-4729 (score 10)
-- sheet-g79-en-7: q-1423 (score 2) → q-4791 (score 8)
-- sheet-g79-en-8: q-1426 (score 2) → q-4796 (score 8)
-- sheet-g79-en-8: q-1438 (score 3) → q-4857 (score 8)
-- sheet-g79-en-9: q-1442 (score 3) → q-4865 (score 8)
-- sheet-g79-en-9: q-1452 (score 3) → q-4927 (score 10)
-- sheet-g79-en-9: q-1453 (score 3) → q-4932 (score 8)
-- sheet-g79-en-10: q-1456 (score 3) → q-4947 (score 8)
-- sheet-g79-en-10: q-1457 (score 1) → q-4951 (score 9)
-- sheet-g79-en-10: q-1468 (score 3) → q-5019 (score 8)
-- sheet-g79-en-11: q-1471 (score 2) → q-5024 (score 8)
-- sheet-g79-en-11: q-1484 (score 3) → q-5089 (score 10)
-- sheet-g79-en-12: q-1486 (score 3) → q-5092 (score 8)
-- sheet-g79-en-12: q-1499 (score 3) → q-5154 (score 10)
-- sheet-g79-en-13: q-1501 (score 3) → q-5157 (score 8)
-- sheet-g79-en-13: q-1504 (score 3) → q-5161 (score 10)
-- sheet-g79-en-13: q-1513 (score 2) → q-5222 (score 8)
-- sheet-g79-en-14: q-1529 (score 3) → q-5468 (score 8)
-- sheet-g79-en-15: q-1532 (score 2) → q-5472 (score 8)
-- sheet-g79-en-15: q-1534 (score 3) → q-5474 (score 8)
-- sheet-g79-en-15: q-1542 (score 3) → q-5536 (score 10)
-- sheet-g79-en-15: q-1544 (score 3) → q-5537 (score 8)
+- sheet-g79-15: q-1320 (score 3) → q-4258 (score 10)
+- sheet-g79-d3-1: q-1396 (score 3) → q-4268 (score 8)
+- sheet-g79-d3-1: q-1397 (score 3) → q-4273 (score 8)
+- sheet-g79-d3-1: q-1408 (score 2) → q-4398 (score 8)
+- sheet-g79-d3-1: q-1409 (score 3) → q-4399 (score 10)
+- sheet-g79-d3-2: q-1410 (score 2) → q-4400 (score 10)
+- sheet-g79-d3-2: q-1411 (score 1) → q-4452 (score 10)
+- sheet-g79-d3-2: q-1412 (score 3) → q-4453 (score 7)
+- sheet-g79-d3-2: q-1422 (score 3) → q-4577 (score 10)
+- sheet-g79-d3-2: q-1423 (score 3) → q-4588 (score 8)
+- sheet-g79-d3-3: q-1424 (score 3) → q-4595 (score 10)
+- sheet-g79-d3-3: q-1426 (score 3) → q-4596 (score 9)
+- sheet-g79-d3-3: q-1436 (score 2) → q-4661 (score 8)
+- sheet-g79-d3-3: q-1437 (score 3) → q-4675 (score 8)
+- sheet-g79-d3-4: q-2214 (score 3) → q-4687 (score 7)
+- sheet-g79-d3-4: q-1451 (score 3) → q-4751 (score 8)
+- sheet-g79-d3-5: q-2215 (score 3) → q-4769 (score 7)
+- sheet-g79-d3-5: q-1463 (score 2) → q-4831 (score 10)
+- sheet-g79-d3-5: q-1464 (score 2) → q-4834 (score 10)
+- sheet-g79-d3-5: q-1465 (score 3) → q-4847 (score 8)
+- sheet-g79-d3-6: q-1466 (score 3) → q-4862 (score 7)
+- sheet-g79-d3-6: q-1467 (score 3) → q-4876 (score 7)
+- sheet-g79-d3-7: q-1481 (score 3) → q-4944 (score 8)
+- sheet-g79-d3-7: q-1491 (score 3) → q-5005 (score 8)
+- sheet-g79-d3-7: q-1493 (score 3) → q-5006 (score 10)
+- sheet-g79-d3-8: q-1494 (score 3) → q-5007 (score 10)
+- sheet-g79-d3-8: q-1495 (score 2) → q-5009 (score 10)
+- sheet-g79-d3-8: q-1506 (score 2) → q-5132 (score 8)
+- sheet-g79-d3-8: q-1507 (score 3) → q-5134 (score 8)
+- sheet-g79-d3-9: q-1509 (score 2) → q-5143 (score 8)
+- sheet-g79-d3-9: q-1519 (score 3) → q-5208 (score 8)
+- sheet-g79-d3-9: q-1521 (score 3) → q-5211 (score 8)
+- sheet-g79-d3-10: q-1522 (score 3) → q-5220 (score 8)
+- sheet-g79-d3-10: q-1523 (score 2) → q-5225 (score 7)
+- sheet-g79-d3-10: q-1535 (score 3) → q-5286 (score 8)
+- sheet-g79-d3-11: q-1536 (score 3) → q-5320 (score 7)
+- sheet-g79-d3-11: q-1538 (score 3) → q-5341 (score 10)
+- sheet-g79-d3-11: q-1547 (score 3) → q-5404 (score 8)
+- sheet-g79-d3-11: q-1548 (score 2) → q-5406 (score 10)
+- sheet-g79-d3-12: q-1550 (score 3) → q-5440 (score 8)
+- sheet-g79-d3-12: q-1561 (score 2) → q-5501 (score 8)
+- sheet-g79-d3-13: q-1566 (score 3) → q-5504 (score 10)
+- sheet-g79-d3-14: q-1578 (score 2) → q-5585 (score 8)
+- sheet-g79-d3-14: q-1579 (score 2) → q-5612 (score 8)
+- sheet-g79-d3-14: q-1589 (score 3) → q-5674 (score 8)
+- sheet-g79-d3-15: q-1593 (score 3) → q-5679 (score 8)
+- sheet-g79-d3-15: q-1594 (score 3) → q-5683 (score 7)
+- sheet-g79-d3-15: q-1595 (score 3) → q-5688 (score 9)
+- sheet-g79-d3-15: q-1603 (score 3) → q-5749 (score 8)
+- sheet-g79-d3-15: q-1604 (score 2) → q-5750 (score 8)
+- sheet-g79-d3-15: q-1605 (score 2) → q-5755 (score 8)

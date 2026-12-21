@@ -120,6 +120,7 @@ export function buildContent(): {
   quizzes: Quiz[];
   flaggedIds: Set<string>;
   difficultySwaps: DifficultySwap[];
+  removedEnglishIds: Set<string>;
 } {
   const rng = makeRng('karni-content-v1');
   const passages: Passage[] = [];
@@ -434,59 +435,124 @@ export function buildContent(): {
     });
   }
 
-  // Grades 7–9 with English sheets (age 14).
+  // §41.1: the old English items are generated into the bank, marked
+  // REMOVED-BY-OWNER-RULE below, and never referenced by any quiz.
+  // (They supersede nothing displayed; generation here keeps them because
+  // §41.1 says not to delete source data, and §41.4 requires them queued.)
+  for (let i = 0; i < 15; i += 1) {
+    genByPlan('english', filled(3, 1), 'grades-7-9');
+  }
+  for (let exam = 0; exam < 3; exam += 1) {
+    genByPlan('english', planRising23(20), 'grades-7-9');
+  }
+
+  // §41: a second grades-7-9 sheet pool (difficulty 3, the old age-14
+  // pool) — same track, no English segment.
   for (let i = 1; i <= 15; i += 1) {
     addQuiz({
-      id: `sheet-g79-en-${i}`,
+      id: `sheet-g79-d3-${i}`,
       kind: 'review',
-      track: 'grades-7-9-en',
-      title: `דף כניסה לז׳–ט׳ עם אנגלית ${i}`,
-      description: 'תרגול במבנה מבחן הכניסה לכיתות ח׳–ט׳, כולל פרק אנגלית.',
+      track: 'grades-7-9',
+      title: `דף כניסה לז׳–ט׳ ${i + 15}`,
+      description: 'תרגול במבנה מבחן הכניסה לכיתות ז׳–ט׳: כמותי, מילולי, צורני ומכניקה.',
       level: 3,
       estimatedMinutes: 18,
       segments: [
-        { topicId: 'arithmetic', questions: genArithmetic31(filled(3, 2), 'grades-7-9-en') },
-        { topicId: 'wordproblems', questions: genByPlan('wordproblems', filled(3, 2), 'grades-7-9-en') },
-        { topicId: 'series', questions: genByPlan('series', filled(3, 1), 'grades-7-9-en') },
-        { topicId: 'mechanics', questions: genByPlan('mechanics', filled(3, 1), 'grades-7-9-en') },
-        { topicId: 'verbal', questions: genByPlan('verbal', filled(3, 2), 'grades-7-9-en') },
-        { topicId: 'sentences', questions: genSentencesExtra(filled(3, 2), 'grades-7-9-en') },
-        { topicId: 'logic', questions: genByPlan('logic', filled(3, 1), 'grades-7-9-en') },
-        { topicId: 'figures', questions: genByPlan('figures', filled(3, 3), 'grades-7-9-en') },
-        { topicId: 'english', questions: genByPlan('english', filled(3, 1), 'grades-7-9-en') },
+        { topicId: 'arithmetic', questions: genArithmetic31(filled(3, 2), 'grades-7-9') },
+        { topicId: 'wordproblems', questions: genByPlan('wordproblems', filled(3, 2), 'grades-7-9') },
+        { topicId: 'series', questions: genByPlan('series', filled(3, 1), 'grades-7-9') },
+        { topicId: 'mechanics', questions: genByPlan('mechanics', filled(3, 1), 'grades-7-9') },
+        { topicId: 'verbal', questions: genByPlan('verbal', filled(3, 2), 'grades-7-9') },
+        { topicId: 'sentences', questions: genSentencesExtra(filled(3, 2), 'grades-7-9') },
+        { topicId: 'logic', questions: genByPlan('logic', filled(3, 1), 'grades-7-9') },
+        { topicId: 'figures', questions: genByPlan('figures', filled(3, 3), 'grades-7-9') },
       ],
     });
   }
 
-  // Grades 7–9 exams (ages 12–13) and with-English exams (age 14):
-  // exactly 100 questions, chapter order from examConfig (§7/§31.3).
-  for (const trackId of ['grades-7-9', 'grades-7-9-en'] as const) {
+  // Grades 7–9 exams: two pools of three (ages 12–13 and age 14),
+  // exactly 100 questions, chapter order from examConfig (§7/§31.3/§41).
+  for (const pool of [1, 2] as const) {
     for (let exam = 1; exam <= 3; exam += 1) {
-      const segments = examConfig.examComposition[trackId].map((entry) => {
+      const segments = examConfig.examComposition['grades-7-9'].map((entry) => {
         const plan = planRising23(entry.count);
         return {
           topicId: entry.topicId,
           questions:
             entry.topicId === 'sentences'
-              ? genSentencesExtra(plan, trackId)
+              ? genSentencesExtra(plan, 'grades-7-9')
               : entry.topicId === 'arithmetic'
-                ? genArithmetic31(plan, trackId)
-                : genByPlan(entry.topicId, plan, trackId),
+                ? genArithmetic31(plan, 'grades-7-9')
+                : genByPlan(entry.topicId, plan, 'grades-7-9'),
         };
       });
+      const examNumber = pool === 1 ? exam : exam + 3;
       addQuiz({
-        id: trackId === 'grades-7-9' ? `exam-g79-${exam}` : `exam-g79-en-${exam}`,
+        id: pool === 1 ? `exam-g79-${exam}` : `exam-g79-b-${exam}`,
         kind: 'exam',
-        track: trackId,
-        title:
-          trackId === 'grades-7-9'
-            ? `מבחן כניסה לז׳–ט׳ ${exam}`
-            : `מבחן כניסה לז׳–ט׳ עם אנגלית ${exam}`,
+        track: 'grades-7-9',
+        title: `מבחן כניסה לז׳–ט׳ ${examNumber}`,
         description: 'הדמיית מבחן הכניסה לכיתות ז׳–ט׳ במבנה הפרקים הרשמי.',
         estimatedMinutes: examConfig.defaultExamMinutes,
         timeLimitMinutes: examConfig.defaultExamMinutes,
         segments,
       });
+    }
+  }
+
+  // ---- §41: English items are REMOVED-BY-OWNER-RULE. They stay in the
+  // bank (never deleted, §25/§31.5) but are hidden from every quiz:
+  // each English slot is replaced by a same-topic non-English item —
+  // by arithmetic (incl. variable equations) for exam/sheet slots.
+  const removedEnglishIds = new Set<string>();
+  {
+    const byId41 = new Map(questions.map((q) => [q.id, q]));
+    const isEnglish41 = (q: Question): boolean =>
+      q.topicId === 'english' ||
+      q.options.some((o) => o.text !== undefined && /[A-Za-z]{2,}/.test(o.text)) ||
+      /[A-Za-z]{2,}/.test(q.stem) ||
+      /[A-Za-z]{2,}/.test(q.explanation);
+    for (const q of questions) {
+      if (isEnglish41(q)) {
+        removedEnglishIds.add(q.id);
+        q.removedByOwnerRule = true;
+      }
+    }
+    if (removedEnglishIds.size > 0) {
+      for (const quiz of quizzes) {
+        const replacements = new Map<string, string>();
+        quiz.questionIds = quiz.questionIds.map((qid) => {
+          if (!removedEnglishIds.has(qid)) return qid;
+          const old = byId41.get(qid);
+          if (!old) return qid;
+          let replacement: Question | null = null;
+          for (let attempt = 0; attempt < 200 && !replacement; attempt += 1) {
+            const candidate = genOne('arithmetic', old.difficulty, old.track);
+            if (!isEnglish41(candidate) && auditQuestion(candidate).verdict === 'VALID') {
+              replacement = candidate;
+              byId41.set(candidate.id, candidate);
+            }
+          }
+          if (!replacement) {
+            throw new Error(`§41: could not find a non-English replacement for ${qid} in ${quiz.id}`);
+          }
+          replacements.set(qid, replacement.id);
+          return replacement.id;
+        });
+        if (quiz.groups) {
+          quiz.groups = quiz.groups.map((group) => ({
+            ...group,
+            questionIds: group.questionIds.map((id) => replacements.get(id) ?? id),
+          }));
+          quiz.topicIds = [
+            ...new Set(
+              quiz.groups
+                .map((g) => byId41.get(g.questionIds[0] ?? '')?.topicId)
+                .filter((t): t is TopicId => Boolean(t)),
+            ),
+          ];
+        }
+      }
     }
   }
 
@@ -628,6 +694,9 @@ export function buildContent(): {
     // in: the bank keeps only quiz-referenced questions (and §25-flagged
     // ones, which stay in source data by design).
     const referenced = new Set<string>(flaggedIds);
+    // §41 English items removed by owner rule stay in the bank too.
+    for (const id of removedEnglishIds) referenced.add(id);
+    for (const q of questions) if (q.removedByOwnerRule) referenced.add(q.id);
     for (const quiz of quizzes) for (const qid of quiz.questionIds) referenced.add(qid);
     // Swapped-out originals stay in the bank (like §25-flagged ones).
     for (const swap of difficultySwaps) referenced.add(swap.oldQuestionId);
@@ -637,7 +706,7 @@ export function buildContent(): {
     }
   }
 
-  return { passages, questions, quizzes, flaggedIds, difficultySwaps };
+  return { passages, questions, quizzes, flaggedIds, difficultySwaps, removedEnglishIds };
 }
 
 const bundle = buildContent();
@@ -649,6 +718,8 @@ export const quizzes: Quiz[] = bundle.quizzes;
 export const flaggedQuestionIds: Set<string> = bundle.flaggedIds;
 /** §36: swaps made while removing easy questions from challenging sheets. */
 export const difficultySwaps: DifficultySwap[] = bundle.difficultySwaps;
+/** §41 English items removed by owner rule (kept in bank, hidden everywhere). */
+export const removedEnglishQuestionIds: Set<string> = bundle.removedEnglishIds;
 
 export const passageById = new Map(passages.map((p) => [p.id, p]));
 export const questionById = new Map(questions.map((q) => [q.id, q]));

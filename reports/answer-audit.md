@@ -1,84 +1,84 @@
 # דוח ביקורת תשובות (§18 כפי שתוקן ב־§25)
 
-נבדקו 2342 פריטים: 2299 שאלות (דפי חזרה ומבחנים) ו־43 דוגמאות מסרטונים.
+נבדקו 2315 פריטים: 2347 שאלות (דפי חזרה ומבחנים) ו־43 דוגמאות מסרטונים.
 
-- VALID: 2296
-- UNDERSPECIFIED: 22 (בתור תיקון, מוסתרות מהספרייה, לא נמחקו)
+- VALID: 2294
+- UNDERSPECIFIED: 21 (בתור תיקון, מוסתרות מהספרייה, לא נמחקו)
 - CONTRADICTORY: 0 (שגיאה אמיתית, תיקון בעדיפות גבוהה)
-- MALFORMED: 24 (§34; מוסתרות מהספרייה, ממתינות לתיקון הכותב)
-- מתוכן 45 שאלות מוסתרות מהספרייה (נשארות בנתוני המקור).
+- MALFORMED: 0 (§34; מוסתרות מהספרייה, ממתינות לתיקון הכותב)
+- REMOVED-BY-OWNER-RULE: 75 (§41; אנגלית הוסרה מהתצוגה, נשארת במקור)
+- מתוכן 21 שאלות מוסתרות מהספרייה (נשארות בנתוני המקור).
 
 ## פירוט לפי סולבר
 
 | סולבר | מספר פריטים |
 | --- | --- |
-| arithmetic-average | 31 |
-| arithmetic-circle-area | 7 |
+| arithmetic-average | 40 |
+| arithmetic-circle-area | 6 |
 | arithmetic-consecutive | 20 |
-| arithmetic-defined-operation | 6 |
-| arithmetic-divisibility | 6 |
-| arithmetic-expression | 253 |
-| arithmetic-fraction-of | 13 |
-| arithmetic-fraction-of-word | 15 |
+| arithmetic-defined-operation | 7 |
+| arithmetic-divisibility | 7 |
+| arithmetic-expression | 252 |
+| arithmetic-fraction-of | 12 |
+| arithmetic-fraction-of-word | 11 |
 | arithmetic-geometry | 9 |
-| arithmetic-missing-number | 27 |
-| arithmetic-percent-change | 5 |
-| arithmetic-percent-compare | 5 |
+| arithmetic-missing-number | 34 |
+| arithmetic-percent-change | 4 |
+| arithmetic-percent-compare | 4 |
 | arithmetic-percent-of | 10 |
-| arithmetic-percent-reverse | 6 |
-| arithmetic-power | 8 |
-| arithmetic-probability-balls | 11 |
-| arithmetic-probability-dice | 2 |
+| arithmetic-percent-reverse | 7 |
+| arithmetic-power | 10 |
+| arithmetic-probability-balls | 9 |
+| arithmetic-probability-dice | 4 |
 | arithmetic-system-pair | 6 |
-| arithmetic-two-digit | 10 |
-| english | 75 |
+| arithmetic-two-digit | 8 |
 | figural-counting | 66 |
-| figural-cube-count | 33 |
-| figural-cube-net | 33 |
-| figural-dot-series | 16 |
-| figural-fill-matrix | 41 |
-| figural-growing | 21 |
-| figural-inner-outer | 33 |
-| figural-latin-matrix | 71 |
+| figural-cube-count | 40 |
+| figural-cube-net | 32 |
+| figural-dot-series | 14 |
+| figural-fill-matrix | 39 |
+| figural-growing | 23 |
+| figural-inner-outer | 47 |
+| figural-latin-matrix | 67 |
 | figural-lever | 3 |
-| figural-matrix-2x2 | 22 |
+| figural-matrix-2x2 | 19 |
 | figural-mirror | 4 |
 | figural-odd-one | 1 |
 | figural-paper-fold | 5 |
 | figural-rotation | 4 |
 | figural-rotation-odd-one | 1 |
-| figural-shape-cycle | 44 |
-| figural-triangle-count | 30 |
-| logic-height-ordering | 81 |
+| figural-shape-cycle | 45 |
+| figural-triangle-count | 34 |
+| logic-height-ordering | 87 |
 | logic-quantifier-animals | 1 |
 | logic-quantifier-books | 1 |
 | logic-quantifier-librarian | 1 |
 | logic-quantifier-only | 1 |
 | logic-quantifier-shapes | 2 |
-| mechanics | 84 |
-| relation-label | 475 |
-| series-rules | 169 |
-| variables | 87 |
-| verbal-analogy-missing | 126 |
+| mechanics | 90 |
+| relation-label | 458 |
+| series-rules | 175 |
+| variables | 90 |
+| verbal-analogy-missing | 132 |
 | verbal-analogy-pair | 77 |
 | verbal-antonym | 10 |
 | verbal-idiom | 8 |
 | verbal-odd-word | 3 |
 | verbal-synonym | 10 |
-| word-age-multiple | 10 |
+| word-age-multiple | 14 |
 | word-age-sum-diff | 12 |
 | word-average-speed | 7 |
-| word-combined-work | 5 |
-| word-discount-quantity | 8 |
-| word-fraction-remainder | 12 |
-| word-inverse-work | 18 |
-| word-needed-average | 17 |
+| word-combined-work | 6 |
+| word-discount-quantity | 7 |
+| word-fraction-remainder | 23 |
+| word-inverse-work | 15 |
+| word-needed-average | 14 |
 | word-one-step | 108 |
-| word-pack-savings | 15 |
-| word-ratio-share | 11 |
-| word-remaining-distance | 14 |
-| word-speed-minutes | 5 |
-| word-two-item-system | 11 |
+| word-pack-savings | 11 |
+| word-ratio-share | 14 |
+| word-remaining-distance | 12 |
+| word-speed-minutes | 7 |
+| word-two-item-system | 15 |
 
 ## כשלים סותרים (CONTRADICTORY)
 

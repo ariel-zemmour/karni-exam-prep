@@ -3,7 +3,7 @@
  * Change the target age, grade level and topic list here.
  */
 
-export type TrackId = 'stage-a' | 'stage-b' | 'grades-7-9' | 'grades-7-9-en';
+export type TrackId = 'stage-a' | 'stage-b' | 'grades-7-9';
 
 export interface TopicConfig {
   id: TopicId;
@@ -23,6 +23,9 @@ export type TopicId =
   | 'figures'
   | 'logic'
   | 'mechanics'
+  // §41: the 'english' topic id is kept in the type only so the removed
+  // bank items keep their stored topicId (REMOVED-BY-OWNER-RULE); it is
+  // never used by any track, exam, sheet, game, or video.
   | 'english';
 
 export interface TrackConfig {
@@ -57,13 +60,7 @@ export const examConfig = {
       id: 'grades-7-9',
       name: 'כניסה לז׳–ט׳',
       shortName: 'כניסה לז׳–ט׳',
-      description: 'מבנה מבחן הכניסה לכיתות ז׳–ט׳: כמותי, מילולי, צורני ומכניקה, ברמת קושי גבוהה (ללא פרק אנגלית).',
-    },
-    {
-      id: 'grades-7-9-en',
-      name: 'כניסה לז׳–ט׳ עם אנגלית',
-      shortName: 'כניסה לז׳–ט׳ עם אנגלית',
-      description: 'מבנה מבחן הכניסה לכיתות ח׳–ט׳ כולל פרק אנגלית: קריאת משפטים קצרים ובחירת משמעות.',
+      description: 'מבנה מבחן הכניסה לכיתות ז׳–ט׳: כמותי, מילולי, צורני ומכניקה, ברמת קושי גבוהה.',
     },
   ] as TrackConfig[],
 
@@ -131,13 +128,6 @@ export const examConfig = {
       icon: '⚖️',
       color: 'var(--topic-mechanics)',
     },
-    {
-      id: 'english',
-      name: 'אנגלית',
-      description: 'קריאת משפטים קצרים באנגלית ובחירת המשמעות הנכונה (מכיתה ח׳ ומעלה).',
-      icon: '🔤',
-      color: 'var(--topic-english)',
-    },
   ] as TopicConfig[],
 
   /** Composition of a full exam per track (question counts). */
@@ -153,8 +143,8 @@ export const examConfig = {
       { topicId: 'series' as TopicId, count: 20 },
       { topicId: 'figures' as TopicId, count: 20 },
     ],
-    // §31.2 grades 7–9 structure (chapter labels only, original items):
-    // quantitative, verbal, figural, mechanical. English only aged 14+.
+    // §31.2/§41 grades 7–9 structure (chapter labels only, original
+    // items): quantitative, verbal, figural, mechanical. No English.
     'grades-7-9': [
       { topicId: 'arithmetic' as TopicId, count: 15 },
       { topicId: 'wordproblems' as TopicId, count: 15 },
@@ -164,17 +154,6 @@ export const examConfig = {
       { topicId: 'logic' as TopicId, count: 8 },
       { topicId: 'figures' as TopicId, count: 20 },
       { topicId: 'mechanics' as TopicId, count: 10 },
-    ],
-    'grades-7-9-en': [
-      { topicId: 'arithmetic' as TopicId, count: 12 },
-      { topicId: 'wordproblems' as TopicId, count: 12 },
-      { topicId: 'series' as TopicId, count: 8 },
-      { topicId: 'verbal' as TopicId, count: 10 },
-      { topicId: 'sentences' as TopicId, count: 8 },
-      { topicId: 'logic' as TopicId, count: 6 },
-      { topicId: 'figures' as TopicId, count: 16 },
-      { topicId: 'mechanics' as TopicId, count: 8 },
-      { topicId: 'english' as TopicId, count: 20 },
     ],
   } satisfies Record<TrackId, { topicId: TopicId; count: number }[]>,
 
@@ -191,17 +170,6 @@ export const examConfig = {
       'logic',
       'figures',
       'mechanics',
-    ] as TopicId[],
-    'grades-7-9-en': [
-      'arithmetic',
-      'wordproblems',
-      'series',
-      'verbal',
-      'sentences',
-      'logic',
-      'figures',
-      'mechanics',
-      'english',
     ] as TopicId[],
   } satisfies Record<TrackId, TopicId[]>,
 

@@ -1,6 +1,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { flaggedQuestionIds, passageById, questions } from '../src/data/content';
+import {
+  flaggedQuestionIds,
+  passageById,
+  questions,
+  removedEnglishQuestionIds,
+} from '../src/data/content';
 import { videoWorkedQuestions } from '../src/data/videos';
 import { auditQuestion } from '../src/lib/audit';
 import type { AuditVerdict } from '../src/lib/audit';
@@ -10,7 +15,8 @@ import type { Passage } from '../src/types';
  * Runs the §25 answer audit over every question (sheets, exams) and every
  * video worked example. Writes:
  *  - reports/answer-audit.md  (summary + verdict counts)
- *  - reports/repair-queue.md  (MALFORMED + UNDERSPECIFIED + CONTRADICTORY, for repair)
+ *  - reports/repair-queue.md  (MALFORMED + UNDERSPECIFIED + CONTRADICTORY, for repair,
+ *    plus §41 REMOVED-BY-OWNER-RULE English items)
  *
  * Nothing is ever deleted: non-VALID questions stay in the source data,
  * are hidden from the children's library by the content builder, and wait
@@ -30,7 +36,22 @@ interface AuditRow {
 const rows: AuditRow[] = [];
 const sourceCountBefore = questions.length;
 
+// §41.3: removed English items are not counted by the answer/difficulty
+// audits; they are listed separately in the repair queue.
+const removedEnglishRows: AuditRow[] = [];
+
 for (const question of questions) {
+  if (removedEnglishQuestionIds.has(question.id) || question.removedByOwnerRule) {
+    removedEnglishRows.push({
+      source: 'שאלה',
+      id: question.id,
+      topicId: question.topicId,
+      solver: 'removed-by-owner-rule',
+      verdict: 'VALID',
+      problems: ['REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data'],
+    });
+    continue;
+  }
   const passage = question.passageId ? passageById.get(question.passageId) : undefined;
   const outcome = auditQuestion(question, passage);
   rows.push({
@@ -82,6 +103,7 @@ const summary: string[] = [
   `- UNDERSPECIFIED: ${underspecified.length} (בתור תיקון, מוסתרות מהספרייה, לא נמחקו)`,
   `- CONTRADICTORY: ${contradictory.length} (שגיאה אמיתית, תיקון בעדיפות גבוהה)`,
   `- MALFORMED: ${malformed.length} (§34; מוסתרות מהספרייה, ממתינות לתיקון הכותב)`,
+  `- REMOVED-BY-OWNER-RULE: ${removedEnglishRows.length} (§41; אנגלית הוסרה מהתצוגה, נשארת במקור)`,
   `- ${hiddenNote}`,
   '',
   '## פירוט לפי סולבר',
@@ -114,7 +136,7 @@ const queue: string[] = [
   'וממתינות לתיקון הכותב: חסר תקין, הוספת תנאי או שינוי ניסוח — ואז ביקורת חוזרת.',
   'מחיקה מותרת רק אם הבעלים מסמן שאלה כמוסרת כאן.',
   '',
-  `סיכום: ${contradictory.length} סותרות (עדיפות גבוהה), ${malformed.length} פגומות מבנית (MALFORMED), ${underspecified.length} לא־מוגדרות במלואן.`,
+  `סיכום: ${contradictory.length} סותרות (עדיפות גבוהה), ${malformed.length} פגומות מבנית (MALFORMED), ${underspecified.length} לא־מוגדרות במלואן, ${removedEnglishRows.length} הוסרו לפי כלל הבעלים (REMOVED-BY-OWNER-RULE, §41).`,
   '',
   '## CONTRADICTORY — תיקון בדחיפות',
   '',
@@ -133,6 +155,20 @@ if (malformed.length === 0) {
   queue.push('אין שאלות פגומות מבנית.');
 } else {
   for (const item of malformed) {
+    queue.push(
+      `- [ ] ${item.source} ${item.id} (${item.topicId}, ${item.solver})\n  - סיבה: ${item.problems.join('; ')}`,
+    );
+  }
+}
+queue.push(
+  '',
+  '## REMOVED-BY-OWNER-RULE — אנגלית שהוסרה לפי §41 (נשמרת במקור, לא מוצגת בשום מקום)',
+  '',
+);
+if (removedEnglishRows.length === 0) {
+  queue.push('אין פריטי אנגלית שהוסרו.');
+} else {
+  for (const item of removedEnglishRows) {
     queue.push(
       `- [ ] ${item.source} ${item.id} (${item.topicId}, ${item.solver})\n  - סיבה: ${item.problems.join('; ')}`,
     );

@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { flaggedQuestionIds, passageById, questions, quizzes } from '../src/data/content';
+import {
+  flaggedQuestionIds,
+  passageById,
+  questions,
+  quizzes,
+  removedEnglishQuestionIds,
+} from '../src/data/content';
 import { AGE_GROUPS, AGE_MAPPINGS, getAgeMapping } from '../src/config/ages';
 import { auditQuestion } from '../src/lib/audit';
 import { containsDisallowedLatin } from '../src/lib/latinText';
@@ -30,17 +36,40 @@ describe('§31 age selector and mapping', () => {
     }
   });
 
-  it('English chapter appears only for age 14 (grade 8+)', () => {
-    expect(getAgeMapping('14')?.includeEnglish).toBe(true);
-    expect(getAgeMapping('14')?.chapters).toContain('english');
-    expect(getAgeMapping('9')?.includeEnglish).toBe(false);
-    expect(getAgeMapping('9')?.chapters).not.toContain('english');
+  it('§41: no English chapter for any age; removed items stay queued, never shown', () => {
+    for (const age of AGE_GROUPS) {
+      const mapping = getAgeMapping(age)!;
+      expect(mapping.includeEnglish).toBe(false);
+      expect(mapping.chapters).not.toContain('english');
+    }
     const byId = new Map(questions.map((q) => [q.id, q]));
+    const inAnyQuiz = new Set(quizzes.flatMap((q) => q.questionIds));
     for (const quiz of quizzes) {
-      const hasEnglish = quiz.questionIds.some(
-        (id) => byId.get(id)?.topicId === 'english',
-      );
-      if (hasEnglish) expect(quiz.track).toBe('grades-7-9-en');
+      for (const qid of quiz.questionIds) {
+        const q = byId.get(qid);
+        expect(q?.topicId).not.toBe('english');
+        expect(q?.removedByOwnerRule).not.toBe(true);
+      }
+    }
+    expect(removedEnglishQuestionIds.size).toBeGreaterThan(0);
+    for (const id of removedEnglishQuestionIds) {
+      expect(byId.has(id)).toBe(true);
+      expect(inAnyQuiz.has(id)).toBe(false);
+      expect(byId.get(id)?.removedByOwnerRule).toBe(true);
+    }
+    const queue = readFileSync(join(process.cwd(), 'reports', 'repair-queue.md'), 'utf8');
+    expect(queue).toContain('REMOVED-BY-OWNER-RULE');
+    for (const id of removedEnglishQuestionIds) expect(queue).toContain(id);
+    // Renamed cards, no "עם אנגלית" anywhere in titles.
+    for (const n of [1, 2, 3]) {
+      const exam = quizzes.find((q) => q.title === `מבחן כניסה לז׳–ט׳ ${n}`);
+      expect(exam).toBeTruthy();
+      expect(exam!.questionIds.length).toBe(100);
+      expect(exam!.timeLimitMinutes).toBe(90);
+    }
+    for (const quiz of quizzes) {
+      expect(quiz.title).not.toContain('עם אנגלית');
+      expect(quiz.description).not.toContain('עם אנגלית');
     }
   });
 });
@@ -85,18 +114,16 @@ describe('§31.5 no question is deleted because of letters or ambiguity', () => 
 });
 
 describe('§34 malformed sentence-completion items', () => {
-  it('question 8 (no blank in stem) is MALFORMED, explanation-free, hidden, and queued for repair', () => {
-    const q8 = questions.find((q) => q.stem.includes('הלך לכיתה כדי ללמוד'));
-    expect(q8).toBeTruthy();
-    const outcome = auditQuestion(q8!);
-    expect(outcome.verdict).toBe('MALFORMED');
-    expect(outcome.problems.join(' ')).toContain('no blank in stem');
-    expect(q8!.explanation.trim()).toBe('');
-    const inAnyQuiz = quizzes.some((z) => z.questionIds.includes(q8!.id));
-    expect(inAnyQuiz).toBe(false);
-    const queue = readFileSync(join(process.cwd(), 'reports', 'repair-queue.md'), 'utf8');
-    expect(queue).toContain(q8!.id);
-    expect(queue).toContain('MALFORMED');
+  it('repaired form: question 8 stem now has a visible blank and a unique answer', () => {
+    // The §34.2 author repair was applied in the generator: the place
+    // is no longer given in the stem; the blank is visible.
+    const repaired = questions.find(
+      (q) => q.topicId === 'sentences' && q.stem.includes('כדי ללמוד') && /□|____/.test(q.stem),
+    );
+    expect(repaired).toBeTruthy();
+    const outcome = auditQuestion(repaired!);
+    expect(outcome.verdict).toBe('VALID');
+    expect(repaired!.explanation.trim().length).toBeGreaterThan(0);
   });
 
   it('no MALFORMED or UNDERSPECIFIED question is visible in any sheet/exam, and none carries an explanation', () => {

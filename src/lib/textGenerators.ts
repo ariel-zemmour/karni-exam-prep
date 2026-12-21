@@ -246,7 +246,7 @@ export function generateSentence(rng: Rng, difficulty: Difficulty): RawQuestion 
     }
     case 2: {
       return sentenceFromPairs(rng, difficulty, PLACE_PAIRS, (name, [place, action]) => ({
-        stem: `${name} הלך ${place} כדי ${action}. איזו מילה חסרה?`,
+        stem: `${name} הלך □ כדי ${action}.`,
         correct: place,
         wrongs: pickOthers(rng, PLACE_PAIRS.map((p) => p[0]), place),
         explanation: `הולכים ${place} כדי ${action}.`,
@@ -254,7 +254,7 @@ export function generateSentence(rng: Rng, difficulty: Difficulty): RawQuestion 
     }
     case 3: {
       return sentenceFromPairs(rng, difficulty, TOOL_PAIRS, (_name, [profession, tool]) => ({
-        stem: `${profession} משתמש ${tool} בעבודתו.`,
+        stem: `${profession} משתמש □ בעבודתו.`,
         correct: tool,
         wrongs: pickOthers(rng, TOOL_PAIRS.map((p) => p[1]), tool),
         explanation: `${profession} משתמש ${tool} בעבודה שלו.`,

@@ -27,7 +27,7 @@ import { levelForAverage, levelForScore } from '../src/config/difficulty';
 import { quizAverageScore, scoreQuestion } from '../src/lib/difficulty';
 import { containsDisallowedLatin } from '../src/lib/latinText';
 import { AGE_GROUPS, AGE_MAPPINGS } from '../src/config/ages';
-import { flaggedQuestionIds } from '../src/data/content';
+import { flaggedQuestionIds, removedEnglishQuestionIds } from '../src/data/content';
 import { buildTimeline } from '../src/lib/videoTimeline';
 
 const errors: string[] = [];
@@ -207,9 +207,10 @@ for (const p of passages) {
   checkNoLatin(p.text, `passage ${p.id} text`);
 }
 for (const q of questions) {
-  // §31.4: English-chapter items are exempt; single-letter math
-  // variables are allowed; any other Latin in Hebrew exam text fails.
-  if (q.topicId === 'english') continue;
+  // §41: removed English items are hidden and checked separately;
+  // every displayed item follows the allowed-Latin rule (single-letter
+  // variables in formulas pass, English words fail).
+  if (q.removedByOwnerRule) continue;
   if (containsDisallowedLatin(q.stem)) {
     errors.push(`Latin letters in question ${q.id} stem: ${q.stem.slice(0, 80)}`);
   }
@@ -1243,21 +1244,17 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
         errors.push(`§31: exam ${exam.id} (age ${mapping.ageGroup}) has ${exam.questionIds.length} questions, expected 100`);
       }
     }
-    const hasEnglish = mapping.chapters.includes('english');
-    if (hasEnglish !== mapping.includeEnglish) {
-      errors.push(`§31: age ${mapping.ageGroup} chapters/includeEnglish mismatch`);
+    // §41 supersedes §31: no age group includes English any more.
+    if (mapping.chapters.includes('english') || mapping.includeEnglish) {
+      errors.push(`§41: age ${mapping.ageGroup} must not include English`);
     }
   }
-  // English chapter only in the age-14 track (§31.2/§31.4).
   for (const quiz of quizzes) {
     const hasEnglishQ = quiz.questionIds.some(
       (id) => questionById.get(id)?.topicId === 'english',
     );
-    if (hasEnglishQ && quiz.track !== 'grades-7-9-en') {
-      errors.push(`§31: English items appear in ${quiz.id} (track ${quiz.track}); English is grade 8+ only`);
-    }
-    if (quiz.track === 'grades-7-9-en' && !hasEnglishQ) {
-      errors.push(`§31: ${quiz.id} is in the English track but contains no English items`);
+    if (hasEnglishQ) {
+      errors.push(`§41: English items appear in ${quiz.id}; English chapter is removed`);
     }
   }
   // §31.5: nothing is ever deleted by the audit/validator — flagged
@@ -1271,14 +1268,100 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   if (!auditScriptText.includes('sourceCountBefore')) {
     errors.push('§31: answer audit must keep its no-deletion count guard');
   }
-  // Video worked examples follow the same §31.4 rule.
+  // Video worked examples follow the same §41 rule (no English words).
   for (const { videoId, question } of videoWorkedQuestions) {
-    if (question.topicId === 'english') continue;
     if (
       containsDisallowedLatin(question.stem) ||
       containsDisallowedLatin(question.explanation)
     ) {
-      errors.push(`§31: disallowed Latin in worked question of video ${videoId}`);
+      errors.push(`§41: disallowed Latin in worked question of video ${videoId}`);
+    }
+  }
+}
+
+// --- §41 no English words anywhere displayed; variables stay; removed items queued ---
+{
+  const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));
+  for (const q of questions) {
+    if (q.removedByOwnerRule) {
+      if (inAnyQuiz41.has(q.id)) {
+        errors.push(`§41: removed English question ${q.id} is still visible in a quiz`);
+      }
+      continue;
+    }
+    const texts = [
+      q.stem,
+      q.explanation,
+      ...q.options.map((o) => o.text ?? ''),
+    ];
+    for (const text of texts) {
+      if (/[A-Za-z]{2,}/.test(text)) {
+        errors.push(`§41: English word in question ${q.id}: ${text.slice(0, 80)}`);
+      }
+    }
+  }
+  if (removedEnglishQuestionIds.size === 0) {
+    errors.push('§41: expected removed English items to be kept in the bank and queued');
+  }
+  for (const id of removedEnglishQuestionIds) {
+    const q = questionById.get(id);
+    if (!q) errors.push(`§41: removed English question ${id} was deleted from the bank`);
+    else if (!q.removedByOwnerRule) errors.push(`§41: removed question ${id} is not marked by owner rule`);
+  }
+  const queuePath41 = join(process.cwd(), 'reports', 'repair-queue.md');
+  if (!existsSync(queuePath41)) {
+    errors.push('§41: reports/repair-queue.md is missing');
+  } else {
+    const queue41 = readFileSync(queuePath41, 'utf8');
+    if (!queue41.includes('REMOVED-BY-OWNER-RULE')) {
+      errors.push('§41: repair queue must list removed English items');
+    }
+    for (const id of removedEnglishQuestionIds) {
+      if (!queue41.includes(id)) {
+        errors.push(`§41: removed English question ${id} is not listed in repair queue`);
+      }
+    }
+  }
+  // Renamed exam cards + no "עם אנגלית" anywhere in displayed config/content.
+  for (const n of [1, 2, 3]) {
+    const exam = quizzes.find((q) => q.title === `מבחן כניסה לז׳–ט׳ ${n}`);
+    if (!exam) errors.push(`§41: exam card "מבחן כניסה לז׳–ט׳ ${n}" is missing`);
+    else if (exam.questionIds.length !== 100 || exam.timeLimitMinutes !== 90) {
+      errors.push(`§41: exam card ${n} must stay 100 questions / 90 minutes`);
+    }
+  }
+  const forbidden41 = 'עם אנגלית';
+  for (const quiz of quizzes) {
+    if (quiz.title.includes(forbidden41) || quiz.description.includes(forbidden41)) {
+      errors.push(`§41: "${forbidden41}" still appears on ${quiz.id}`);
+    }
+  }
+  for (const track of examConfig.tracks) {
+    if (track.name.includes(forbidden41) || track.shortName.includes(forbidden41) || track.description.includes(forbidden41)) {
+      errors.push(`§41: "${forbidden41}" still appears in track ${track.id}`);
+    }
+  }
+  // Variable equations stay: at least one displayed A+B item exists and
+  // is UNDERSPECIFIED (one equation) or VALID (two conditions).
+  const varItems = questions.filter(
+    (q) => !q.removedByOwnerRule && /[A-Za-z]\s*\+\s*[A-Za-z]\s*=/.test(q.stem),
+  );
+  if (varItems.length === 0) {
+    errors.push('§41: variable equations (A + B = ...) must remain in the bank');
+  }
+  const visibleVar = varItems.filter((q) => inAnyQuiz41.has(q.id));
+  if (visibleVar.length === 0) {
+    errors.push('§41: at least one variable-equation item must be visible');
+  }
+  // Games/videos text: no English-word stems/options/captions in built-in sources.
+  for (const { videoId, question } of videoWorkedQuestions) {
+    const texts = [
+      question.stem,
+      question.explanation,
+      ...question.options.map((o) => o.text ?? ''),
+    ];
+    if (texts.some((t) => /[A-Za-z]{2,}/.test(t))) {
+      errors.push(`§41: English word in worked question of video ${videoId}`);
     }
   }
 }

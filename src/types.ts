@@ -79,6 +79,8 @@ export interface Question {
   difficultyScore?: number;
   /** §36 the features that produced difficultyScore. */
   difficultyFeatures?: DifficultyFeatures;
+  /** §41 removed by owner rule (English content): kept in source, hidden everywhere. */
+  removedByOwnerRule?: boolean;
 }
 
 export type QuizKind = 'review' | 'exam';

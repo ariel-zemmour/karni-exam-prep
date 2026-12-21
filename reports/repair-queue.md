@@ -4,7 +4,7 @@
 וממתינות לתיקון הכותב: חסר תקין, הוספת תנאי או שינוי ניסוח — ואז ביקורת חוזרת.
 מחיקה מותרת רק אם הבעלים מסמן שאלה כמוסרת כאן.
 
-סיכום: 0 סותרות (עדיפות גבוהה), 24 פגומות מבנית (MALFORMED), 22 לא־מוגדרות במלואן.
+סיכום: 0 סותרות (עדיפות גבוהה), 0 פגומות מבנית (MALFORMED), 21 לא־מוגדרות במלואן, 75 הוסרו לפי כלל הבעלים (REMOVED-BY-OWNER-RULE, §41).
 
 ## CONTRADICTORY — תיקון בדחיפות
 
@@ -12,54 +12,160 @@
 
 ## MALFORMED — פגום מבנית (אין חסר נראה לעין או חוסר התאמה לשאלה)
 
-- [ ] שאלה q-321 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-322 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-323 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-324 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-325 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-326 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-328 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-330 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-422 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-425 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-426 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-521 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-522 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-523 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-525 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-529 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-533 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-608 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-609 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-623 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-624 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-669 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] שאלה q-699 (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
-- [ ] סרטון sentences-clues (sentences, relation-label)
-  - סיבה: no blank in stem; sentence complete; no unique answer
+אין שאלות פגומות מבנית.
+
+## REMOVED-BY-OWNER-RULE — אנגלית שהוסרה לפי §41 (נשמרת במקור, לא מוצגת בשום מקום)
+
+- [ ] שאלה q-1321 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1322 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1323 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1324 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1325 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1326 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1327 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1328 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1329 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1330 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1331 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1332 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1333 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1334 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1335 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1336 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1337 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1338 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1339 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1340 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1341 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1342 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1343 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1344 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1345 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1346 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1347 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1348 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1349 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1350 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1351 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1352 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1353 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1354 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1355 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1356 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1357 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1358 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1359 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1360 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1361 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1362 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1363 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1364 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1365 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1366 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1367 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1368 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1369 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1370 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1371 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1372 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1373 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1374 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1375 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1376 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1377 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1378 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1379 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1380 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1381 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1382 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1383 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1384 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1385 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1386 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1387 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1388 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1389 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1390 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1391 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1392 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1393 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1394 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
+- [ ] שאלה q-1395 (english, removed-by-owner-rule)
+  - סיבה: REMOVED-BY-OWNER-RULE (§41): English content removed from display; kept in source data
 
 ## UNDERSPECIFIED — דורש תנאי נוסף
 
@@ -87,45 +193,42 @@
 - [ ] שאלה q-1306 (arithmetic, variables)
   - סיבה: underspecified: the conditions admit 3 answers (A=1, B=29, A=2, B=28, A=3, B=27); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
   - תשובות אפשריות: A=1, B=29, A=2, B=28, A=3, B=27
-- [ ] שאלה q-1321 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (x=1, y=47, x=2, y=46, x=3, y=45); הצעה לתיקון: הוסיפו משוואה שנייה, למשל x − y = 2, כדי לקבוע את x באופן יחיד.
-  - תשובות אפשריות: x=1, y=47, x=2, y=46, x=3, y=45
-- [ ] שאלה q-1336 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=44, A=2, B=43, A=3, B=42); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
-  - תשובות אפשריות: A=1, B=44, A=2, B=43, A=3, B=42
-- [ ] שאלה q-1351 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=30, A=2, B=29, A=3, B=28); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
-  - תשובות אפשריות: A=1, B=30, A=2, B=29, A=3, B=28
-- [ ] שאלה q-1366 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=24, A=2, B=23, A=3, B=22); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
-  - תשובות אפשריות: A=1, B=24, A=2, B=23, A=3, B=22
-- [ ] שאלה q-1396 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=47, A=2, B=46, A=3, B=45); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
-  - תשובות אפשריות: A=1, B=47, A=2, B=46, A=3, B=45
-- [ ] שאלה q-1441 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=28, A=2, B=27, A=3, B=26); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
-  - תשובות אפשריות: A=1, B=28, A=2, B=27, A=3, B=26
-- [ ] שאלה q-1646 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (x=1, y=33, x=2, y=32, x=3, y=31); הצעה לתיקון: הוסיפו משוואה שנייה, למשל x − y = 2, כדי לקבוע את x באופן יחיד.
-  - תשובות אפשריות: x=1, y=33, x=2, y=32, x=3, y=31
-- [ ] שאלה q-1649 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (x=1, y=35, x=2, y=34, x=3, y=33); הצעה לתיקון: הוסיפו משוואה שנייה, למשל x − y = 2, כדי לקבוע את x באופן יחיד.
-  - תשובות אפשריות: x=1, y=35, x=2, y=34, x=3, y=33
-- [ ] שאלה q-1658 (arithmetic, variables)
+- [ ] שאלה q-1438 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=32, A=2, B=31, A=3, B=30); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
+  - תשובות אפשריות: A=1, B=32, A=2, B=31, A=3, B=30
+- [ ] שאלה q-1452 (arithmetic, variables)
   - סיבה: underspecified: the conditions admit 3 answers (A=1, B=17, A=2, B=16, A=3, B=15); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
   - תשובות אפשריות: A=1, B=17, A=2, B=16, A=3, B=15
-- [ ] שאלה q-1758 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (x=1, y=51, x=2, y=50, x=3, y=49); הצעה לתיקון: הוסיפו משוואה שנייה, למשל x − y = 2, כדי לקבוע את x באופן יחיד.
-  - תשובות אפשריות: x=1, y=51, x=2, y=50, x=3, y=49
-- [ ] שאלה q-1852 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=46, A=2, B=45, A=3, B=44); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
-  - תשובות אפשריות: A=1, B=46, A=2, B=45, A=3, B=44
-- [ ] שאלה q-1855 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (x=1, y=52, x=2, y=51, x=3, y=50); הצעה לתיקון: הוסיפו משוואה שנייה, למשל x − y = 2, כדי לקבוע את x באופן יחיד.
-  - תשובות אפשריות: x=1, y=52, x=2, y=51, x=3, y=50
-- [ ] שאלה q-1946 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=52, A=2, B=51, A=3, B=50); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
-  - תשובות אפשריות: A=1, B=52, A=2, B=51, A=3, B=50
-- [ ] שאלה q-1955 (arithmetic, variables)
-  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=35, A=2, B=34, A=3, B=33); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
-  - תשובות אפשריות: A=1, B=35, A=2, B=34, A=3, B=33
+- [ ] שאלה q-1480 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (x=1, y=15, x=2, y=14, x=3, y=13); הצעה לתיקון: הוסיפו משוואה שנייה, למשל x − y = 2, כדי לקבוע את x באופן יחיד.
+  - תשובות אפשריות: x=1, y=15, x=2, y=14, x=3, y=13
+- [ ] שאלה q-1564 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (x=1, y=13, x=2, y=12, x=3, y=11); הצעה לתיקון: הוסיפו משוואה שנייה, למשל x − y = 2, כדי לקבוע את x באופן יחיד.
+  - תשובות אפשריות: x=1, y=13, x=2, y=12, x=3, y=11
+- [ ] שאלה q-1715 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (x=1, y=4, x=2, y=3, x=3, y=2); הצעה לתיקון: הוסיפו משוואה שנייה, למשל x − y = 2, כדי לקבוע את x באופן יחיד.
+  - תשובות אפשריות: x=1, y=4, x=2, y=3, x=3, y=2
+- [ ] שאלה q-1806 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=45, A=2, B=44, A=3, B=43); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
+  - תשובות אפשריות: A=1, B=45, A=2, B=44, A=3, B=43
+- [ ] שאלה q-1815 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=48, A=2, B=47, A=3, B=46); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
+  - תשובות אפשריות: A=1, B=48, A=2, B=47, A=3, B=46
+- [ ] שאלה q-1909 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (x=1, y=21, x=2, y=20, x=3, y=19); הצעה לתיקון: הוסיפו משוואה שנייה, למשל x − y = 2, כדי לקבוע את x באופן יחיד.
+  - תשובות אפשריות: x=1, y=21, x=2, y=20, x=3, y=19
+- [ ] שאלה q-2006 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=26, A=2, B=25, A=3, B=24); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
+  - תשובות אפשריות: A=1, B=26, A=2, B=25, A=3, B=24
+- [ ] שאלה q-2009 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=55, A=2, B=54, A=3, B=53); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
+  - תשובות אפשריות: A=1, B=55, A=2, B=54, A=3, B=53
+- [ ] שאלה q-2015 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=27, A=2, B=26, A=3, B=25); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
+  - תשובות אפשריות: A=1, B=27, A=2, B=26, A=3, B=25
+- [ ] שאלה q-2018 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (x=1, y=26, x=2, y=25, x=3, y=24); הצעה לתיקון: הוסיפו משוואה שנייה, למשל x − y = 2, כדי לקבוע את x באופן יחיד.
+  - תשובות אפשריות: x=1, y=26, x=2, y=25, x=3, y=24
+- [ ] שאלה q-2112 (arithmetic, variables)
+  - סיבה: underspecified: the conditions admit 3 answers (A=1, B=49, A=2, B=48, A=3, B=47); הצעה לתיקון: הוסיפו משוואה שנייה, למשל A − B = 2, כדי לקבוע את A באופן יחיד.
+  - תשובות אפשריות: A=1, B=49, A=2, B=48, A=3, B=47
