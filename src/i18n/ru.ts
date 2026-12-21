@@ -393,6 +393,7 @@ export default {
     audience: 'Аудитория',
     allAudiences: 'Все',
     kids: 'Дети',
+    teens: 'Подростки',
     parents: 'Родители',
     filterTrack: 'Фильтр по направлению',
     allTracks: 'Все направления',

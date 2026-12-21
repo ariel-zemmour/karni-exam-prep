@@ -393,6 +393,7 @@ export default {
     audience: 'Audience',
     allAudiences: 'All',
     kids: 'Kids',
+    teens: 'Teens',
     parents: 'Parents',
     filterTrack: 'Filter by track',
     allTracks: 'All tracks',

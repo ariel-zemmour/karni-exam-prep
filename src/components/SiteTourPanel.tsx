@@ -43,7 +43,12 @@ export default function SiteTourPanel({
   };
 
   useEffect(() => {
-    if (visible) panelRef.current?.focus();
+    // §39.2 focus moves to the panel only when it appears on the home
+    // page itself — not when a modal (sign-in/profile) is open, where
+    // the modal owns focus. The panel is always in the page flow.
+    if (!visible) return;
+    if (document.querySelector('[role="dialog"]')) return;
+    panelRef.current?.focus();
   }, [visible]);
 
   useEffect(() => {

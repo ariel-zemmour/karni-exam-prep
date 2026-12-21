@@ -40,7 +40,11 @@ function VideoCard({ video }: { video: VideoEntry }) {
       <div className="chip-row">
         <span className="chip">{series?.title}</span>
         <span className="chip">
-          {video.audience === 'parents' ? he.videos.parents : he.videos.kids}
+          {video.audience === 'parents'
+            ? he.videos.parents
+            : video.audience === 'teens'
+              ? he.videos.teens
+              : he.videos.kids}
         </span>
         <span className="chip">{trackLabel(video.track)}</span>
       </div>
@@ -120,6 +124,7 @@ export default function VideosListPage() {
           <select value={audience} onChange={(e) => setAudience(e.target.value as AudienceFilter)}>
             <option value="all">{he.videos.allAudiences}</option>
             <option value="kids">{he.videos.kids}</option>
+            <option value="teens">{he.videos.teens}</option>
             <option value="parents">{he.videos.parents}</option>
           </select>
         </label>

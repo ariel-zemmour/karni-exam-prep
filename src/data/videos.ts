@@ -22,7 +22,7 @@ import type { TopicId } from '../config/exam';
 export { VIDEO_SERIES };
 export type { VideoSeriesDef };
 
-export type VideoAudience = 'kids' | 'parents';
+export type VideoAudience = 'kids' | 'teens' | 'parents';
 export type VideoTrack = 'stage-a' | 'stage-b' | 'general';
 export type VideoSourceType = 'builtin' | 'file' | 'external';
 
@@ -158,8 +158,39 @@ function shortLabel(text: string): string {
 function sceneDuration(caption: string, audience: VideoAudience): number {
   const base = captionDurationMs(caption, audience === 'kids' ? 750 : 380);
   // Child scenes stay on screen at least 7 seconds so every caption can
-  // be read fully; the caption karaoke highlight changes every word.
+  // be read fully; older audiences use the faster neutral pace.
   return (audience === 'kids' ? Math.max(base, 7000) : base) / 1000;
+}
+
+/**
+ * §31.6 tone variants. Ages 12–14 get a mature, neutral register:
+ * the outline's friendly child phrasing is neutralized here at build
+ * time, and the closing is neutral. Ages 9–11 keep the friendly style
+ * from §15.8. The stored outline text itself is unchanged.
+ */
+function matureTone(text: string): string {
+  return text
+    .replaceAll('שלום! אני הדובי של האתר. היום ', 'בשיעור זה ')
+    .replaceAll('בואו נטייל בין הפרקים ונראה', 'נעבור בין הפרקים ונראה')
+    .replaceAll('בואו נסייר יחד באתר ונראה', 'נעבור על מבנה האתר ונראה')
+    .replaceAll('בואו נעבור על יום המבחן', 'נעבור על יום המבחן')
+    .replaceAll('בואו נראה', 'נראה')
+    .replaceAll('בואו נסכם במילים אחרות את מה שלמדנו היום. ', 'נסכם בקצרה. ');
+}
+
+function buildEntryText(
+  entry: { hook: string; intro: string; bullets: string[]; tip: string; desc: string; title: string },
+  audience: VideoAudience,
+): { hook: string; intro: string; bullets: string[]; tip: string; desc: string; title: string } {
+  if (audience !== 'teens') return entry;
+  return {
+    hook: matureTone(entry.hook),
+    intro: matureTone(entry.intro),
+    bullets: entry.bullets.map(matureTone),
+    tip: matureTone(entry.tip),
+    desc: matureTone(entry.desc),
+    title: entry.title,
+  };
 }
 
 function parseAnalogy(
@@ -385,27 +416,29 @@ function buildScenes(
   // The "מכירים את המבחן" concept series keeps the animated format; every
   // skill-teaching series uses the presenter (bear + slide) format.
   const format: VideoFormat = entry.seriesId === 's1' ? 'animated' : 'presenter';
-  const audience: VideoAudience = entry.seriesId === 's6' ? 'parents' : 'kids';
+  const audience: VideoAudience =
+    entry.seriesId === 's6' ? 'parents' : entry.seriesId === 's5' || entry.seriesId === 's4' ? 'teens' : 'kids';
+  const text = buildEntryText(entry, audience);
   const dur = (caption: string) => sceneDuration(caption, audience);
   const recapItems = SERIES_RECAP[entry.seriesId] ?? SERIES_RECAP.s1;
 
   const scenes: VideoScene[] = [
     {
       kind: 'title',
-      text: entry.title,
-      subtext: entry.desc,
-      caption: entry.hook,
-      duration: dur(entry.hook),
+      text: text.title,
+      subtext: text.desc,
+      caption: text.hook,
+      duration: dur(text.hook),
     },
     {
       kind: 'speech',
       text: he.videos.tryFirst,
-      caption: entry.intro,
-      duration: dur(entry.intro),
+      caption: text.intro,
+      duration: dur(text.intro),
     },
   ];
 
-  for (const bullet of entry.bullets) {
+  for (const bullet of text.bullets) {
     const caption = `חשוב לזכור: ${bullet}`;
     scenes.push({
       kind: 'bullets',
@@ -428,11 +461,15 @@ function buildScenes(
   const closingText =
     audience === 'parents'
       ? 'תודה על הצפייה. מומלץ לצפות יחד עם המתבגר ולתרגל בנחת ובקביעות.'
-      : 'כל הכבוד! עכשיו נסו בעצמכם בדפי התרגול.';
+      : audience === 'teens'
+        ? 'עכשיו נסו את הנושא בדפי התרגול.'
+        : 'כל הכבוד! עכשיו נסו בעצמכם בדפי התרגול.';
   const closingCaption =
     audience === 'parents'
       ? 'תודה שהקשבתם עד הסוף. כדאי לצפות שוב יחד עם ילדכם ולתרגל בקצב נעים.'
-      : 'כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.';
+      : audience === 'teens'
+        ? 'עכשיו תורכם לנסות ולגלות לבד.'
+        : 'כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.';
   scenes.push({
     kind: 'closing',
     text: closingText,
@@ -509,18 +546,20 @@ function mapLegacySheetId(quizId: string): string {
 function buildBuiltinEntry(entry: VideoOutlineEntry): VideoEntry {
   const { scenes, takeaways, format } = buildScenes(entry);
   const durationSeconds = Math.round(scenes.reduce((sum, s) => sum + s.duration, 0));
-  const audience: VideoAudience = entry.seriesId === 's6' ? 'parents' : 'kids';
+  const audience: VideoAudience =
+    entry.seriesId === 's6' ? 'parents' : entry.seriesId === 's5' || entry.seriesId === 's4' ? 'teens' : 'kids';
+  const text = buildEntryText(entry, audience);
   return {
     id: entry.id,
-    title: entry.title,
-    description: entry.desc,
+    title: text.title,
+    description: text.desc,
     seriesId: entry.seriesId,
     audience,
     track: entry.track,
     icon: entry.icon,
     durationSeconds,
     takeaways,
-    bullets: entry.bullets,
+    bullets: text.bullets,
     transcript: scenes.map((s) => s.caption).join('\n'),
     practiceQuizIds: entry.practiceQuizIds.map(mapLegacySheetId),
     quizQuestionIds: quizIdsForTopic(entry.quizTopic, `${entry.id}-${diceId(entry.id)}`),

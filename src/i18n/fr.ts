@@ -393,6 +393,7 @@ export default {
     audience: 'Public visé',
     allAudiences: 'Tout',
     kids: 'Enfants',
+    teens: 'Adolescents',
     parents: 'Parents',
     filterTrack: 'Filtrer par parcours',
     allTracks: 'Tous les parcours',

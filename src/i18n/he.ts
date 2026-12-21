@@ -399,6 +399,7 @@ const heRaw = {
     audience: 'קהל יעד',
     allAudiences: 'הכול',
     kids: 'ילדים',
+    teens: 'נעורים',
     parents: 'הורים',
     filterTrack: 'סינון לפי מסלול',
     allTracks: 'כל המסלולים',

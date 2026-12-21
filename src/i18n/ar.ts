@@ -393,6 +393,7 @@ export default {
     audience: 'الجمهور المستهدف',
     allAudiences: 'الكل',
     kids: 'أطفال',
+    teens: 'مراهقون',
     parents: 'أولياء الأمور',
     filterTrack: 'تصفية حسب المسار',
     allTracks: 'كل المسارات',
