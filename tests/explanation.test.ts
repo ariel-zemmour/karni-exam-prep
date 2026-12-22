@@ -29,7 +29,7 @@ describe('structured explanations', () => {
     const structured = buildStructuredExplanation(sampleQuestion());
     expect(structured.goal.trim().length).toBeGreaterThan(0);
     expect(structured.steps.length).toBeGreaterThanOrEqual(2);
-    expect(structured.eliminate).toContain('אפשר לפסול');
+    expect(structured.eliminate).toContain('לא מתאימה');
     expect(structured.conclusion).toContain('התשובה הנכונה היא ב');
     expect(structured.conclusion).toContain('16');
   });

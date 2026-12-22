@@ -164,23 +164,45 @@ export function buildStructuredExplanation(question: QuestionLike): StructuredEx
   }
 
   const wrongIndex = pickWrongIndex(question);
-  const wrongOption = question.options[wrongIndex];
-  const wrongLetter = OPTION_LETTERS[wrongIndex];
+  const correctLetter = OPTION_LETTERS[question.correctIndex];
+  // §53.2: every wrong option is named by letter and value, in the
+  // pattern "[letter] ([value]) לא מתאימה, כי [reason]". Figure
+  // options have no text value, so they keep one generic sentence.
   let eliminate: string;
-  if (question.figure || wrongOption?.figure) {
+  const hasFigureOptions =
+    Boolean(question.figure) || question.options.some((o) => o.figure);
+  if (hasFigureOptions) {
     eliminate = `אפשר לפסול צורות אחרות כי הן אינן ממשיכות את החוקיות שמופיעה בכל הצעדים, כמו שמופיע בהסבר.`;
-  } else if (isNumericText(correctText) && isNumericText(wrongOption?.text)) {
-    eliminate = `אפשר לפסול את תשובה ${wrongLetter} (${wrongOption?.text}) כי החישוב הנכון נותן ${correctText}, ולא מספר זה.`;
-  } else if (wrongOption?.text) {
-    eliminate = `אפשר לפסול את תשובה ${wrongLetter} (${wrongOption.text}) כי היא אינה מקיימת את הכלל שבו השתמשנו.`;
   } else {
-    eliminate = 'אפשר לפסול את האפשרויות האחרות כי הן אינן מקיימות את הכלל שבו השתמשנו.';
+    const wrongSentences: string[] = [];
+    question.options.forEach((option, index) => {
+      if (index === question.correctIndex || !option.text) return;
+      const letter = OPTION_LETTERS[index];
+      if (isNumericText(correctText) && isNumericText(option.text)) {
+        wrongSentences.push(
+          `${letter} (${option.text}) לא מתאימה, כי החישוב הנכון נותן ${correctText}.`,
+        );
+      } else if (correctText) {
+        wrongSentences.push(
+          `${letter} (${option.text}) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.`,
+        );
+      } else {
+        wrongSentences.push(
+          `${letter} (${option.text}) לא מתאימה, כי התשובה הנכונה היא ${correctLetter}.`,
+        );
+      }
+    });
+    eliminate =
+      wrongSentences.length > 0
+        ? wrongSentences.join(' ')
+        : 'אפשר לפסול את האפשרויות האחרות כי הן אינן מקיימות את הכלל שבו השתמשנו.';
   }
 
-  const correctLetter = OPTION_LETTERS[question.correctIndex];
+  // §53.2: "התשובה הנכונה היא [letter]: [value]" — letter and value
+  // come from the key and the options list themselves.
   const conclusion = correctText
-    ? `התשובה הנכונה היא ${correctLetter}: ${correctText} — היא היחידה שמתאימה לכל הצעדים.`
-    : `התשובה הנכונה היא ${correctLetter} — היא היחידה שמתאימה לכל הצעדים.`;
+    ? `התשובה הנכונה היא ${correctLetter}: ${correctText}.`
+    : `התשובה הנכונה היא ${correctLetter}.`;
 
   return { goal, steps: steps.slice(0, 4), eliminate, conclusion, wrongIndex };
 }

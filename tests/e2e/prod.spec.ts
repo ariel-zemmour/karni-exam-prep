@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { getQuizQuestions, quizById } from '../../src/data/content';
 
 /**
  * §30.5 production end-to-end (opt-in): KARNI_PROD_E2E=1 npm run test:e2e:prod
@@ -287,6 +288,34 @@ test('prod §52: exam-a-1 Q73 malformed equation is hidden, exam keeps 100', asy
   expect(stem).not.toContain('× 9 □');
   expect(stem).not.toContain('9 × □ + 13 = 49');
   expect(stem).not.toMatch(/\?\s*[×÷+−]\s*\d+\s*□/);
+});
+
+test('prod §53: only=1 shows one question with its own explanation and video button', async ({
+  page,
+}) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  const quiz = quizById.get('exam-a-1')!;
+  const all = getQuizQuestions(quiz);
+  const target = all[3];
+  const answers: Record<string, number> = {};
+  for (const q of all) answers[q.id] = q.correctIndex;
+  answers[target.id] = (target.correctIndex + 1) % 4;
+  await page.addInitScript((seed) => {
+    localStorage.setItem('karni.v1.quizzes', JSON.stringify({ 'exam-a-1': seed }));
+  }, { answers, checked: false });
+  await page.goto('https://karni5.vercel.app/#/exams/exam-a-1/computer?only=1');
+  await expect(page.locator('.question-card')).toHaveCount(1);
+  const card = page.locator('.question-card').first();
+  await card.locator('.option-card').nth(target.correctIndex).click();
+  await page.getByRole('button', { name: /בדיקה/ }).last().click();
+  await expect(card.locator('.feedback-box')).toBeVisible();
+  const letter = ['א', 'ב', 'ג', 'ד'][target.correctIndex];
+  const correctText = target.options[target.correctIndex]?.text ?? '';
+  await expect(card.locator('.feedback-box')).toContainText(
+    `התשובה הנכונה היא ${letter}: ${correctText}`,
+  );
+  await card.getByRole('button', { name: /הסבר מונפש/ }).click();
+  await expect(card.locator('.step-player')).toBeVisible();
 });
 
 for (const base of BASES) {

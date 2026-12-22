@@ -30,8 +30,8 @@ npm run narration:manifest
 - `public/audio/read-carefully/read-carefully-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/read-carefully/read-carefully-sc09.mp3` — מחפשים במשפט מילות קישור ורמזים שמורים לאיזו מילה מתאימה.
 - `public/audio/read-carefully/read-carefully-sc10.mp3` — בלי אור ומים הפרח נובל ולא מתפתח.
-- `public/audio/read-carefully/read-carefully-sc11.mp3` — אפשר לפסול את תשובה ב (להתחזק) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/read-carefully/read-carefully-sc12.mp3` — התשובה הנכונה היא א: לנבול — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/read-carefully/read-carefully-sc11.mp3` — ב (להתחזק) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (לפרוח) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (לגדול) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/read-carefully/read-carefully-sc12.mp3` — התשובה הנכונה היא א: לנבול.
 - `public/audio/read-carefully/read-carefully-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים לאט ומבינים לפני שבוחרים
 - `public/audio/read-carefully/read-carefully-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -47,8 +47,8 @@ npm run narration:manifest
 - `public/audio/elimination-method/elimination-method-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/elimination-method/elimination-method-sc09.mp3` — קודם מנסחים במילים את הקשר בין שתי המילים הראשונות, ורק אז בודקים את האפשרויות.
 - `public/audio/elimination-method/elimination-method-sc10.mp3` — הקשר הוא הפך: שמח קשור ל־עצוב באותו אופן שבו גבוה קשור ל־נמוך.
-- `public/audio/elimination-method/elimination-method-sc11.mp3` — אפשר לפסול את תשובה א (מצלמה : צלם) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/elimination-method/elimination-method-sc12.mp3` — התשובה הנכונה היא ד: גבוה : נמוך — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/elimination-method/elimination-method-sc11.mp3` — א (מצלמה : צלם) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ב (חלב : גבינה) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (חכם : נבון) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/elimination-method/elimination-method-sc12.mp3` — התשובה הנכונה היא ד: גבוה : נמוך.
 - `public/audio/elimination-method/elimination-method-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים לאט ומבינים לפני שבוחרים
 - `public/audio/elimination-method/elimination-method-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -66,7 +66,7 @@ npm run narration:manifest
 - `public/audio/time-management/time-management-sc10.mp3` — בכל שורה ובכל טור כל צורה מופיעה פעם אחת בדיוק.
 - `public/audio/time-management/time-management-sc11.mp3` — בשורה השנייה כבר מופיעים משולש ומחומש, ובטור השלישי כבר מופיעים מחומש ומשולש. לכן במשבצת החסרה מופיע ריבוע — הצורה היחידה שעדיין לא הופיעה שם.
 - `public/audio/time-management/time-management-sc12.mp3` — אפשר לפסול צורות אחרות כי הן אינן ממשיכות את החוקיות שמופיעה בכל הצעדים, כמו שמופיע בהסבר.
-- `public/audio/time-management/time-management-sc13.mp3` — התשובה הנכונה היא א: ריבוע — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/time-management/time-management-sc13.mp3` — התשובה הנכונה היא א: ריבוע.
 - `public/audio/time-management/time-management-sc14.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים לאט ומבינים לפני שבוחרים
 - `public/audio/time-management/time-management-sc15.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -83,8 +83,8 @@ npm run narration:manifest
 - `public/audio/smart-guessing/smart-guessing-sc09.mp3` — מסתכלים על ההפרש בין כל שני מספרים סמוכים: 5, 5, 5. ההפרש קבוע, ולכן החוק ברור.
 - `public/audio/smart-guessing/smart-guessing-sc10.mp3` — הסדרה עולה ב־5 בכל צעד.
 - `public/audio/smart-guessing/smart-guessing-sc11.mp3` — מחילים את הכלל על המקום החסר ומקבלים 40.
-- `public/audio/smart-guessing/smart-guessing-sc12.mp3` — אפשר לפסול את תשובה ד (36) כי החישוב הנכון נותן 40, ולא מספר זה.
-- `public/audio/smart-guessing/smart-guessing-sc13.mp3` — התשובה הנכונה היא ג: 40 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/smart-guessing/smart-guessing-sc12.mp3` — א (50) לא מתאימה, כי החישוב הנכון נותן 40. ב (140) לא מתאימה, כי החישוב הנכון נותן 40. ד (36) לא מתאימה, כי החישוב הנכון נותן 40.
+- `public/audio/smart-guessing/smart-guessing-sc13.mp3` — התשובה הנכונה היא ג: 40.
 - `public/audio/smart-guessing/smart-guessing-sc14.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים לאט ומבינים לפני שבוחרים
 - `public/audio/smart-guessing/smart-guessing-sc15.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -100,8 +100,8 @@ npm run narration:manifest
 - `public/audio/review-check/review-check-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/review-check/review-check-sc09.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
 - `public/audio/review-check/review-check-sc10.mp3` — הנחה של 10% מורידה את המחיר ל־27 שקלים לחולצה, ומחיר 4 חולצות הוא 27 × 4 = 108.
-- `public/audio/review-check/review-check-sc11.mp3` — אפשר לפסול את תשובה ד (120) כי החישוב הנכון נותן 108, ולא מספר זה.
-- `public/audio/review-check/review-check-sc12.mp3` — התשובה הנכונה היא ב: 108 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/review-check/review-check-sc11.mp3` — א (138) לא מתאימה, כי החישוב הנכון נותן 108. ג (81) לא מתאימה, כי החישוב הנכון נותן 108. ד (120) לא מתאימה, כי החישוב הנכון נותן 108.
+- `public/audio/review-check/review-check-sc12.mp3` — התשובה הנכונה היא ב: 108.
 - `public/audio/review-check/review-check-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים לאט ומבינים לפני שבוחרים
 - `public/audio/review-check/review-check-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -117,8 +117,8 @@ npm run narration:manifest
 - `public/audio/calm-breathing/calm-breathing-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/calm-breathing/calm-breathing-sc09.mp3` — קוראים שוב רק את המשפטים הרלוונטיים בקטע ומחפשים בהם את הראיה המפורשת.
 - `public/audio/calm-breathing/calm-breathing-sc10.mp3` — הניסוי בודק את השפעת הגורם הנחקר על הגובה.
-- `public/audio/calm-breathing/calm-breathing-sc11.mp3` — אפשר לפסול את תשובה ב (לבדוק איזה צמח טעים יותר) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/calm-breathing/calm-breathing-sc12.mp3` — התשובה הנכונה היא א: לבדוק כיצד טמפרטורת הגידול משפיעה על גובה הנבטים — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/calm-breathing/calm-breathing-sc11.mp3` — ב (לבדוק איזה צמח טעים יותר) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (למדוד את גובה הבניין) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (לבדוק מי ינצח בתחרות ריצה) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/calm-breathing/calm-breathing-sc12.mp3` — התשובה הנכונה היא א: לבדוק כיצד טמפרטורת הגידול משפיעה על גובה הנבטים.
 - `public/audio/calm-breathing/calm-breathing-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים לאט ומבינים לפני שבוחרים
 - `public/audio/calm-breathing/calm-breathing-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -133,8 +133,8 @@ npm run narration:manifest
 - `public/audio/night-before/night-before-sc07.mp3` — מחפשים את המסקנה שנובעת בוודאות מן הנתונים.
 - `public/audio/night-before/night-before-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/night-before/night-before-sc09.mp3` — לפי הסדר ניתן להסיק שנועם הגבוה מכולם.
-- `public/audio/night-before/night-before-sc10.mp3` — אפשר לפסול את תשובה ב (יוסי) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/night-before/night-before-sc11.mp3` — התשובה הנכונה היא א: נועם — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/night-before/night-before-sc10.mp3` — ב (יוסי) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (רון) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (דני) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/night-before/night-before-sc11.mp3` — התשובה הנכונה היא א: נועם.
 - `public/audio/night-before/night-before-sc12.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים לאט ומבינים לפני שבוחרים
 - `public/audio/night-before/night-before-sc13.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -150,8 +150,8 @@ npm run narration:manifest
 - `public/audio/reading-how-to-read/reading-how-to-read-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/reading-how-to-read/reading-how-to-read-sc09.mp3` — קוראים שוב רק את המשפטים הרלוונטיים בקטע ומחפשים בהם את הראיה המפורשת.
 - `public/audio/reading-how-to-read/reading-how-to-read-sc10.mp3` — הניסוי בודק את השפעת הגורם הנחקר על הגובה.
-- `public/audio/reading-how-to-read/reading-how-to-read-sc11.mp3` — אפשר לפסול את תשובה ב (לבדוק מי ינצח בתחרות ריצה) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/reading-how-to-read/reading-how-to-read-sc12.mp3` — התשובה הנכונה היא א: לבדוק כיצד תדירות ההשקיה משפיעה על גובה הנבטים — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/reading-how-to-read/reading-how-to-read-sc11.mp3` — ב (לבדוק מי ינצח בתחרות ריצה) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (לבדוק איזה צמח טעים יותר) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (למדוד את גובה הבניין) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/reading-how-to-read/reading-how-to-read-sc12.mp3` — התשובה הנכונה היא א: לבדוק כיצד תדירות ההשקיה משפיעה על גובה הנבטים.
 - `public/audio/reading-how-to-read/reading-how-to-read-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים את הקטע כולו לפני שעונים
 - `public/audio/reading-how-to-read/reading-how-to-read-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -167,8 +167,8 @@ npm run narration:manifest
 - `public/audio/reading-main-idea/reading-main-idea-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/reading-main-idea/reading-main-idea-sc09.mp3` — קוראים שוב רק את המשפטים הרלוונטיים בקטע ומחפשים בהם את הראיה המפורשת.
 - `public/audio/reading-main-idea/reading-main-idea-sc10.mp3` — הקטע מתאר מדידה, שינויים וחיסכון במים.
-- `public/audio/reading-main-idea/reading-main-idea-sc11.mp3` — אפשר לפסול את תשובה א (תיאור של יום גשום במיוחד) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/reading-main-idea/reading-main-idea-sc12.mp3` — התשובה הנכונה היא ב: פרויקט חיסכון במים בבית הספר בעקבות מדידה והשוואה — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/reading-main-idea/reading-main-idea-sc11.mp3` — א (תיאור של יום גשום במיוחד) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (סיפור על שחייה בבריכה) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (היסטוריה של בניית סכרים) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/reading-main-idea/reading-main-idea-sc12.mp3` — התשובה הנכונה היא ב: פרויקט חיסכון במים בבית הספר בעקבות מדידה והשוואה.
 - `public/audio/reading-main-idea/reading-main-idea-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים את הקטע כולו לפני שעונים
 - `public/audio/reading-main-idea/reading-main-idea-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -184,8 +184,8 @@ npm run narration:manifest
 - `public/audio/reading-details/reading-details-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/reading-details/reading-details-sc09.mp3` — קוראים שוב רק את המשפטים הרלוונטיים בקטע ומחפשים בהם את הראיה המפורשת.
 - `public/audio/reading-details/reading-details-sc10.mp3` — הקטע מתאר כיצד חולק תקציב התערוכה בין סעיפיו.
-- `public/audio/reading-details/reading-details-sc11.mp3` — אפשר לפסול את תשובה א (בחירת נבחרת כדורגל) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/reading-details/reading-details-sc12.mp3` — התשובה הנכונה היא ב: תכנון תקציב של תערוכת מדע כיתתית — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/reading-details/reading-details-sc11.mp3` — א (בחירת נבחרת כדורגל) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (סיפור על חנות ספרים) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (תיאור של טיול שנתי) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/reading-details/reading-details-sc12.mp3` — התשובה הנכונה היא ב: תכנון תקציב של תערוכת מדע כיתתית.
 - `public/audio/reading-details/reading-details-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים את הקטע כולו לפני שעונים
 - `public/audio/reading-details/reading-details-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -201,8 +201,8 @@ npm run narration:manifest
 - `public/audio/reading-inference/reading-inference-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/reading-inference/reading-inference-sc09.mp3` — קוראים שוב רק את המשפטים הרלוונטיים בקטע ומחפשים בהם את הראיה המפורשת.
 - `public/audio/reading-inference/reading-inference-sc10.mp3` — הקטע מתאר מדידה, שינויים וחיסכון במים.
-- `public/audio/reading-inference/reading-inference-sc11.mp3` — אפשר לפסול את תשובה א (היסטוריה של בניית סכרים) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/reading-inference/reading-inference-sc12.mp3` — התשובה הנכונה היא ד: פרויקט חיסכון במים בבית הספר בעקבות מדידה והשוואה — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/reading-inference/reading-inference-sc11.mp3` — א (היסטוריה של בניית סכרים) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ב (תיאור של יום גשום במיוחד) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (סיפור על שחייה בבריכה) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/reading-inference/reading-inference-sc12.mp3` — התשובה הנכונה היא ד: פרויקט חיסכון במים בבית הספר בעקבות מדידה והשוואה.
 - `public/audio/reading-inference/reading-inference-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים את הקטע כולו לפני שעונים
 - `public/audio/reading-inference/reading-inference-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -218,8 +218,8 @@ npm run narration:manifest
 - `public/audio/reading-vocab-table/reading-vocab-table-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/reading-vocab-table/reading-vocab-table-sc09.mp3` — קוראים שוב רק את המשפטים הרלוונטיים בקטע ומחפשים בהם את הראיה המפורשת.
 - `public/audio/reading-vocab-table/reading-vocab-table-sc10.mp3` — הקטע מתאר מדידות יומיומיות והסקת מסקנות מהגרף.
-- `public/audio/reading-vocab-table/reading-vocab-table-sc11.mp3` — אפשר לפסול את תשובה א (תיאור של סופה אחת בחוף הים) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/reading-vocab-table/reading-vocab-table-sc12.mp3` — התשובה הנכונה היא ב: מדידות מזג אוויר שבועיות ומה שלומדים מהשוואתן — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/reading-vocab-table/reading-vocab-table-sc11.mp3` — א (תיאור של סופה אחת בחוף הים) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (הוראות להפעלת תחנת רדיו) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (היסטוריה של המצאת המדחום) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/reading-vocab-table/reading-vocab-table-sc12.mp3` — התשובה הנכונה היא ב: מדידות מזג אוויר שבועיות ומה שלומדים מהשוואתן.
 - `public/audio/reading-vocab-table/reading-vocab-table-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. קוראים את הקטע כולו לפני שעונים
 - `public/audio/reading-vocab-table/reading-vocab-table-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
 
@@ -235,10 +235,10 @@ npm run narration:manifest
 - `public/audio/math-fractions-add/math-fractions-add-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/math-fractions-add/math-fractions-add-sc09.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
 - `public/audio/math-fractions-add/math-fractions-add-sc10.mp3` — מחברים את כל המספרים ומחלקים במספרם, 4, ומקבלים 21.
-- `public/audio/math-fractions-add/math-fractions-add-sc11.mp3` — אפשר לפסול את תשובה ב (20) כי החישוב הנכון נותן 21, ולא מספר זה.
-- `public/audio/math-fractions-add/math-fractions-add-sc12.mp3` — התשובה הנכונה היא א: 21 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/math-fractions-add/math-fractions-add-sc11.mp3` — ב (20) לא מתאימה, כי החישוב הנכון נותן 21. ג (61) לא מתאימה, כי החישוב הנכון נותן 21. ד (25) לא מתאימה, כי החישוב הנכון נותן 21.
+- `public/audio/math-fractions-add/math-fractions-add-sc12.mp3` — התשובה הנכונה היא א: 21.
 - `public/audio/math-fractions-add/math-fractions-add-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. פותרים שלב אחר שלב ובודקים בדרך
-- `public/audio/math-fractions-add/math-fractions-add-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/math-fractions-add/math-fractions-add-sc14.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## כפל וחילוק וסדר פעולות (math-mul-div-order)
 
@@ -252,10 +252,10 @@ npm run narration:manifest
 - `public/audio/math-mul-div-order/math-mul-div-order-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/math-mul-div-order/math-mul-div-order-sc09.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
 - `public/audio/math-mul-div-order/math-mul-div-order-sc10.mp3` — קודם כופלים: 26 × 6 = 156, ואז מוסיפים 44 ומקבלים 200.
-- `public/audio/math-mul-div-order/math-mul-div-order-sc11.mp3` — אפשר לפסול את תשובה ג (201) כי החישוב הנכון נותן 200, ולא מספר זה.
-- `public/audio/math-mul-div-order/math-mul-div-order-sc12.mp3` — התשובה הנכונה היא א: 200 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/math-mul-div-order/math-mul-div-order-sc11.mp3` — ב (420) לא מתאימה, כי החישוב הנכון נותן 200. ג (201) לא מתאימה, כי החישוב הנכון נותן 200. ד (76) לא מתאימה, כי החישוב הנכון נותן 200.
+- `public/audio/math-mul-div-order/math-mul-div-order-sc12.mp3` — התשובה הנכונה היא א: 200.
 - `public/audio/math-mul-div-order/math-mul-div-order-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. פותרים שלב אחר שלב ובודקים בדרך
-- `public/audio/math-mul-div-order/math-mul-div-order-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/math-mul-div-order/math-mul-div-order-sc14.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## אחוזים בצורה פשוטה (math-percent)
 
@@ -269,10 +269,10 @@ npm run narration:manifest
 - `public/audio/math-percent/math-percent-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/math-percent/math-percent-sc09.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
 - `public/audio/math-percent/math-percent-sc10.mp3` — 11 × 4 = 44, ופחות 11 שווה 33.
-- `public/audio/math-percent/math-percent-sc11.mp3` — אפשר לפסול את תשובה ב (34) כי החישוב הנכון נותן 33, ולא מספר זה.
-- `public/audio/math-percent/math-percent-sc12.mp3` — התשובה הנכונה היא ג: 33 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/math-percent/math-percent-sc11.mp3` — א (44) לא מתאימה, כי החישוב הנכון נותן 33. ב (34) לא מתאימה, כי החישוב הנכון נותן 33. ד (55) לא מתאימה, כי החישוב הנכון נותן 33.
+- `public/audio/math-percent/math-percent-sc12.mp3` — התשובה הנכונה היא ג: 33.
 - `public/audio/math-percent/math-percent-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. פותרים שלב אחר שלב ובודקים בדרך
-- `public/audio/math-percent/math-percent-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/math-percent/math-percent-sc14.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## משוואות עם מספר חסר (math-equations-missing)
 
@@ -287,10 +287,10 @@ npm run narration:manifest
 - `public/audio/math-equations-missing/math-equations-missing-sc09.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
 - `public/audio/math-equations-missing/math-equations-missing-sc10.mp3` — חצי מן המחיר כפול 2 חוזר למחיר המקורי בדיוק.
 - `public/audio/math-equations-missing/math-equations-missing-sc11.mp3` — לכן בסוף המחיר נשאר זהה למקורי.
-- `public/audio/math-equations-missing/math-equations-missing-sc12.mp3` — אפשר לפסול את תשובה א (ירד ב־5%) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/math-equations-missing/math-equations-missing-sc13.mp3` — התשובה הנכונה היא ג: נשאר זהה למקורי — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/math-equations-missing/math-equations-missing-sc12.mp3` — א (ירד ב־5%) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ב (ירד ב־4%) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (עלה ב־4%) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/math-equations-missing/math-equations-missing-sc13.mp3` — התשובה הנכונה היא ג: נשאר זהה למקורי.
 - `public/audio/math-equations-missing/math-equations-missing-sc14.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. פותרים שלב אחר שלב ובודקים בדרך
-- `public/audio/math-equations-missing/math-equations-missing-sc15.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/math-equations-missing/math-equations-missing-sc15.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## ממוצעים וגאומטרייה (math-average-geometry)
 
@@ -305,10 +305,10 @@ npm run narration:manifest
 - `public/audio/math-average-geometry/math-average-geometry-sc09.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
 - `public/audio/math-average-geometry/math-average-geometry-sc10.mp3` — צלע הריבוע היא גם קוטר העיגול, ולכן הרדיוס הוא 4.
 - `public/audio/math-average-geometry/math-average-geometry-sc11.mp3` — שטח העיגול הוא פאי כפול ריבוע הרדיוס, כלומר 16 פאי.
-- `public/audio/math-average-geometry/math-average-geometry-sc12.mp3` — אפשר לפסול את תשובה א (24 פאי) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/math-average-geometry/math-average-geometry-sc13.mp3` — התשובה הנכונה היא ג: 16 פאי — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/math-average-geometry/math-average-geometry-sc12.mp3` — א (24 פאי) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ב (8 פאי) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (32 פאי) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/math-average-geometry/math-average-geometry-sc13.mp3` — התשובה הנכונה היא ג: 16 פאי.
 - `public/audio/math-average-geometry/math-average-geometry-sc14.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. פותרים שלב אחר שלב ובודקים בדרך
-- `public/audio/math-average-geometry/math-average-geometry-sc15.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/math-average-geometry/math-average-geometry-sc15.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## איך הופכים סיפור לתרגיל (math-story-to-exercise)
 
@@ -322,10 +322,10 @@ npm run narration:manifest
 - `public/audio/math-story-to-exercise/math-story-to-exercise-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/math-story-to-exercise/math-story-to-exercise-sc09.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
 - `public/audio/math-story-to-exercise/math-story-to-exercise-sc10.mp3` — בכל קופסה 4 בלונים, וב־7 קופסאות יש 4 × 7 = 28 בלונים.
-- `public/audio/math-story-to-exercise/math-story-to-exercise-sc11.mp3` — אפשר לפסול את תשובה ג (32) כי החישוב הנכון נותן 28, ולא מספר זה.
-- `public/audio/math-story-to-exercise/math-story-to-exercise-sc12.mp3` — התשובה הנכונה היא א: 28 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/math-story-to-exercise/math-story-to-exercise-sc11.mp3` — ב (11) לא מתאימה, כי החישוב הנכון נותן 28. ג (32) לא מתאימה, כי החישוב הנכון נותן 28. ד (24) לא מתאימה, כי החישוב הנכון נותן 28.
+- `public/audio/math-story-to-exercise/math-story-to-exercise-sc12.mp3` — התשובה הנכונה היא א: 28.
 - `public/audio/math-story-to-exercise/math-story-to-exercise-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. פותרים שלב אחר שלב ובודקים בדרך
-- `public/audio/math-story-to-exercise/math-story-to-exercise-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/math-story-to-exercise/math-story-to-exercise-sc14.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## אנלוגיות: חלק ושלם (analogy-part-whole)
 
@@ -339,10 +339,10 @@ npm run narration:manifest
 - `public/audio/analogy-part-whole/analogy-part-whole-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/analogy-part-whole/analogy-part-whole-sc09.mp3` — קודם מנסחים במילים את הקשר בין שתי המילים הראשונות, ורק אז בודקים את האפשרויות.
 - `public/audio/analogy-part-whole/analogy-part-whole-sc10.mp3` — הקשר הוא פריט מתוך קטגוריה: כיסא ו־רהיט קשורים באותו אופן שבו ורד קשור ל־פרח.
-- `public/audio/analogy-part-whole/analogy-part-whole-sc11.mp3` — אפשר לפסול את תשובה א (רופא) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/analogy-part-whole/analogy-part-whole-sc12.mp3` — התשובה הנכונה היא ב: פרח — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/analogy-part-whole/analogy-part-whole-sc11.mp3` — א (רופא) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (גלגל) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (שינה) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/analogy-part-whole/analogy-part-whole-sc12.mp3` — התשובה הנכונה היא ב: פרח.
 - `public/audio/analogy-part-whole/analogy-part-whole-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/analogy-part-whole/analogy-part-whole-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/analogy-part-whole/analogy-part-whole-sc14.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## אנלוגיות: שימוש ותפקיד (analogy-use-role)
 
@@ -355,10 +355,10 @@ npm run narration:manifest
 - `public/audio/analogy-use-role/analogy-use-role-sc07.mp3` — מחפשים את המילה שאינה שייכת לקבוצה של האחרות.
 - `public/audio/analogy-use-role/analogy-use-role-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/analogy-use-role/analogy-use-role-sc09.mp3` — שלוש מילים הן פירות, והמילה מטוס אינה שייכת להן.
-- `public/audio/analogy-use-role/analogy-use-role-sc10.mp3` — אפשר לפסול את תשובה ב (תפוז) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/analogy-use-role/analogy-use-role-sc11.mp3` — התשובה הנכונה היא א: מטוס — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/analogy-use-role/analogy-use-role-sc10.mp3` — ב (תפוז) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (אגס) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (תפוח) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/analogy-use-role/analogy-use-role-sc11.mp3` — התשובה הנכונה היא א: מטוס.
 - `public/audio/analogy-use-role/analogy-use-role-sc12.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/analogy-use-role/analogy-use-role-sc13.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/analogy-use-role/analogy-use-role-sc13.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## אנלוגיות: קטגוריה והפכים (analogy-category-opposite)
 
@@ -371,10 +371,10 @@ npm run narration:manifest
 - `public/audio/analogy-category-opposite/analogy-category-opposite-sc07.mp3` — מחפשים את המילה שאינה שייכת לקבוצה של האחרות.
 - `public/audio/analogy-category-opposite/analogy-category-opposite-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/analogy-category-opposite/analogy-category-opposite-sc09.mp3` — שלוש מילים הן צבעים, והמילה ענבים אינה שייכת להן.
-- `public/audio/analogy-category-opposite/analogy-category-opposite-sc10.mp3` — אפשר לפסול את תשובה ב (סגול) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/analogy-category-opposite/analogy-category-opposite-sc11.mp3` — התשובה הנכונה היא א: ענבים — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/analogy-category-opposite/analogy-category-opposite-sc10.mp3` — ב (סגול) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (כחול) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (צהוב) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/analogy-category-opposite/analogy-category-opposite-sc11.mp3` — התשובה הנכונה היא א: ענבים.
 - `public/audio/analogy-category-opposite/analogy-category-opposite-sc12.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/analogy-category-opposite/analogy-category-opposite-sc13.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/analogy-category-opposite/analogy-category-opposite-sc13.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## השלמת משפטים: רמזים במשפט (sentences-clues)
 
@@ -388,10 +388,10 @@ npm run narration:manifest
 - `public/audio/sentences-clues/sentences-clues-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/sentences-clues/sentences-clues-sc09.mp3` — מחפשים במשפט מילות קישור ורמזים שמורים לאיזו מילה מתאימה.
 - `public/audio/sentences-clues/sentences-clues-sc10.mp3` — הולכים לבריכה כדי לשחות.
-- `public/audio/sentences-clues/sentences-clues-sc11.mp3` — אפשר לפסול את תשובה א (לכיתה) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/sentences-clues/sentences-clues-sc12.mp3` — התשובה הנכונה היא ב: לבריכה — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/sentences-clues/sentences-clues-sc11.mp3` — א (לכיתה) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (לגינה) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (לספרייה) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/sentences-clues/sentences-clues-sc12.mp3` — התשובה הנכונה היא ב: לבריכה.
 - `public/audio/sentences-clues/sentences-clues-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/sentences-clues/sentences-clues-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/sentences-clues/sentences-clues-sc14.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## השלמת משפטים: מילות קישור כמו „אבל״ ו„לכן״ (sentences-connectors)
 
@@ -405,10 +405,10 @@ npm run narration:manifest
 - `public/audio/sentences-connectors/sentences-connectors-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/sentences-connectors/sentences-connectors-sc09.mp3` — מחפשים במשפט מילות קישור ורמזים שמורים לאיזו מילה מתאימה.
 - `public/audio/sentences-connectors/sentences-connectors-sc10.mp3` — הצעיר של הפרה הוא עגל.
-- `public/audio/sentences-connectors/sentences-connectors-sc11.mp3` — אפשר לפסול את תשובה א (חתלתול) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/sentences-connectors/sentences-connectors-sc12.mp3` — התשובה הנכונה היא ב: עגל — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/sentences-connectors/sentences-connectors-sc11.mp3` — א (חתלתול) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (סייח) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (טלה) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/sentences-connectors/sentences-connectors-sc12.mp3` — התשובה הנכונה היא ב: עגל.
 - `public/audio/sentences-connectors/sentences-connectors-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/sentences-connectors/sentences-connectors-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/sentences-connectors/sentences-connectors-sc14.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## בעיות מילוליות רב־שלביות (wordproblems-multistep)
 
@@ -422,10 +422,10 @@ npm run narration:manifest
 - `public/audio/wordproblems-multistep/wordproblems-multistep-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/wordproblems-multistep/wordproblems-multistep-sc09.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
 - `public/audio/wordproblems-multistep/wordproblems-multistep-sc10.mp3` — מוסיפים את הספרים החדשים: 395 + 114 = 509.
-- `public/audio/wordproblems-multistep/wordproblems-multistep-sc11.mp3` — אפשר לפסול את תשובה ב (511) כי החישוב הנכון נותן 509, ולא מספר זה.
-- `public/audio/wordproblems-multistep/wordproblems-multistep-sc12.mp3` — התשובה הנכונה היא ד: 509 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/wordproblems-multistep/wordproblems-multistep-sc11.mp3` — א (281) לא מתאימה, כי החישוב הנכון נותן 509. ב (511) לא מתאימה, כי החישוב הנכון נותן 509. ג (507) לא מתאימה, כי החישוב הנכון נותן 509.
+- `public/audio/wordproblems-multistep/wordproblems-multistep-sc12.mp3` — התשובה הנכונה היא ד: 509.
 - `public/audio/wordproblems-multistep/wordproblems-multistep-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/wordproblems-multistep/wordproblems-multistep-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/wordproblems-multistep/wordproblems-multistep-sc14.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## בעיות מילוליות: יחס, אחוזים ומהירות (wordproblems-conversion)
 
@@ -440,10 +440,10 @@ npm run narration:manifest
 - `public/audio/wordproblems-conversion/wordproblems-conversion-sc09.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
 - `public/audio/wordproblems-conversion/wordproblems-conversion-sc10.mp3` — הסכום הדרוש בחמשת המבחנים הוא 88 × 5 = 440.
 - `public/audio/wordproblems-conversion/wordproblems-conversion-sc11.mp3` — סכום ארבעת המבחנים הקיימים הוא 343, ולכן נדרש עוד 97.
-- `public/audio/wordproblems-conversion/wordproblems-conversion-sc12.mp3` — אפשר לפסול את תשובה ב (92) כי החישוב הנכון נותן 97, ולא מספר זה.
-- `public/audio/wordproblems-conversion/wordproblems-conversion-sc13.mp3` — התשובה הנכונה היא א: 97 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/wordproblems-conversion/wordproblems-conversion-sc12.mp3` — ב (92) לא מתאימה, כי החישוב הנכון נותן 97. ג (88) לא מתאימה, כי החישוב הנכון נותן 97. ד (102) לא מתאימה, כי החישוב הנכון נותן 97.
+- `public/audio/wordproblems-conversion/wordproblems-conversion-sc13.mp3` — התשובה הנכונה היא א: 97.
 - `public/audio/wordproblems-conversion/wordproblems-conversion-sc14.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/wordproblems-conversion/wordproblems-conversion-sc15.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/wordproblems-conversion/wordproblems-conversion-sc15.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## סדרות חשבוניות: הפרשים קבועים (series-constant-difference)
 
@@ -458,10 +458,10 @@ npm run narration:manifest
 - `public/audio/series-constant-difference/series-constant-difference-sc09.mp3` — משווים כל איבר לקודם לו ומחפשים מה השתנה בכל צעד.
 - `public/audio/series-constant-difference/series-constant-difference-sc10.mp3` — כל מספר הוא כפל ב־2 של הקודם ועוד 3.
 - `public/audio/series-constant-difference/series-constant-difference-sc11.mp3` — מחילים את הכלל על המקום החסר ומקבלים 173.
-- `public/audio/series-constant-difference/series-constant-difference-sc12.mp3` — אפשר לפסול את תשובה ב (168) כי החישוב הנכון נותן 173, ולא מספר זה.
-- `public/audio/series-constant-difference/series-constant-difference-sc13.mp3` — התשובה הנכונה היא ג: 173 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/series-constant-difference/series-constant-difference-sc12.mp3` — א (130) לא מתאימה, כי החישוב הנכון נותן 173. ב (168) לא מתאימה, כי החישוב הנכון נותן 173. ד (163) לא מתאימה, כי החישוב הנכון נותן 173.
+- `public/audio/series-constant-difference/series-constant-difference-sc13.mp3` — התשובה הנכונה היא ג: 173.
 - `public/audio/series-constant-difference/series-constant-difference-sc14.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/series-constant-difference/series-constant-difference-sc15.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/series-constant-difference/series-constant-difference-sc15.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## סדרות חשבוניות: חוקים מורכבים (series-complex)
 
@@ -476,10 +476,10 @@ npm run narration:manifest
 - `public/audio/series-complex/series-complex-sc09.mp3` — משווים כל איבר לקודם לו ומחפשים מה השתנה בכל צעד.
 - `public/audio/series-complex/series-complex-sc10.mp3` — כל מספר גדול פי 3 מהקודם.
 - `public/audio/series-complex/series-complex-sc11.mp3` — מחילים את הכלל על המקום החסר ומקבלים 324.
-- `public/audio/series-complex/series-complex-sc12.mp3` — אפשר לפסול את תשובה ב (326) כי החישוב הנכון נותן 324, ולא מספר זה.
-- `public/audio/series-complex/series-complex-sc13.mp3` — התשובה הנכונה היא ד: 324 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/series-complex/series-complex-sc12.mp3` — א (320) לא מתאימה, כי החישוב הנכון נותן 324. ב (326) לא מתאימה, כי החישוב הנכון נותן 324. ג (314) לא מתאימה, כי החישוב הנכון נותן 324.
+- `public/audio/series-complex/series-complex-sc13.mp3` — התשובה הנכונה היא ד: 324.
 - `public/audio/series-complex/series-complex-sc14.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/series-complex/series-complex-sc15.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/series-complex/series-complex-sc15.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## סדרות צורניות: מה משתנה בצבע ובגודל? (figures-what-changes)
 
@@ -494,9 +494,9 @@ npm run narration:manifest
 - `public/audio/figures-what-changes/figures-what-changes-sc09.mp3` — משווים צורה לצורה ובודקים מה מתחלף: צבע או מילוי, גודל, כיוון, מספר צלעות או מיקום הנקודה.
 - `public/audio/figures-what-changes/figures-what-changes-sc10.mp3` — ספרו את כל הכוכבים בציור: יש 5.
 - `public/audio/figures-what-changes/figures-what-changes-sc11.mp3` — אפשר לפסול צורות אחרות כי הן אינן ממשיכות את החוקיות שמופיעה בכל הצעדים, כמו שמופיע בהסבר.
-- `public/audio/figures-what-changes/figures-what-changes-sc12.mp3` — התשובה הנכונה היא ב: 5 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/figures-what-changes/figures-what-changes-sc12.mp3` — התשובה הנכונה היא ב: 5.
 - `public/audio/figures-what-changes/figures-what-changes-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/figures-what-changes/figures-what-changes-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/figures-what-changes/figures-what-changes-sc14.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## סדרות צורניות: סיבוב ושיקוף (figures-rotation-reflection)
 
@@ -511,9 +511,9 @@ npm run narration:manifest
 - `public/audio/figures-rotation-reflection/figures-rotation-reflection-sc09.mp3` — משווים צורה לצורה ובודקים מה מתחלף: צבע או מילוי, גודל, כיוון, מספר צלעות או מיקום הנקודה.
 - `public/audio/figures-rotation-reflection/figures-rotation-reflection-sc10.mp3` — בפתיחה משתקף החור שיקוף מראה בכל קיפול: פעם אחת אופקית ופעם אחת אנכית, ולכן מתקבלים ארבעה חורים סימטריים.
 - `public/audio/figures-rotation-reflection/figures-rotation-reflection-sc11.mp3` — אפשר לפסול צורות אחרות כי הן אינן ממשיכות את החוקיות שמופיעה בכל הצעדים, כמו שמופיע בהסבר.
-- `public/audio/figures-rotation-reflection/figures-rotation-reflection-sc12.mp3` — התשובה הנכונה היא ד — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/figures-rotation-reflection/figures-rotation-reflection-sc12.mp3` — התשובה הנכונה היא ד.
 - `public/audio/figures-rotation-reflection/figures-rotation-reflection-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. לכל שאלה יש חוקיות אחת שצריך למצוא
-- `public/audio/figures-rotation-reflection/figures-rotation-reflection-sc14.mp3` — כל הכבוד שהקשבתם עד הסוף. עכשיו תורכם לנסות ולגלות לבד.
+- `public/audio/figures-rotation-reflection/figures-rotation-reflection-sc14.mp3` — עכשיו תורכם לנסות ולגלות לבד.
 
 ## איך מתרגלים בבית בלי לחץ? (parents-practice-calm)
 
@@ -527,8 +527,8 @@ npm run narration:manifest
 - `public/audio/parents-practice-calm/parents-practice-calm-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/parents-practice-calm/parents-practice-calm-sc09.mp3` — קוראים שוב רק את המשפטים הרלוונטיים בקטע ומחפשים בהם את הראיה המפורשת.
 - `public/audio/parents-practice-calm/parents-practice-calm-sc10.mp3` — הקטע מתאר מדידות יומיומיות והסקת מסקנות מהגרף.
-- `public/audio/parents-practice-calm/parents-practice-calm-sc11.mp3` — אפשר לפסול את תשובה א (הוראות להפעלת תחנת רדיו) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/parents-practice-calm/parents-practice-calm-sc12.mp3` — התשובה הנכונה היא ב: מדידות מזג אוויר שבועיות ומה שלומדים מהשוואתן — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/parents-practice-calm/parents-practice-calm-sc11.mp3` — א (הוראות להפעלת תחנת רדיו) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (היסטוריה של המצאת המדחום) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (תיאור של סופה אחת בחוף הים) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/parents-practice-calm/parents-practice-calm-sc12.mp3` — התשובה הנכונה היא ב: מדידות מזג אוויר שבועיות ומה שלומדים מהשוואתן.
 - `public/audio/parents-practice-calm/parents-practice-calm-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. תרגול קצר וקבוע עדיף על לחץ מתמשך
 - `public/audio/parents-practice-calm/parents-practice-calm-sc14.mp3` — תודה שהקשבתם עד הסוף. כדאי לצפות שוב יחד עם ילדכם ולתרגל בקצב נעים.
 
@@ -544,8 +544,8 @@ npm run narration:manifest
 - `public/audio/parents-explain-exam/parents-explain-exam-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/parents-explain-exam/parents-explain-exam-sc09.mp3` — קוראים שוב רק את המשפטים הרלוונטיים בקטע ומחפשים בהם את הראיה המפורשת.
 - `public/audio/parents-explain-exam/parents-explain-exam-sc10.mp3` — נמצא מצלמת מועדון האסטרונומיה.
-- `public/audio/parents-explain-exam/parents-explain-exam-sc11.mp3` — אפשר לפסול את תשובה א (מחברת תצפיות) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/parents-explain-exam/parents-explain-exam-sc12.mp3` — התשובה הנכונה היא ד: מצלמת מועדון האסטרונומיה — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/parents-explain-exam/parents-explain-exam-sc11.mp3` — א (מחברת תצפיות) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ב (אחרת) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (מפתח לארון המכשירים) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/parents-explain-exam/parents-explain-exam-sc12.mp3` — התשובה הנכונה היא ד: מצלמת מועדון האסטרונומיה.
 - `public/audio/parents-explain-exam/parents-explain-exam-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. תרגול קצר וקבוע עדיף על לחץ מתמשך
 - `public/audio/parents-explain-exam/parents-explain-exam-sc14.mp3` — תודה שהקשבתם עד הסוף. כדאי לצפות שוב יחד עם ילדכם ולתרגל בקצב נעים.
 
@@ -561,8 +561,8 @@ npm run narration:manifest
 - `public/audio/parents-myths/parents-myths-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/parents-myths/parents-myths-sc09.mp3` — קודם מנסחים במילים את הקשר בין שתי המילים הראשונות, ורק אז בודקים את האפשרויות.
 - `public/audio/parents-myths/parents-myths-sc10.mp3` — הקשר הוא כלי של בעל מקצוע: מחבט קשור ל־טניסאי באותו אופן שבו סרגל קשור ל־שרטט.
-- `public/audio/parents-myths/parents-myths-sc11.mp3` — אפשר לפסול את תשובה א (דבורה : כוורת) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/parents-myths/parents-myths-sc12.mp3` — התשובה הנכונה היא ב: סרגל : שרטט — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/parents-myths/parents-myths-sc11.mp3` — א (דבורה : כוורת) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (חולצה : בגד) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (יובש : מים) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/parents-myths/parents-myths-sc12.mp3` — התשובה הנכונה היא ב: סרגל : שרטט.
 - `public/audio/parents-myths/parents-myths-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. תרגול קצר וקבוע עדיף על לחץ מתמשך
 - `public/audio/parents-myths/parents-myths-sc14.mp3` — תודה שהקשבתם עד הסוף. כדאי לצפות שוב יחד עם ילדכם ולתרגל בקצב נעים.
 
@@ -578,8 +578,8 @@ npm run narration:manifest
 - `public/audio/parents-print-mode/parents-print-mode-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/parents-print-mode/parents-print-mode-sc09.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
 - `public/audio/parents-print-mode/parents-print-mode-sc10.mp3` — 1135 פחות 726 שווה 409.
-- `public/audio/parents-print-mode/parents-print-mode-sc11.mp3` — אפשר לפסול את תשובה ב (410) כי החישוב הנכון נותן 409, ולא מספר זה.
-- `public/audio/parents-print-mode/parents-print-mode-sc12.mp3` — התשובה הנכונה היא א: 409 — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/parents-print-mode/parents-print-mode-sc11.mp3` — ב (410) לא מתאימה, כי החישוב הנכון נותן 409. ג (408) לא מתאימה, כי החישוב הנכון נותן 409. ד (1135) לא מתאימה, כי החישוב הנכון נותן 409.
+- `public/audio/parents-print-mode/parents-print-mode-sc12.mp3` — התשובה הנכונה היא א: 409.
 - `public/audio/parents-print-mode/parents-print-mode-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. תרגול קצר וקבוע עדיף על לחץ מתמשך
 - `public/audio/parents-print-mode/parents-print-mode-sc14.mp3` — תודה שהקשבתם עד הסוף. כדאי לצפות שוב יחד עם ילדכם ולתרגל בקצב נעים.
 
@@ -595,8 +595,8 @@ npm run narration:manifest
 - `public/audio/parents-after-results/parents-after-results-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/parents-after-results/parents-after-results-sc09.mp3` — קוראים שוב רק את המשפטים הרלוונטיים בקטע ומחפשים בהם את הראיה המפורשת.
 - `public/audio/parents-after-results/parents-after-results-sc10.mp3` — נמצא מצלמת מועדון האסטרונומיה.
-- `public/audio/parents-after-results/parents-after-results-sc11.mp3` — אפשר לפסול את תשובה ב (מחברת תצפיות) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/parents-after-results/parents-after-results-sc12.mp3` — התשובה הנכונה היא א: מצלמת מועדון האסטרונומיה — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/parents-after-results/parents-after-results-sc11.mp3` — ב (מחברת תצפיות) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (אחרת) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (מפתח לארון המכשירים) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/parents-after-results/parents-after-results-sc12.mp3` — התשובה הנכונה היא א: מצלמת מועדון האסטרונומיה.
 - `public/audio/parents-after-results/parents-after-results-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. תרגול קצר וקבוע עדיף על לחץ מתמשך
 - `public/audio/parents-after-results/parents-after-results-sc14.mp3` — תודה שהקשבתם עד הסוף. כדאי לצפות שוב יחד עם ילדכם ולתרגל בקצב נעים.
 
@@ -612,7 +612,7 @@ npm run narration:manifest
 - `public/audio/parents-weekly-routine/parents-weekly-routine-sc08.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/parents-weekly-routine/parents-weekly-routine-sc09.mp3` — המשולשים הם צורות, אך לפי הנתון השני הם אינם ריבועים.
 - `public/audio/parents-weekly-routine/parents-weekly-routine-sc10.mp3` — לכן יש צורות שאינן ריבועים.
-- `public/audio/parents-weekly-routine/parents-weekly-routine-sc11.mp3` — אפשר לפסול את תשובה ב (חלק מהמשולשים הם ריבועים) כי היא אינה מקיימת את הכלל שבו השתמשנו.
-- `public/audio/parents-weekly-routine/parents-weekly-routine-sc12.mp3` — התשובה הנכונה היא א: חלק מהצורות אינן ריבועים — היא היחידה שמתאימה לכל הצעדים.
+- `public/audio/parents-weekly-routine/parents-weekly-routine-sc11.mp3` — ב (חלק מהמשולשים הם ריבועים) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ג (כל הריבועים הם צורות) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו. ד (כל הצורות הן משולשים) לא מתאימה, כי היא אינה מקיימת את הכלל שבו השתמשנו.
+- `public/audio/parents-weekly-routine/parents-weekly-routine-sc12.mp3` — התשובה הנכונה היא א: חלק מהצורות אינן ריבועים.
 - `public/audio/parents-weekly-routine/parents-weekly-routine-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. תרגול קצר וקבוע עדיף על לחץ מתמשך
 - `public/audio/parents-weekly-routine/parents-weekly-routine-sc14.mp3` — תודה שהקשבתם עד הסוף. כדאי לצפות שוב יחד עם ילדכם ולתרגל בקצב נעים.

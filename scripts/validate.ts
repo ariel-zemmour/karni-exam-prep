@@ -26,6 +26,7 @@ import { domainOfTopic } from '../src/lib/domains';
 import { levelForAverage, levelForScore } from '../src/config/difficulty';
 import { quizAverageScore, scoreQuestion } from '../src/lib/difficulty';
 import { containsDisallowedLatin } from '../src/lib/latinText';
+import { buildStructuredExplanation, buildWalkthroughSteps } from '../src/lib/explanation';
 import { AGE_GROUPS, AGE_MAPPINGS } from '../src/config/ages';
 import { flaggedQuestionIds, removedEnglishQuestionIds, section51HiddenItems } from '../src/data/content';
 import { buildTimeline } from '../src/lib/videoTimeline';
@@ -1553,6 +1554,73 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     : '';
   if (!queue52.includes('q-73') || !queue52.includes('MALFORMED (§52)')) {
     errors.push('§52: repair queue must list q-73 as MALFORMED (§52) with both readings');
+  }
+}
+
+// --- §53 explanations match the key and option letters; video belongs to its question ---
+{
+  const LETTERS53 = ['א', 'ב', 'ג', 'ד'];
+  const claimedRe53 = /(?:התשובה הנכונה היא|הנכונה היא|התשובה היא)\s*([אבגדה])\b/g;
+  for (const q of questions) {
+    const correctLetter = LETTERS53[q.correctIndex];
+    const structured = buildStructuredExplanation(q);
+    const correctText = q.options[q.correctIndex]?.text;
+    const expectedConclusion = correctText
+      ? `התשובה הנכונה היא ${correctLetter}: ${correctText}`
+      : `התשובה הנכונה היא ${correctLetter}`;
+    if (!structured.conclusion.startsWith(expectedConclusion)) {
+      errors.push(
+        `§53: conclusion does not name the key letter+value in ${q.id} ("${structured.conclusion.slice(0, 60)}" vs "${expectedConclusion.slice(0, 60)}")`,
+      );
+    }
+    // No claimed-correct letter anywhere may disagree with the key.
+    const combined53 = [q.explanation, ...structured.steps, structured.eliminate, structured.conclusion].join(' ');
+    for (const m of combined53.matchAll(claimedRe53)) {
+      if (m[1] !== correctLetter) {
+        errors.push(`§53: explanation of ${q.id} claims ${m[1]} as correct but the key is ${correctLetter}`);
+        break;
+      }
+    }
+    // Wrong options are named only if they exist, by letter and exact value (§53.2).
+    const hasFigure53 = Boolean(q.figure) || q.options.some((o) => o.figure);
+    if (!hasFigure53) {
+      q.options.forEach((option, index) => {
+        if (index === q.correctIndex || !option.text) return;
+        const sentence = `${LETTERS53[index]} (${option.text}) לא מתאימה`;
+        if (!structured.eliminate.includes(sentence)) {
+          errors.push(`§53: elimination in ${q.id} does not name wrong option ${LETTERS53[index]} (${option.text})`);
+        }
+      });
+      for (const m of structured.eliminate.matchAll(/([אבגד]) \(/g)) {
+        const idx = LETTERS53.indexOf(m[1]);
+        const sentence = `${m[1]} (${q.options[idx]?.text ?? ''}) לא מתאימה`;
+        if (!structured.eliminate.includes(sentence)) {
+          errors.push(`§53: elimination in ${q.id} names a non-existent option ${m[1]}`);
+          break;
+        }
+      }
+    }
+    // The animated explanation (video) belongs to this question and
+    // ends on this question's own conclusion (§53.4).
+    const walk = buildWalkthroughSteps(q);
+    const lastStep = walk[walk.length - 1];
+    const elimStep = walk[walk.length - 2];
+    if (!lastStep || lastStep.captionHe !== structured.conclusion) {
+      errors.push(`§53: walkthrough of ${q.id} does not end on its own conclusion`);
+    } else if (
+      lastStep.visualState.kind !== 'options' ||
+      lastStep.visualState.question.id !== q.id ||
+      lastStep.visualState.highlightCorrect !== true
+    ) {
+      errors.push(`§53: walkthrough highlight of ${q.id} does not reference its own key`);
+    }
+    if (
+      !elimStep ||
+      elimStep.visualState.kind !== 'options' ||
+      elimStep.visualState.question.id !== q.id
+    ) {
+      errors.push(`§53: walkthrough elimination step of ${q.id} references another question`);
+    }
   }
 }
 
