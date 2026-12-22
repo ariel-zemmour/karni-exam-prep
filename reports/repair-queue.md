@@ -4,7 +4,7 @@
 וממתינות לתיקון הכותב: חסר תקין, הוספת תנאי או שינוי ניסוח — ואז ביקורת חוזרת.
 מחיקה מותרת רק אם הבעלים מסמן שאלה כמוסרת כאן.
 
-סיכום: 0 סותרות מהאודיט (עדיפות גבוהה) + 2 סותרות מאומתות לפי §48.1, 0 פגומות מבנית (MALFORMED), 21 לא־מוגדרות במלואן, 75 הוסרו לפי כלל הבעלים (REMOVED-BY-OWNER-RULE, §41).
+סיכום: 0 סותרות מהאודיט (עדיפות גבוהה) + 2 סותרות מאומתות לפי §48.1, 0 פגומות מבנית (MALFORMED), 21 לא־מוגדרות במלואן, 75 הוסרו לפי כלל הבעלים (REMOVED-BY-OWNER-RULE, §41), 242 הוסתרו לפי §51 (רמה נמוכה מדי לגילאי 12–14 או פעולה אחת).
 
 ## CONTRADICTORY — תיקון בדחיפות
 
@@ -16,6 +16,493 @@
   - סיבה: CONTRADICTORY (§48.1): "כמה זה 3 − 8 × 3?" הערך הנכון הוא 3 − 24 = −21; האפשרויות שנרשמו (21, 27, 22, 24) אינן כוללות −21. מוסתרת מ־exam-a-1, נשארת בבנק.
 - [ ] שאלה q-45 (arithmetic, arithmetic-expression)
   - סיבה: CONTRADICTORY (§48.1): "כמה זה 7 − 7 × 7?" הערך הנכון הוא 7 − 49 = −42; אפשרות ב (42) היא טעות סימן והאפשרויות אינן כוללות −42. מוסתרת מ־exam-a-1, נשארת בבנק.
+
+## §51 — רמה נמוכה מדי לגילאי 12–14 (242 פריטים; נשמרים בבנק, לא נמחקו)
+
+- [ ] שאלה q-1 ← הוחלפה ב־q-2227
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-2 ← הוחלפה ב־q-2228
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-3 ← הוחלפה ב־q-2229
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-4 ← הוחלפה ב־q-2230
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-5 ← הוחלפה ב־q-2231
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-6 ← הוחלפה ב־q-2232
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-7 ← הוחלפה ב־q-2233
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-8 ← הוחלפה ב־q-2234
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-9 ← הוחלפה ב־q-2235
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-10 ← הוחלפה ב־q-2236
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-11 ← הוחלפה ב־q-2237
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-12 ← הוחלפה ב־q-2238
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-13 ← הוחלפה ב־q-2239
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-14 ← הוחלפה ב־q-2240
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-15 ← הוחלפה ב־q-2241
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-16 ← הוחלפה ב־q-2242
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-17 ← הוחלפה ב־q-2243
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-18 ← הוחלפה ב־q-2244
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-19 ← הוחלפה ב־q-2245
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-20 ← הוחלפה ב־q-2246
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-31 ← הוחלפה ב־q-2247
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-32 ← הוחלפה ב־q-2248
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-33 ← הוחלפה ב־q-2249
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-34 ← הוחלפה ב־q-2250
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-35 ← הוחלפה ב־q-2251
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-36 ← הוחלפה ב־q-2252
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-37 ← הוחלפה ב־q-2253
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-38 ← הוחלפה ב־q-2254
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-39 ← הוחלפה ב־q-2255
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-40 ← הוחלפה ב־q-2256
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-41 ← הוחלפה ב־q-2257
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-42 ← הוחלפה ב־q-2258
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-43 ← הוחלפה ב־q-2259
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-44 ← הוחלפה ב־q-2260
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-45 ← הוחלפה ב־q-2261
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-46 ← הוחלפה ב־q-2262
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-47 ← הוחלפה ב־q-2263
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-48 ← הוחלפה ב־q-2264
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-49 ← הוחלפה ב־q-2266
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-50 ← הוחלפה ב־q-2268
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-51 ← הוחלפה ב־q-2270
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-52 ← הוחלפה ב־q-2271
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-53 ← הוחלפה ב־q-2272
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-54 ← הוחלפה ב־q-2273
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-55 ← הוחלפה ב־q-2274
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-56 ← הוחלפה ב־q-2275
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-57 ← הוחלפה ב־q-2276
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-58 ← הוחלפה ב־q-2278
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-59 ← הוחלפה ב־q-2279
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-60 ← הוחלפה ב־q-2280
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-61 ← הוחלפה ב־q-2282
+  - סיבה: level too low for ages 12-14 (§51.2); CONTRADICTORY as worded in §51.3 screenshot: "3 − 3 × 3" = −6 is not among the options (9, 6, 12, 7)
+- [ ] שאלה q-62 ← הוחלפה ב־q-2283
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-63 ← הוחלפה ב־q-2284
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-64 ← הוחלפה ב־q-2286
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-65 ← הוחלפה ב־q-2290
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-66 ← הוחלפה ב־q-2291
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-67 ← הוחלפה ב־q-2294
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-69 ← הוחלפה ב־q-2295
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-70 ← הוחלפה ב־q-2298
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-71 ← הוחלפה ב־q-2299
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-72 ← הוחלפה ב־q-2301
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-74 ← הוחלפה ב־q-2302
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-75 ← הוחלפה ב־q-2305
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-76 ← הוחלפה ב־q-2306
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-77 ← הוחלפה ב־q-2307
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-78 ← הוחלפה ב־q-2308
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-79 ← הוחלפה ב־q-2309
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-80 ← הוחלפה ב־q-2314
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-81 ← הוחלפה ב־q-2315
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-82 ← הוחלפה ב־q-2316
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-83 ← הוחלפה ב־q-2318
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-84 ← הוחלפה ב־q-2319
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-85 ← הוחלפה ב־q-2320
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-86 ← הוחלפה ב־q-2321
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-87 ← הוחלפה ב־q-2322
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-88 ← הוחלפה ב־q-2324
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-89 ← הוחלפה ב־q-2325
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-90 ← הוחלפה ב־q-2326
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-91 ← הוחלפה ב־q-2327
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-92 ← הוחלפה ב־q-2328
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-93 ← הוחלפה ב־q-2330
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-94 ← הוחלפה ב־q-2331
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-98 ← הוחלפה ב־q-2332
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-99 ← הוחלפה ב־q-2333
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-100 ← הוחלפה ב־q-2334
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-141 ← הוחלפה ב־q-2335
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-142 ← הוחלפה ב־q-2336
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-143 ← הוחלפה ב־q-2337
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-144 ← הוחלפה ב־q-2339
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-145 ← הוחלפה ב־q-2340
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-146 ← הוחלפה ב־q-2341
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-147 ← הוחלפה ב־q-2343
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-148 ← הוחלפה ב־q-2344
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-149 ← הוחלפה ב־q-2345
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-150 ← הוחלפה ב־q-2346
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-151 ← הוחלפה ב־q-2347
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-152 ← הוחלפה ב־q-2351
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-153 ← הוחלפה ב־q-2352
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-154 ← הוחלפה ב־q-2353
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-155 ← הוחלפה ב־q-2358
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-156 ← הוחלפה ב־q-2359
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-157 ← הוחלפה ב־q-2360
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-158 ← הוחלפה ב־q-2361
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-159 ← הוחלפה ב־q-2362
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-160 ← הוחלפה ב־q-2366
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-161 ← הוחלפה ב־q-2368
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-162 ← הוחלפה ב־q-2370
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-163 ← הוחלפה ב־q-2372
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-164 ← הוחלפה ב־q-2373
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-165 ← הוחלפה ב־q-2374
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-166 ← הוחלפה ב־q-2375
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-167 ← הוחלפה ב־q-2376
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-169 ← הוחלפה ב־q-2378
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-172 ← הוחלפה ב־q-2380
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-173 ← הוחלפה ב־q-2382
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-175 ← הוחלפה ב־q-2383
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-176 ← הוחלפה ב־q-2384
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-177 ← הוחלפה ב־q-2385
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-178 ← הוחלפה ב־q-2386
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-179 ← הוחלפה ב־q-2387
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-180 ← הוחלפה ב־q-2388
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-181 ← הוחלפה ב־q-2391
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-183 ← הוחלפה ב־q-2392
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-184 ← הוחלפה ב־q-2393
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-187 ← הוחלפה ב־q-2395
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-189 ← הוחלפה ב־q-2397
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-190 ← הוחלפה ב־q-2398
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-191 ← הוחלפה ב־q-2401
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-192 ← הוחלפה ב־q-2402
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-194 ← הוחלפה ב־q-2403
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-197 ← הוחלפה ב־q-2405
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-198 ← הוחלפה ב־q-2406
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-199 ← הוחלפה ב־q-2408
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-200 ← הוחלפה ב־q-2409
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-241 ← הוחלפה ב־q-2410
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-242 ← הוחלפה ב־q-2415
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-243 ← הוחלפה ב־q-2416
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-244 ← הוחלפה ב־q-2417
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-245 ← הוחלפה ב־q-2418
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-246 ← הוחלפה ב־q-2420
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-247 ← הוחלפה ב־q-2422
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-248 ← הוחלפה ב־q-2423
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-249 ← הוחלפה ב־q-2424
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-250 ← הוחלפה ב־q-2425
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-251 ← הוחלפה ב־q-2429
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-252 ← הוחלפה ב־q-2434
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-253 ← הוחלפה ב־q-2435
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-254 ← הוחלפה ב־q-2436
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-255 ← הוחלפה ב־q-2437
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-256 ← הוחלפה ב־q-2438
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-257 ← הוחלפה ב־q-2441
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-258 ← הוחלפה ב־q-2442
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-259 ← הוחלפה ב־q-2446
+  - סיבה: level too low for ages 12-14 (§51.2)
+- [ ] שאלה q-260 ← הוחלפה ב־q-2447
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-261 ← הוחלפה ב־q-2449
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-262 ← הוחלפה ב־q-2451
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-265 ← הוחלפה ב־q-2453
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-266 ← הוחלפה ב־q-2454
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-267 ← הוחלפה ב־q-2455
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-268 ← הוחלפה ב־q-2456
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-271 ← הוחלפה ב־q-2457
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-272 ← הוחלפה ב־q-2458
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-273 ← הוחלפה ב־q-2459
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-275 ← הוחלפה ב־q-2461
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-277 ← הוחלפה ב־q-2463
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-279 ← הוחלפה ב־q-2465
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-280 ← הוחלפה ב־q-2466
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-281 ← הוחלפה ב־q-2467
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-283 ← הוחלפה ב־q-2468
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-284 ← הוחלפה ב־q-2469
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-285 ← הוחלפה ב־q-2470
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-286 ← הוחלפה ב־q-2472
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-288 ← הוחלפה ב־q-2473
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-289 ← הוחלפה ב־q-2474
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-292 ← הוחלפה ב־q-2477
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-293 ← הוחלפה ב־q-2479
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-294 ← הוחלפה ב־q-2482
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-295 ← הוחלפה ב־q-2483
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-297 ← הוחלפה ב־q-2484
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-300 ← הוחלפה ב־q-2486
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1607 ← הוחלפה ב־q-2491
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1608 ← הוחלפה ב־q-2493
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1613 ← הוחלפה ב־q-2494
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1614 ← הוחלפה ב־q-2495
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1615 ← הוחלפה ב־q-2496
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1616 ← הוחלפה ב־q-2497
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1617 ← הוחלפה ב־q-2500
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1706 ← הוחלפה ב־q-2501
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1707 ← הוחלפה ב־q-2502
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1709 ← הוחלפה ב־q-2503
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1710 ← הוחלפה ב־q-2505
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1711 ← הוחלפה ב־q-2506
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1713 ← הוחלפה ב־q-2508
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2218 ← הוחלפה ב־q-2510
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1716 ← הוחלפה ב־q-2511
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1717 ← הוחלפה ב־q-2512
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1719 ← הוחלפה ב־q-2513
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2219 ← הוחלפה ב־q-2514
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1807 ← הוחלפה ב־q-2516
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1808 ← הוחלפה ב־q-2517
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1809 ← הוחלפה ב־q-2518
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1810 ← הוחלפה ב־q-2519
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1811 ← הוחלפה ב־q-2520
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1812 ← הוחלפה ב־q-2521
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1813 ← הוחלפה ב־q-2522
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1814 ← הוחלפה ב־q-2523
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1817 ← הוחלפה ב־q-2525
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1818 ← הוחלפה ב־q-2526
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1906 ← הוחלפה ב־q-2530
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1910 ← הוחלפה ב־q-2531
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1911 ← הוחלפה ב־q-2532
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1913 ← הוחלפה ב־q-2533
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1914 ← הוחלפה ב־q-2534
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1915 ← הוחלפה ב־q-2537
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1916 ← הוחלפה ב־q-2539
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1917 ← הוחלפה ב־q-2540
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1919 ← הוחלפה ב־q-2541
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-1920 ← הוחלפה ב־q-2542
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2222 ← הוחלפה ב־q-2543
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2007 ← הוחלפה ב־q-2544
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2223 ← הוחלפה ב־q-2546
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2010 ← הוחלפה ב־q-2548
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2011 ← הוחלפה ב־q-2549
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2013 ← הוחלפה ב־q-2550
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2014 ← הוחלפה ב־q-2552
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2224 ← הוחלפה ב־q-2553
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2016 ← הוחלפה ב־q-2556
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2017 ← הוחלפה ב־q-2558
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2225 ← הוחלפה ב־q-2562
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2019 ← הוחלפה ב־q-2564
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2106 ← הוחלפה ב־q-2568
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2107 ← הוחלפה ב־q-2569
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2108 ← הוחלפה ב־q-2570
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2109 ← הוחלפה ב־q-2571
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2110 ← הוחלפה ב־q-2572
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2111 ← הוחלפה ב־q-2573
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2226 ← הוחלפה ב־q-2576
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2113 ← הוחלפה ב־q-2577
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2114 ← הוחלפה ב־q-2582
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2116 ← הוחלפה ב־q-2584
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2117 ← הוחלפה ב־q-2586
+  - סיבה: single-operation arithmetic (§51.2)
+- [ ] שאלה q-2120 ← הוחלפה ב־q-2588
+  - סיבה: single-operation arithmetic (§51.2)
 
 ## MALFORMED — פגום מבנית (אין חסר נראה לעין או חוסר התאמה לשאלה)
 

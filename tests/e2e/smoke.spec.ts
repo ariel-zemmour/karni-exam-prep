@@ -667,6 +667,62 @@ test('exam-a-1 arithmetic expressions render as isolated LTR blocks in written o
   expect(text360.indexOf(firstNumber)).toBeLessThan(text360.length);
 });
 
+test('exam-a-1 §51: 100 items, no level-1/single-op shown, taps store exactly (§51.4)', async ({
+  page,
+}) => {
+  await page.goto('/#/exams/exam-a-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  // Exactly 100 questions: the navigator reaches 100.
+  const has100 = await page.evaluate(() =>
+    [...document.querySelectorAll('.navigator button')].some(
+      (b) => b.textContent?.trim() === '100',
+    ),
+  );
+  expect(has100).toBe(true);
+
+  const gotoQuestion = async (n: string) => {
+    await page.evaluate((num) => {
+      const btn = [...document.querySelectorAll('.navigator button')].find(
+        (b) => b.textContent?.trim() === num,
+      );
+      (btn as HTMLButtonElement | undefined)?.click();
+    }, n);
+    await page.waitForTimeout(300);
+  };
+
+  // Positions 61–63: replacements are two-operation arithmetic, and
+  // none of the old easy stems is shown.
+  for (const n of ['61', '62', '63']) {
+    await gotoQuestion(n);
+    const card = page.locator('.question-card').first();
+    await expect(card).toBeVisible();
+    const stem = (await card.locator('.question-stem').innerText()).trim();
+    expect(stem).not.toContain('3 × 3 − 3');
+    expect(stem).not.toContain('1000 + 884');
+    const ops = stem.match(/[+×÷−]/g) ?? [];
+    // A non-arithmetic replacement (e.g. verbal) has no ops; arithmetic
+    // replacements must show at least two operations.
+    const isArithmetic = ops.length > 0;
+    if (isArithmetic) expect(ops.length).toBeGreaterThanOrEqual(2);
+  }
+
+  // §51.4: the stored record matches the tapped option exactly.
+  await gotoQuestion('61');
+  const card61 = page.locator('.question-card').first();
+  await card61.locator('.option-card').nth(1).click();
+  await expect(card61.locator('input[type=radio]:checked')).toHaveCount(1);
+  const stored = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.endsWith('quizzes'));
+    if (!key) return null;
+    const all = JSON.parse(localStorage.getItem(key) ?? '{}');
+    return all['exam-a-1']?.answers ?? null;
+  });
+  expect(stored).toBeTruthy();
+  const qid = await card61.locator('input[type=radio]').first().getAttribute('name');
+  expect(qid).toBeTruthy();
+  expect(stored![qid!]).toBe(1);
+});
+
 test('first visit: site tour panel shows on home, dismiss persists, settings replays it (§39)', async ({
   page,
 }) => {

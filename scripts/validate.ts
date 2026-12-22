@@ -27,7 +27,7 @@ import { levelForAverage, levelForScore } from '../src/config/difficulty';
 import { quizAverageScore, scoreQuestion } from '../src/lib/difficulty';
 import { containsDisallowedLatin } from '../src/lib/latinText';
 import { AGE_GROUPS, AGE_MAPPINGS } from '../src/config/ages';
-import { flaggedQuestionIds, removedEnglishQuestionIds } from '../src/data/content';
+import { flaggedQuestionIds, removedEnglishQuestionIds, section51HiddenItems } from '../src/data/content';
 import { buildTimeline } from '../src/lib/videoTimeline';
 
 const errors: string[] = [];
@@ -1447,6 +1447,66 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     : '';
   if (!queue48.includes('q-44') || !queue48.includes('q-45') || !queue48.includes('CONTRADICTORY (§48.1)')) {
     errors.push('§48: repair queue must list q-44/q-45 as CONTRADICTORY (§48.1)');
+  }
+}
+
+// --- §51 exam level repair: no below-level-2 or single-operation items in ages 12-14 exams ---
+{
+  const countOps51v = (stem: string): number => {
+    const expr = stem.match(/כמה זה (.+?)\?/)?.[1] ?? stem;
+    if (/[A-Za-z]\s*\+\s*[A-Za-z]\s*=/.test(expr)) return 2;
+    return (expr.match(/\+|−|-|×|÷|\*|\/|\^|%/g) ?? []).length;
+  };
+  const inScope51v = (quiz: (typeof quizzes)[number]): boolean =>
+    quiz.kind === 'exam' &&
+    (quiz.track === 'grades-7-9' || quiz.id.startsWith('exam-a-'));
+  for (const quiz of quizzes) {
+    if (!inScope51v(quiz)) continue;
+    const qs = quiz.questionIds
+      .map((id) => questionById.get(id))
+      .filter((q): q is NonNullable<typeof q> => Boolean(q));
+    for (const q of qs) {
+      if (q.difficulty < 2) {
+        errors.push(`§51: below-level-2 item shown in ${quiz.id} (${q.id}, difficulty ${q.difficulty})`);
+      }
+      if (q.topicId === 'arithmetic' && countOps51v(q.stem) < 2) {
+        errors.push(`§51: single-operation arithmetic in ${quiz.id} (${q.id}): ${q.stem.slice(0, 60)}`);
+      }
+      const outcome = auditQuestion(
+        q,
+        q.passageId ? passageByIdForAudit.get(q.passageId) : undefined,
+      );
+      if (
+        outcome.verdict !== 'VALID' ||
+        outcome.validIndices.length !== 1 ||
+        outcome.validIndices[0] !== q.correctIndex
+      ) {
+        errors.push(`§51: key mismatch in ${quiz.id} (${q.id}, verdict ${outcome.verdict})`);
+      }
+    }
+  }
+  const examA151 = quizzes.find((q) => q.id === 'exam-a-1');
+  if (!examA151 || examA151.questionIds.length !== 100) {
+    errors.push(
+      `§51: exam-a-1 must have exactly 100 items (has ${examA151?.questionIds.length ?? 'missing'})`,
+    );
+  } else if (examA151.questionIds.includes('q-61')) {
+    errors.push('§51: q-61 (level too low) must be hidden from exam-a-1');
+  }
+  if (!questionById.has('q-61')) {
+    errors.push('§51: q-61 must stay in the bank (hidden, never deleted)');
+  }
+  const queue51 = existsSync(join(process.cwd(), 'reports', 'repair-queue.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'repair-queue.md'), 'utf8')
+    : '';
+  for (const hidden of section51HiddenItems) {
+    if (!queue51.includes(hidden.oldQuestionId)) {
+      errors.push(`§51: hidden item ${hidden.oldQuestionId} is not listed in reports/repair-queue.md`);
+      break;
+    }
+  }
+  if (!queue51.includes('level too low for ages 12-14')) {
+    errors.push('§51: repair queue must carry the reason "level too low for ages 12-14"');
   }
 }
 

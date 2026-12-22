@@ -5,6 +5,7 @@ import {
   passageById,
   questions,
   removedEnglishQuestionIds,
+  section51HiddenItems,
 } from '../src/data/content';
 import { videoWorkedQuestions } from '../src/data/videos';
 import { auditQuestion } from '../src/lib/audit';
@@ -126,7 +127,16 @@ if (contradictory.length === 0) {
     );
   }
 }
-summary.push('');
+summary.push(
+  '',
+  '## §51.3 — חישוב מחדש של הפריטים המסומנים ב־exam-a-1 (שאלות 61–63 בצילום הבעלים)',
+  '',
+  '- שאלה 61: "כמה זה 3 − 3 × 3?" — הערך המחושב (arithmetic-expression): 3 − 9 = −6. האפשרויות שנרשמו (9, 6, 12, 7) אינן כוללות −6, ולכן הפריט כמנוסח סותר (CONTRADICTORY) ומוסתר. הערת בנק: הגזע השמור של q-61 הוא "כמה זה 3 × 3 − 3?" שערכו 6 — הביטוי השמור הוא מקור האמת (§50.3), אך q-61 מוסתרת בכל מקרה לפי §51.2 (רמה 1) והוחלפה.',
+  '- שאלה 62: "כמה זה 1000 + 884?" — הערך המחושב: 1884. האפשרויות (1894, 1885, 1884, 1883) כוללות את 1884 בדיוק פעם אחת; המפתח המקורי 1884 נכון. הפריט מוסתר לפי §51.2 (פעולה אחת, רמה 1) והוחלף.',
+  '- שאלה 63: "מהי התוצאה של 20 + 11?" — הערך המחושב: 31. האפשרויות (32, 30, 41, 31) כוללות את 31 בדיוק פעם אחת; המפתח המקורי 31 נכון. הפריט מוסתר לפי §51.2 (פעולה אחת) והוחלף.',
+  `- פריטי §51 שהוסתרו ממבחני גילאי 12–14 (נשמרים בבנק, מופיעים בתור התיקון): ${section51HiddenItems.length}.`,
+  '',
+);
 
 // Repair queue: CONTRADICTORY first (high priority), then MALFORMED (§34), then UNDERSPECIFIED.
 const queue: string[] = [
@@ -136,7 +146,7 @@ const queue: string[] = [
   'וממתינות לתיקון הכותב: חסר תקין, הוספת תנאי או שינוי ניסוח — ואז ביקורת חוזרת.',
   'מחיקה מותרת רק אם הבעלים מסמן שאלה כמוסרת כאן.',
   '',
-  `סיכום: ${contradictory.length} סותרות מהאודיט (עדיפות גבוהה) + 2 סותרות מאומתות לפי §48.1, ${malformed.length} פגומות מבנית (MALFORMED), ${underspecified.length} לא־מוגדרות במלואן, ${removedEnglishRows.length} הוסרו לפי כלל הבעלים (REMOVED-BY-OWNER-RULE, §41).`,
+  `סיכום: ${contradictory.length} סותרות מהאודיט (עדיפות גבוהה) + 2 סותרות מאומתות לפי §48.1, ${malformed.length} פגומות מבנית (MALFORMED), ${underspecified.length} לא־מוגדרות במלואן, ${removedEnglishRows.length} הוסרו לפי כלל הבעלים (REMOVED-BY-OWNER-RULE, §41), ${section51HiddenItems.length} הוסתרו לפי §51 (רמה נמוכה מדי לגילאי 12–14 או פעולה אחת).`,
   '',
   '## CONTRADICTORY — תיקון בדחיפות',
   '',
@@ -161,6 +171,19 @@ queue.push(
 queue.push(
   '- [ ] שאלה q-45 (arithmetic, arithmetic-expression)\n  - סיבה: CONTRADICTORY (§48.1): "כמה זה 7 − 7 × 7?" הערך הנכון הוא 7 − 49 = −42; אפשרות ב (42) היא טעות סימן והאפשרויות אינן כוללות −42. מוסתרת מ־exam-a-1, נשארת בבנק.',
 );
+// §51.2: items hidden from ages 12–14 exams for being below level 2 or
+// single-operation arithmetic. They stay in the source bank (§25) and
+// were replaced same-chapter at level 2–3, solver-checked.
+queue.push(
+  '',
+  `## §51 — רמה נמוכה מדי לגילאי 12–14 (${section51HiddenItems.length} פריטים; נשמרים בבנק, לא נמחקו)`,
+  '',
+);
+for (const hidden of section51HiddenItems) {
+  queue.push(
+    `- [ ] שאלה ${hidden.oldQuestionId} ← הוחלפה ב־${hidden.newQuestionId}\n  - סיבה: ${hidden.reason}`,
+  );
+}
 queue.push('', '## MALFORMED — פגום מבנית (אין חסר נראה לעין או חוסר התאמה לשאלה)', '');
 if (malformed.length === 0) {
   queue.push('אין שאלות פגומות מבנית.');

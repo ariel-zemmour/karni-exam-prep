@@ -122,6 +122,8 @@ export function buildContent(): {
   flaggedIds: Set<string>;
   difficultySwaps: DifficultySwap[];
   removedEnglishIds: Set<string>;
+  /** §51: items hidden from ages 12–14 exams (kept in bank), with reason. */
+  section51Hidden: { oldQuestionId: string; newQuestionId: string; reason: string }[];
 } {
   const rng = makeRng('karni-content-v1');
   const passages: Passage[] = [];
@@ -637,6 +639,7 @@ export function buildContent(): {
   // review sheet's label is then computed from its average score.
   const difficultySwaps: DifficultySwap[] = [];
   const difficultySwaps48: { oldQuestionId: string; newQuestionId: string }[] = [];
+  const section51Hidden: { oldQuestionId: string; newQuestionId: string; reason: string }[] = [];
   {
     const passageMap36 = new Map(passages.map((p) => [p.id, p]));
     const byId36 = new Map(questions.map((q) => [q.id, q]));
@@ -674,13 +677,91 @@ export function buildContent(): {
       for (const quiz of quizzes) {
         if (!inScope48(quiz)) continue;
         const replacements = new Map<string, string>();
+        // ---- §51: passage groups whose items are all below level 2 are
+        // replaced whole by generated level-2 passages (same chapter,
+        // same size), solver-checked with their passage. The hidden
+        // originals stay in the bank (§25) and are listed in the repair
+        // queue (scripts/auditAnswers.ts).
+        if (quiz.groups) {
+          const newGroups: NonNullable<Quiz['groups']> = [];
+          for (const group of quiz.groups) {
+            const groupQuestions = group.questionIds
+              .map((id) => byId36.get(id))
+              .filter((q): q is NonNullable<typeof q> => Boolean(q));
+            const needsGroupRepair51 =
+              Boolean(group.passageId) &&
+              groupQuestions.length > 0 &&
+              groupQuestions.every((q) => q.difficulty < 2);
+            if (!needsGroupRepair51) {
+              newGroups.push(group);
+              continue;
+            }
+            const size = group.questionIds.length;
+            const segments: Segment[] = [];
+            let collected = 0;
+            for (let attempt = 0; collected < size && attempt < 40; attempt += 1) {
+              let seg: Segment;
+              try {
+                seg = addGeneratedPassage(2, quiz.track);
+              } catch {
+                continue;
+              }
+              const segPassage = passages.find((p) => p.id === seg.passageId);
+              if (!segPassage) continue;
+              passageMap36.set(segPassage.id, segPassage);
+              const allValid = seg.questions.every(
+                (q) => auditQuestion(q, segPassage).verdict === 'VALID',
+              );
+              if (!allValid) continue;
+              segments.push(seg);
+              collected += seg.questions.length;
+            }
+            if (collected < size) {
+              throw new Error(
+                `§51: could not generate level-2 reading replacements for group in ${quiz.id} (needed ${size}, got ${collected})`,
+              );
+            }
+            let position = 0;
+            for (const seg of segments) {
+              if (position >= size) break;
+              const take = Math.min(seg.questions.length, size - position);
+              const segQuestions = seg.questions.slice(0, take);
+              for (const q of segQuestions) {
+                scoreOf(q);
+                const oldId = group.questionIds[position];
+                replacements.set(oldId, q.id);
+                section51Hidden.push({
+                  oldQuestionId: oldId,
+                  newQuestionId: q.id,
+                  reason: 'level too low for ages 12-14 (§51.2)',
+                });
+                position += 1;
+              }
+              newGroups.push({
+                passageId: seg.passageId,
+                topicId: 'reading',
+                title: passages.find((p) => p.id === seg.passageId)?.title,
+                questionIds: segQuestions.map((q) => q.id),
+              });
+            }
+          }
+          quiz.groups = newGroups;
+        }
         quiz.questionIds = quiz.questionIds.map((qid) => {
+          const groupMapped51 = replacements.get(qid);
+          if (groupMapped51) return groupMapped51;
           const old = byId36.get(qid);
           if (!old) return qid;
           const isArith = old.topicId === 'arithmetic';
           const isFlagged48 = ['q-44', 'q-45'].includes(old.id);
+          const singleOp51 = isArith && countOps48(old.stem) < 2;
+          // §51: below authored level 2 (non-passage items; passage
+          // groups were replaced whole above) or single-operation
+          // arithmetic. Passage-bound leftovers cannot be replaced
+          // singly and stay flagged by the §51 validator.
+          const tooEasy51 = !old.passageId && old.difficulty < 2;
           const needsArithRepair =
-            isFlagged48 || (isArith && countOps48(old.stem) < 2);
+            isFlagged48 || singleOp51 || tooEasy51;
           if (!needsArithRepair) return qid;
           let replacement: Question | null = null;
           for (let attempt = 0; attempt < 200 && !replacement; attempt += 1) {
@@ -711,14 +792,27 @@ export function buildContent(): {
             byId36.set(candidate.id, candidate);
             scoreOf(candidate);
             if (!validWithKey48(candidate)) continue;
+            if (candidate.difficulty < 2) continue;
             if (candidate.topicId === 'arithmetic' && countOps48(candidate.stem) < 2) continue;
             replacement = candidate;
           }
           if (!replacement) {
-            throw new Error(`§48: could not find a level≥2 replacement for ${qid} in ${quiz.id}`);
+            throw new Error(`§48/§51: could not find a level≥2 replacement for ${qid} in ${quiz.id}`);
           }
           replacements.set(qid, replacement.id);
           difficultySwaps48.push({ oldQuestionId: qid, newQuestionId: replacement.id });
+          if (singleOp51 || tooEasy51) {
+            section51Hidden.push({
+              oldQuestionId: qid,
+              newQuestionId: replacement.id,
+              reason:
+                qid === 'q-61'
+                  ? 'level too low for ages 12-14 (§51.2); CONTRADICTORY as worded in §51.3 screenshot: "3 − 3 × 3" = −6 is not among the options (9, 6, 12, 7)'
+                  : singleOp51
+                    ? 'single-operation arithmetic (§51.2)'
+                    : 'level too low for ages 12-14 (§51.2)',
+            });
+          }
           return replacement.id;
         });
         if (quiz.groups) {
@@ -786,13 +880,15 @@ export function buildContent(): {
     for (const swap of difficultySwaps) referenced.add(swap.oldQuestionId);
     // §48 hidden originals (incl. exam-a-1 q-44/q-45) stay by design.
     for (const swap48 of difficultySwaps48) referenced.add(swap48.oldQuestionId);
+    // §51 hidden originals stay in the bank too (§51.2: hide, never delete).
+    for (const hidden51 of section51Hidden) referenced.add(hidden51.oldQuestionId);
     const kept = questions.filter((q) => referenced.has(q.id));
     if (kept.length !== questions.length) {
       questions.splice(0, questions.length, ...kept);
     }
   }
 
-  return { passages, questions, quizzes, flaggedIds, difficultySwaps, removedEnglishIds };
+  return { passages, questions, quizzes, flaggedIds, difficultySwaps, removedEnglishIds, section51Hidden };
 }
 
 const bundle = buildContent();
@@ -806,6 +902,8 @@ export const flaggedQuestionIds: Set<string> = bundle.flaggedIds;
 export const difficultySwaps: DifficultySwap[] = bundle.difficultySwaps;
 /** §41 English items removed by owner rule (kept in bank, hidden everywhere). */
 export const removedEnglishQuestionIds: Set<string> = bundle.removedEnglishIds;
+/** §51 items hidden from ages 12–14 exams for level/single-operation reasons (kept in bank). */
+export const section51HiddenItems = bundle.section51Hidden;
 
 export const passageById = new Map(passages.map((p) => [p.id, p]));
 export const questionById = new Map(questions.map((q) => [q.id, q]));

@@ -525,6 +525,24 @@ Run `npm run validate` after any content change.
     The key therefore stays solver-confirmed (ג, never ב); the
     stem's rule statement was removed (§38.2/38.4 validator rules
     are enforced against the solver's unique answer).
+  - §51 level repair: "difficulty below level 2" is applied to the
+    authored level field (`question.difficulty < 2`), the same field
+    the §48 repair already used for its replacements. The measured
+    §36 score bands label whole sheets by their average (§36.3);
+    individual reading items structurally score 2–3 under the current
+    weights, so a literal per-item score-band reading would hide 70
+    of exam-a-1's 100 items (including the whole reading chapter)
+    with no possible level-2 reading replacement. Conservative
+    choice: hide authored-level-1 items (whole passage groups are
+    replaced by generated level-2 passages of the same size) and
+    every single-operation arithmetic item in ages 12–14 exams;
+    hidden items stay in the bank and are listed in
+    `reports/repair-queue.md` (`section51HiddenItems`). The §51.3
+    screenshot stems ("3 − 3 × 3", "1000 + 884", "20 + 11") are not
+    in the current bank verbatim (q-61's stored stem is
+    "3 × 3 − 3"); §51.3 verdicts are recorded in
+    `reports/answer-audit.md` and covered by unit tests, and q-61 is
+    hidden and replaced under §51.2.
 
 ## Sources
 

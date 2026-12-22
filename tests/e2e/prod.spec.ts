@@ -229,6 +229,41 @@ test('prod §50: exam-a-1 expressions render as isolated LTR blocks', async ({ p
   expect(blockText.length).toBeGreaterThan(0);
 });
 
+test('prod §51: exam-a-1 has 100 items and Q61 is a level-2+ replacement', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/exams/exam-a-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  const has100 = await page.evaluate(() =>
+    [...document.querySelectorAll('.navigator button')].some(
+      (b) => b.textContent?.trim() === '100',
+    ),
+  );
+  expect(has100).toBe(true);
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.navigator button')].find(
+      (b) => b.textContent?.trim() === '61',
+    );
+    (btn as HTMLButtonElement | undefined)?.click();
+  });
+  await page.waitForTimeout(300);
+  const stem = (
+    await page.locator('.question-card').first().locator('.question-stem').innerText()
+  ).trim();
+  expect(stem).not.toContain('3 × 3 − 3');
+  // A tap is stored as that tap (§51.4).
+  await page.locator('.question-card').first().locator('.option-card').nth(1).click();
+  await expect(
+    page.locator('.question-card').first().locator('input[type=radio]:checked'),
+  ).toHaveCount(1);
+  const stored = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.endsWith('quizzes'));
+    if (!key) return null;
+    const all = JSON.parse(localStorage.getItem(key) ?? '{}');
+    return Object.values(all['exam-a-1']?.answers ?? {});
+  });
+  expect(stored).toContain(1);
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
