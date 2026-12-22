@@ -97,22 +97,37 @@ export default function MathText({
   if (runs.length === 1 && !runs[0].math) return text;
   const isExpression = (t: string) =>
     /[+\-−×÷=]/.test(t) && (/=/.test(t) || /□/.test(t) || /[+\-−×÷]/.test(t));
-  return (
-    <>
-      {runs.map((run, i) => {
-        if (!run.math) return <span key={i}>{run.text}</span>;
-        return block && isExpression(run.text) ? (
-          <span key={i} className="math-block">
-            <bdi dir="ltr" className="math-run">
-              {run.text}
-            </bdi>
-          </span>
-        ) : (
-          <bdi key={i} dir="ltr" className="math-run">
+  const out: ReactNode[] = [];
+  for (let i = 0; i < runs.length; i += 1) {
+    const run = runs[i];
+    if (!run.math) {
+      out.push(<span key={i}>{run.text}</span>);
+      continue;
+    }
+    if (block && isExpression(run.text)) {
+      // A trailing '?' belongs to this expression, not to a new line
+      // below the block.
+      const next = runs[i + 1];
+      const tail =
+        next && !next.math && /^[\s?]*$/.test(next.text) && next.text.includes('?')
+          ? next.text.replace(/\s+/g, '')
+          : '';
+      if (tail) i += 1;
+      out.push(
+        <span key={i} className="math-block">
+          <bdi dir="ltr" className="math-run">
             {run.text}
+            {tail}
           </bdi>
-        );
-      })}
-    </>
-  );
+        </span>,
+      );
+    } else {
+      out.push(
+        <bdi key={i} dir="ltr" className="math-run">
+          {run.text}
+        </bdi>,
+      );
+    }
+  }
+  return <>{out}</>;
 }

@@ -61,6 +61,8 @@ describe('§50 stored-expression keys', () => {
     expect(text.indexOf('25')).toBeGreaterThanOrEqual(0);
     expect(text.indexOf('25')).toBeLessThan(text.indexOf('−'));
     expect(text.indexOf('−')).toBeLessThan(text.indexOf('154'));
+    // The question mark stays with the expression, not on its own line.
+    expect(text).toContain('154?');
   });
 
   it('"□ + 127 = 198" has the unique solution 71, the only correct option', () => {
