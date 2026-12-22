@@ -574,6 +574,47 @@ test('exam-a-1: §48.1 questions hidden, arithmetic items have at least two oper
   expect(checked).toBeGreaterThan(0);
 });
 
+test('scratch area never covers questions (1280px column, 360px below) and never changes selection (§49)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/#/exams/exam-a-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.getByRole('button', { name: /מחשבון ומקום לחישובים/ }).click();
+  const pad = page.locator('.scratch-pad');
+  await expect(pad).toBeVisible();
+  const overlaps = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  const padBox = (await pad.boundingBox())!;
+  const stemBox = (await page.locator('.question-card').first().locator('.question-stem').boundingBox())!;
+  const optionsBox = (await page.locator('.question-card').first().locator('.options').boundingBox())!;
+  expect(overlaps(padBox, stemBox)).toBe(false);
+  expect(overlaps(padBox, optionsBox)).toBe(false);
+
+  // Draw a stroke: no option becomes selected.
+  const canvasBox = (await page.locator('.scratch-canvas').boundingBox())!;
+  await page.mouse.move(canvasBox.x + 20, canvasBox.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(canvasBox.x + 140, canvasBox.y + 90, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator('input[type=radio]:checked')).toHaveCount(0);
+  await expect(page.locator('.scratch-canvas')).toHaveAttribute('data-has-ink', 'true');
+
+  // Tap option ב of question 1: only it is selected, stroke still there.
+  await page.locator('.question-card').nth(0).locator('.option-card').nth(1).click();
+  await expect(page.locator('.question-card').nth(0).locator('input[type=radio]:checked')).toHaveCount(1);
+  await expect(page.locator('.scratch-canvas')).toHaveAttribute('data-has-ink', 'true');
+
+  // Phone width: panel below the options, no overlap.
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.reload();
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.getByRole('button', { name: /מחשבון ומקום לחישובים/ }).click();
+  const padBox360 = (await page.locator('.scratch-pad').boundingBox())!;
+  const optionsBox360 = (await page.locator('.question-card').first().locator('.options').boundingBox())!;
+  expect(padBox360.y).toBeGreaterThanOrEqual(optionsBox360.y + optionsBox360.height - 1);
+});
+
 test('first visit: site tour panel shows on home, dismiss persists, settings replays it (§39)', async ({
   page,
 }) => {

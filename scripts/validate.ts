@@ -1279,6 +1279,29 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §49 scratch area never covers questions/options; selection only from option taps ---
+{
+  const css49 = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');
+  const scratchCss49 = css49.slice(css49.indexOf('.scratch-pad'), css49.indexOf('.exam-paused-mascot'));
+  if (/position:\s*(sticky|absolute|fixed)/.test(scratchCss49)) {
+    errors.push('§49: scratch area must not use sticky/absolute/fixed positioning over questions');
+  }
+  if (!css49.includes('.exam-layout-with-scratch') || !css49.includes('grid-template-columns: minmax(0, 1fr) 340px')) {
+    errors.push('§49: wide screens must give the scratch area its own column');
+  }
+  const player49 = readFileSync(join(process.cwd(), 'src', 'pages', 'QuizPlayerPage.tsx'), 'utf8');
+  if (!player49.includes('exam-layout-with-scratch') || !player49.includes('exam-scratch-column')) {
+    errors.push('§49: exam layout must place the scratch panel in its own column');
+  }
+  const pad49 = readFileSync(join(process.cwd(), 'src', 'components', 'ScratchPad.tsx'), 'utf8');
+  if (/selectAnswer|setAnswers|onSelect/.test(pad49)) {
+    errors.push('§49: scratch area must never set the selected answer');
+  }
+  if (!existsSync(join(process.cwd(), 'reports', 'bugs.md'))) {
+    errors.push('§49: reports/bugs.md with the question-42 cause is missing');
+  }
+}
+
 // --- §47 exam scratch area: exams only, memory-only, no calculator ---
 {
   const scratchText47 = readFileSync(join(process.cwd(), 'src', 'components', 'ScratchPad.tsx'), 'utf8');

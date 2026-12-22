@@ -563,9 +563,27 @@ select {
   margin-bottom: 18px;
 }
 
-/* §47 scratch area: beside the questions on wide screens, below on phones. */
+/* §47/§49 scratch area: its own column beside the questions on wide
+   screens (never covering them), a panel below the options on phones.
+   Static positioning only — no absolute/fixed overlap, no sticky. */
+.exam-layout-with-scratch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 18px;
+  align-items: start;
+}
+
+.exam-questions-column {
+  min-width: 0;
+}
+
+.exam-scratch-column {
+  min-width: 0;
+}
+
 .scratch-pad {
   margin-bottom: 18px;
+  position: static;
 }
 
 .scratch-head {
@@ -608,10 +626,12 @@ select {
   margin-top: 10px;
 }
 
-@media (min-width: 901px) {
-  .scratch-pad {
-    position: sticky;
-    top: 76px;
+@media (max-width: 900px) {
+  .exam-layout-with-scratch {
+    display: block;
+  }
+  .exam-scratch-column {
+    margin-top: 4px;
   }
 }
 

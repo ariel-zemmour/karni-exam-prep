@@ -492,18 +492,11 @@ export default function QuizPlayerPage() {
         </section>
       ) : null}
 
-      {/* §47: scratch area beside the questions on wide screens,
-          below them on phones; hidden while paused (with the
-          questions) and after the check. Exams only. */}
-      {isExam && !checked && !paused && scratchOpen ? (
-        <ScratchPad
-          clearSignal={scratchClearSignal}
-          onClose={() => setScratchOpen(false)}
-          state={scratchState}
-          onStateChange={setScratchState}
-        />
-      ) : null}
-
+      {/* §47/§49: scratch area in its OWN column beside the questions
+          on wide screens (never covering them), and below the options
+          on phones; hidden while paused and after the check. */}
+      <div className={isExam && scratchOpen && !checked && !paused ? 'exam-layout-with-scratch' : undefined}>
+        <div className="exam-questions-column">
       {!paused && visibleItems.map((item, idx) => {
         const showPassage =
           item.passage &&
@@ -530,6 +523,18 @@ export default function QuizPlayerPage() {
           </div>
         );
       })}
+        </div>
+        {isExam && !checked && !paused && scratchOpen ? (
+          <aside className="exam-scratch-column">
+            <ScratchPad
+              clearSignal={scratchClearSignal}
+              onClose={() => setScratchOpen(false)}
+              state={scratchState}
+              onStateChange={setScratchState}
+            />
+          </aside>
+        ) : null}
+      </div>
 
       {isExam && !checked && !paused ? (
         <section className="card">

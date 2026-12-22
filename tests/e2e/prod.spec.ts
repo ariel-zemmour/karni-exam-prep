@@ -186,6 +186,31 @@ test('prod §48: exam-a-1 hides Q44/Q45 stems and arithmetic is two-operation', 
   expect(checked).toBeGreaterThan(0);
 });
 
+test('prod §49: scratch area does not cover options and drawing never selects', async ({
+  page,
+}) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('https://karni5.vercel.app/#/exams/exam-a-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.getByRole('button', { name: /מחשבון ומקום לחישובים/ }).click();
+  const overlaps = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  const padBox = (await page.locator('.scratch-pad').boundingBox())!;
+  const optionsBox = (await page.locator('.question-card').first().locator('.options').boundingBox())!;
+  expect(overlaps(padBox, optionsBox)).toBe(false);
+  const canvasBox = (await page.locator('.scratch-canvas').boundingBox())!;
+  await page.mouse.move(canvasBox.x + 20, canvasBox.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(canvasBox.x + 140, canvasBox.y + 90, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.locator('input[type=radio]:checked')).toHaveCount(0);
+  await page.locator('.question-card').nth(0).locator('.option-card').nth(1).click();
+  await expect(page.locator('.question-card').nth(0).locator('input[type=radio]:checked')).toHaveCount(1);
+  await page.getByRole('button', { name: /סגור/ }).click();
+  await expect(page.locator('.scratch-pad')).toHaveCount(0);
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
