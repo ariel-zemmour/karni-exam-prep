@@ -39,7 +39,7 @@ export default function QuestionCard({
       </legend>
 
       <p className="question-stem">
-        <MathText text={question.stem} />
+        <MathText text={question.stem} block />
       </p>
 
       {question.figure ? (

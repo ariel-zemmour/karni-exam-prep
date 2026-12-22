@@ -211,6 +211,24 @@ test('prod §49: scratch area does not cover options and drawing never selects',
   await expect(page.locator('.scratch-pad')).toHaveCount(0);
 });
 
+test('prod §50: exam-a-1 expressions render as isolated LTR blocks', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/exams/exam-a-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.navigator button')].find(
+      (b) => b.textContent?.trim() === '41',
+    );
+    (btn as HTMLButtonElement | undefined)?.click();
+  });
+  await page.waitForTimeout(300);
+  await expect(page.locator('.math-block').first()).toBeVisible();
+  const dir = await page.locator('.math-block bdi').first().getAttribute('dir');
+  expect(dir).toBe('ltr');
+  const blockText = (await page.locator('.math-block').first().innerText()).trim();
+  expect(blockText.length).toBeGreaterThan(0);
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

@@ -8,8 +8,8 @@ import type { ReactNode } from 'react';
  * variable and only formula characters (digits, Latin single letters,
  * operators, parentheses, %, fractions, separators, spaces).
  */
-const FORMULA_CHAR = /[\dA-Za-z+\-−×÷*/%=().,:\s]/;
-const HAS_FORMULA_MARK = /[\dA-Za-z]/;
+const FORMULA_CHAR = /[\dA-Za-z+\-−×÷*/%=().,:\s□]/;
+const HAS_FORMULA_MARK = /[\dA-Za-z□]/;
 
 export function splitMathRuns(text: string): { text: string; math: boolean }[] {
   const parts: { text: string; math: boolean }[] = [];
@@ -79,21 +79,40 @@ export function splitMathRuns(text: string): { text: string; math: boolean }[] {
   return merged;
 }
 
-/** Render Hebrew text with every math run wrapped in an LTR inline span. */
-export default function MathText({ text }: { text: string }): ReactNode {
+/**
+ * Render Hebrew text with every math run isolated LTR (the <bdi>
+ * element plus dir=ltr isolates it, so the run keeps its written
+ * order in every browser). With `block`, a full arithmetic expression
+ * (operator + equals/placeholder present) is additionally placed on
+ * its own line below the Hebrew sentence (§50.2).
+ */
+export default function MathText({
+  text,
+  block = false,
+}: {
+  text: string;
+  block?: boolean;
+}): ReactNode {
   const runs = splitMathRuns(text);
   if (runs.length === 1 && !runs[0].math) return text;
+  const isExpression = (t: string) =>
+    /[+\-−×÷=]/.test(t) && (/=/.test(t) || /□/.test(t) || /[+\-−×÷]/.test(t));
   return (
     <>
-      {runs.map((run, i) =>
-        run.math ? (
+      {runs.map((run, i) => {
+        if (!run.math) return <span key={i}>{run.text}</span>;
+        return block && isExpression(run.text) ? (
+          <span key={i} className="math-block">
+            <bdi dir="ltr" className="math-run">
+              {run.text}
+            </bdi>
+          </span>
+        ) : (
           <bdi key={i} dir="ltr" className="math-run">
             {run.text}
           </bdi>
-        ) : (
-          <span key={i}>{run.text}</span>
-        ),
-      )}
+        );
+      })}
     </>
   );
 }

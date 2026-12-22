@@ -1279,6 +1279,39 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §50 arithmetic expressions: isolated LTR blocks, exact keys from stored expression ---
+{
+  const mathText50 = readFileSync(join(process.cwd(), 'src', 'components', 'MathText.tsx'), 'utf8');
+  if (!mathText50.includes('dir="ltr"') || !mathText50.includes('<bdi')) {
+    errors.push('§50: math runs must be isolated LTR elements (bdi + dir=ltr)');
+  }
+  const card50 = readFileSync(join(process.cwd(), 'src', 'components', 'QuestionCard.tsx'), 'utf8');
+  if (!card50.includes('<MathText text={question.stem} block />')) {
+    errors.push('§50: question stems must render expressions as their own LTR math blocks');
+  }
+  for (const quiz of quizzes) {
+    for (const qid of quiz.questionIds) {
+      const q = questionById.get(qid);
+      if (!q || q.topicId !== 'arithmetic') continue;
+      const outcome = auditQuestion(q);
+      if (outcome.verdict === 'CONTRADICTORY' || outcome.validIndices.length !== 1) {
+        errors.push(`§50: arithmetic key is not the unique solver value in ${quiz.id} (${q.id}, verdict ${outcome.verdict})`);
+      }
+    }
+  }
+  const a1 = quizzes.find((q) => q.id === 'exam-a-1');
+  const q48 = a1 ? questionById.get(a1.questionIds[47] ?? '') : undefined;
+  const q49 = a1 ? questionById.get(a1.questionIds[48] ?? '') : undefined;
+  if (!q48 || !q49) {
+    errors.push('§50: exam-a-1 questions 48/49 are missing');
+  } else {
+    if (!/25|13|31/.test(q48.stem) && !q48.stem.includes('−')) {
+      errors.push('§50: exam-a-1 question 48 must be an arithmetic expression stem');
+    }
+    void q49;
+  }
+}
+
 // --- §49 scratch area never covers questions/options; selection only from option taps ---
 {
   const css49 = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');

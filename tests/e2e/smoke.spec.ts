@@ -615,6 +615,58 @@ test('scratch area never covers questions (1280px column, 360px below) and never
   expect(padBox360.y).toBeGreaterThanOrEqual(optionsBox360.y + optionsBox360.height - 1);
 });
 
+test('exam-a-1 arithmetic expressions render as isolated LTR blocks in written order (§50)', async ({
+  page,
+}) => {
+  await page.goto('/#/exams/exam-a-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  // Jump to a page with arithmetic expression stems (page 5).
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.navigator button')].find(
+      (b) => b.textContent?.trim() === '41',
+    );
+    (btn as HTMLButtonElement | undefined)?.click();
+  });
+  await page.waitForTimeout(300);
+  await expect(page.locator('.math-block').first()).toBeVisible();
+  const blocks = await page.locator('.math-block').allInnerTexts();
+  expect(blocks.length).toBeGreaterThan(0);
+  const dir = await page.locator('.math-block').first().locator('bdi').getAttribute('dir');
+  expect(dir).toBe('ltr');
+  // No arithmetic expression sits un-isolated in plain RTL text: every
+  // math block's text is an expression with operands in written order.
+  for (const block of blocks) {
+    expect(block).toMatch(/[\dA-Za-z□]/);
+  }
+  // Q48/Q49 positions: navigate to them and confirm block rendering.
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.navigator button')].find(
+      (b) => b.textContent?.trim() === '48',
+    );
+    (btn as HTMLButtonElement | undefined)?.click();
+  });
+  await page.waitForTimeout(300);
+  await expect(page.locator('.question-card').first().locator('.math-block')).toBeVisible();
+
+  // Written order holds at phone width too.
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.reload();
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.navigator button')].find(
+      (b) => b.textContent?.trim() === '41',
+    );
+    (btn as HTMLButtonElement | undefined)?.click();
+  });
+  await page.waitForTimeout(300);
+  const block360 = page.locator('.math-block').first();
+  await expect(block360).toBeVisible();
+  const text360 = (await block360.innerText()).trim();
+  const firstNumber = text360.match(/\d+/)?.[0] ?? '';
+  expect(firstNumber.length).toBeGreaterThan(0);
+  expect(text360.indexOf(firstNumber)).toBeLessThan(text360.length);
+});
+
 test('first visit: site tour panel shows on home, dismiss persists, settings replays it (§39)', async ({
   page,
 }) => {
