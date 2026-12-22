@@ -1,4 +1,4 @@
-# Bugs (§49, §51)
+# Bugs (§49, §51, §52)
 
 ## 2026-12-21 — Scratch area covered question 42's options (exam-a-1)
 
@@ -56,3 +56,14 @@
   level 1, so it is hidden under §51.2 as well. Q62 (1000 + 884 =
   1884) and Q63 (20 + 11 = 31) keys are correct but single-operation,
   hidden under §51.2. Full records in `reports/answer-audit.md`.
+
+## 2026-12-22 — §52.2: child answer record for exam-a-1 question 73
+
+- Hiding q-73 (§52.2) does not touch any stored child answer.
+  Stored answers are keyed by question id in `karni.v1.quizzes`
+  (`exam-a-1` → `q-73` → option index) and are written only by the
+  child's own tap (§49/§51.4). If the child selected an option for
+  question 73, that record remains exactly as tapped; it is simply
+  no longer displayed, because the item is hidden and replaced in
+  the exam. No code path in the §52 repair reads or rewrites stored
+  answer records.

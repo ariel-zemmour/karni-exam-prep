@@ -20,7 +20,11 @@ import {
   generateSentence,
   generateSentenceExtra,
 } from '../lib/textGenerators';
-import { auditQuestion } from '../lib/audit';
+import {
+  auditQuestion,
+  isMalformedPlaceholderEquation,
+  placeholderReadingMatchesOption,
+} from '../lib/audit';
 import { levelForAverage } from '../config/difficulty';
 import { scoreQuestion } from '../lib/difficulty';
 import type { DifficultySwap } from '../lib/difficulty';
@@ -753,15 +757,24 @@ export function buildContent(): {
           const old = byId36.get(qid);
           if (!old) return qid;
           const isArith = old.topicId === 'arithmetic';
-          const isFlagged48 = ['q-44', 'q-45'].includes(old.id);
+          // §52.2: q-73 of exam-a-1 as worded in the owner screenshot
+          // ("× 9 □ + 49 = 13", options 8/4/14/5) matches neither
+          // reading (□ = −4 / □ = 62/9) → hidden and replaced; the
+          // bank's stored stem is kept in source (§48.1 precedent).
+          const isFlagged48 = ['q-44', 'q-45', 'q-73'].includes(old.id);
           const singleOp51 = isArith && countOps48(old.stem) < 2;
+          // §52.3 scan: malformed placeholder equations whose readings
+          // match no option are hidden in every ages 12–14 exam.
+          const malformed52 =
+            isMalformedPlaceholderEquation(old.stem) &&
+            !placeholderReadingMatchesOption(old);
           // §51: below authored level 2 (non-passage items; passage
           // groups were replaced whole above) or single-operation
           // arithmetic. Passage-bound leftovers cannot be replaced
           // singly and stay flagged by the §51 validator.
           const tooEasy51 = !old.passageId && old.difficulty < 2;
           const needsArithRepair =
-            isFlagged48 || singleOp51 || tooEasy51;
+            isFlagged48 || singleOp51 || tooEasy51 || malformed52;
           if (!needsArithRepair) return qid;
           let replacement: Question | null = null;
           for (let attempt = 0; attempt < 200 && !replacement; attempt += 1) {

@@ -13,7 +13,7 @@ import {
   memoryPairCount,
 } from '../src/games/questions';
 import { ANTONYM_PAIRS, SYNONYM_PAIRS } from '../src/lib/generators';
-import { auditQuestion } from '../src/lib/audit';
+import { auditQuestion, isMalformedPlaceholderEquation } from '../src/lib/audit';
 import { solveFigural } from '../src/lib/solvers';
 import type { VideoScene } from '../src/data/videos';
 import { he, heBase, LANGUAGES } from '../src/i18n/he';
@@ -1507,6 +1507,52 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
   if (!queue51.includes('level too low for ages 12-14')) {
     errors.push('§51: repair queue must carry the reason "level too low for ages 12-14"');
+  }
+}
+
+// --- §52 malformed placeholder equations: hidden, parseable placeholders only ---
+{
+  for (const quiz of quizzes) {
+    const qs = quiz.questionIds
+      .map((id) => questionById.get(id))
+      .filter((q): q is NonNullable<typeof q> => Boolean(q));
+    for (const q of qs) {
+      if (isMalformedPlaceholderEquation(q.stem)) {
+        errors.push(`§52: malformed placeholder equation shown in ${quiz.id} (${q.id}): ${q.stem.slice(0, 60)}`);
+      }
+      // §52.4: a shown placeholder equation must parse under the stated
+      // reading with exactly one matching option (the stored key).
+      if (quiz.kind === 'exam' && q.stem.includes('□') && q.stem.includes('=')) {
+        const outcome = auditQuestion(
+          q,
+          q.passageId ? passageByIdForAudit.get(q.passageId) : undefined,
+        );
+        if (
+          outcome.verdict !== 'VALID' ||
+          outcome.validIndices.length !== 1 ||
+          outcome.validIndices[0] !== q.correctIndex
+        ) {
+          errors.push(`§52: placeholder equation key mismatch in ${quiz.id} (${q.id}, verdict ${outcome.verdict})`);
+        }
+      }
+    }
+  }
+  const examA152 = quizzes.find((q) => q.id === 'exam-a-1');
+  if (!examA152 || examA152.questionIds.length !== 100) {
+    errors.push(
+      `§52: exam-a-1 must keep exactly 100 items after the Q73 repair (has ${examA152?.questionIds.length ?? 'missing'})`,
+    );
+  } else if (examA152.questionIds.includes('q-73')) {
+    errors.push('§52: q-73 must be hidden from exam-a-1');
+  }
+  if (!questionById.has('q-73')) {
+    errors.push('§52: q-73 must stay in the bank (hidden, never deleted)');
+  }
+  const queue52 = existsSync(join(process.cwd(), 'reports', 'repair-queue.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'repair-queue.md'), 'utf8')
+    : '';
+  if (!queue52.includes('q-73') || !queue52.includes('MALFORMED (§52)')) {
+    errors.push('§52: repair queue must list q-73 as MALFORMED (§52) with both readings');
   }
 }
 

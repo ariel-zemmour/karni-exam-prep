@@ -264,6 +264,31 @@ test('prod §51: exam-a-1 has 100 items and Q61 is a level-2+ replacement', asyn
   expect(stored).toContain(1);
 });
 
+test('prod §52: exam-a-1 Q73 malformed equation is hidden, exam keeps 100', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/exams/exam-a-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  const has100 = await page.evaluate(() =>
+    [...document.querySelectorAll('.navigator button')].some(
+      (b) => b.textContent?.trim() === '100',
+    ),
+  );
+  expect(has100).toBe(true);
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.navigator button')].find(
+      (b) => b.textContent?.trim() === '73',
+    );
+    (btn as HTMLButtonElement | undefined)?.click();
+  });
+  await page.waitForTimeout(300);
+  const stem = (
+    await page.locator('.question-card').first().locator('.question-stem').innerText()
+  ).trim();
+  expect(stem).not.toContain('× 9 □');
+  expect(stem).not.toContain('9 × □ + 13 = 49');
+  expect(stem).not.toMatch(/\?\s*[×÷+−]\s*\d+\s*□/);
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

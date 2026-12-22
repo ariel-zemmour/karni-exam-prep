@@ -135,6 +135,7 @@ summary.push(
   '- שאלה 62: "כמה זה 1000 + 884?" — הערך המחושב: 1884. האפשרויות (1894, 1885, 1884, 1883) כוללות את 1884 בדיוק פעם אחת; המפתח המקורי 1884 נכון. הפריט מוסתר לפי §51.2 (פעולה אחת, רמה 1) והוחלף.',
   '- שאלה 63: "מהי התוצאה של 20 + 11?" — הערך המחושב: 31. האפשרויות (32, 30, 41, 31) כוללות את 31 בדיוק פעם אחת; המפתח המקורי 31 נכון. הפריט מוסתר לפי §51.2 (פעולה אחת) והוחלף.',
   `- פריטי §51 שהוסתרו ממבחני גילאי 12–14 (נשמרים בבנק, מופיעים בתור התיקון): ${section51HiddenItems.length}.`,
+  '- שאלה 73 של exam-a-1 (§52): כמנוסחת בצילום ("× 9 □ + 49 = 13", אפשרויות 8, 4, 14, 5) אין פתרון מתאים: קריאה □ × 9 + 49 = 13 נותנת □ = −4, וקריאה □ × 9 = 13 + 49 נותנת □ = 62/9 — אף אחת אינה בין האפשרויות. MALFORMED + CONTRADICTORY כמנוסח; מוסתר והוחלף, נשמר בבנק ורשום בתור התיקון (§52).',
   '',
 );
 
@@ -184,6 +185,19 @@ for (const hidden of section51HiddenItems) {
     `- [ ] שאלה ${hidden.oldQuestionId} ← הוחלפה ב־${hidden.newQuestionId}\n  - סיבה: ${hidden.reason}`,
   );
 }
+// §52.2: exam-a-1 question 73 as worded in the owner screenshot. The
+// bank's stored stem ("9 × □ + 13 = 49", answer 4) is parseable, but
+// the item as worded in §52 is MALFORMED: neither common reading
+// produces one of the options (8, 4, 14, 5). Hidden and replaced in
+// exam-a-1 (kept in the bank), per the §48.1 precedent. The §52.3
+// scan (operator-led or repeated-placeholder equations) runs in the
+// builder and the §52 validator; no other exam item matches it.
+queue.push(
+  '',
+  '## MALFORMED (§52) — שאלה 73 של exam-a-1',
+  '',
+  '- [ ] שאלה q-73 (arithmetic, placeholder-equation)\n  - סיבה: MALFORMED (§52): "מהו המספר החסר? × 9 □ + 49 = 13" — האופרטור × מופיע לפני ה־□ ואין לו אופרנד שמאלי. קריאה 1: □ × 9 + 49 = 13 ← □ = −4 (אינו בין האפשרויות 8, 4, 14, 5). קריאה 2: □ × 9 = 13 + 49 ← □ = 62/9 (אינו מספר שלם ואינו בין האפשרויות). אין אפשרות נכונה תחת אף קריאה; הפריט מוסתר מ־exam-a-1 והוחלף בפריט מאותו פרק ברמה 2–3, נשאר בבנק. הערה: הגזע השמור בבנק הוא "9 × □ + 13 = 49" (פתרון 4) — ההסתרה היא לפריט כמנוסח ב־§52, לפי תקדים §48.1.',
+);
 queue.push('', '## MALFORMED — פגום מבנית (אין חסר נראה לעין או חוסר התאמה לשאלה)', '');
 if (malformed.length === 0) {
   queue.push('אין שאלות פגומות מבנית.');

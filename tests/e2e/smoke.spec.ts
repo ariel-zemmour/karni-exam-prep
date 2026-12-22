@@ -723,6 +723,35 @@ test('exam-a-1 §51: 100 items, no level-1/single-op shown, taps store exactly (
   expect(stored![qid!]).toBe(1);
 });
 
+test('exam-a-1 §52: Q73 malformed equation is not shown, count stays 100', async ({ page }) => {
+  await page.goto('/#/exams/exam-a-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  const has100 = await page.evaluate(() =>
+    [...document.querySelectorAll('.navigator button')].some(
+      (b) => b.textContent?.trim() === '100',
+    ),
+  );
+  expect(has100).toBe(true);
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.navigator button')].find(
+      (b) => b.textContent?.trim() === '73',
+    );
+    (btn as HTMLButtonElement | undefined)?.click();
+  });
+  await page.waitForTimeout(300);
+  const card = page.locator('.question-card').first();
+  await expect(card).toBeVisible();
+  const stem = (await card.locator('.question-stem').innerText()).trim();
+  // The malformed screenshot equation and the old q-73 stem are gone.
+  expect(stem).not.toContain('× 9 □');
+  expect(stem).not.toContain('9 × □ + 13 = 49');
+  // No placeholder equation on this page leads with an operator.
+  const stems = await page.locator('.question-card .question-stem').allInnerTexts();
+  for (const s of stems) {
+    expect(s).not.toMatch(/\?\s*[×÷+−]\s*\d+\s*□/);
+  }
+});
+
 test('first visit: site tour panel shows on home, dismiss persists, settings replays it (§39)', async ({
   page,
 }) => {

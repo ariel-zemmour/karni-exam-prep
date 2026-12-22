@@ -525,6 +525,14 @@ Run `npm run validate` after any content change.
     The key therefore stays solver-confirmed (ג, never ב); the
     stem's rule statement was removed (§38.2/38.4 validator rules
     are enforced against the solver's unique answer).
+  - §52 Q73: the screenshot stem "× 9 □ + 49 = 13" is not in the
+    bank verbatim (stored q-73 is "9 × □ + 13 = 49" = 4, parseable).
+    Per the §48.1/§51.3 precedent, q-73 is hidden from exam-a-1 and
+    replaced under §52 as worded (neither reading — □ = −4 /
+    □ = 62/9 — is among the options 8/4/14/5); the malformed-pattern
+    detector (`isMalformedPlaceholderEquation` in `src/lib/audit.ts`)
+    now flags operator-led or repeated-placeholder equations as
+    MALFORMED bank-wide, and no other bank item matches it.
   - §51 level repair: "difficulty below level 2" is applied to the
     authored level field (`question.difficulty < 2`), the same field
     the §48 repair already used for its replacements. The measured

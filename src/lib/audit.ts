@@ -132,6 +132,179 @@ function contentTokens(text: string): Set<string> {
   );
 }
 
+// ---- §52 malformed placeholder equations ---------------------------------
+// A missing-number equation is MALFORMED when an operator leads the
+// equation ("× 9 □ + 49 = 13") or a single-unknown item repeats the
+// placeholder. Both common readings are solved exactly; the verdict is
+// MALFORMED regardless, and the readings are recorded for the queue.
+export interface PlaceholderReading {
+  label: string;
+  value: Fraction | null;
+}
+
+type LinForm = { a: Fraction; b: Fraction };
+
+function linConst(v: Fraction): LinForm {
+  return { a: new Fraction(0, 1), b: v };
+}
+
+function parseLinForm(tokens: string[]): LinForm | null {
+  let pos = 0;
+  const peek = (): string | undefined => tokens[pos];
+  const isAddOp = (t: string | undefined): boolean => t === '+' || t === '−' || t === '-';
+  const isMulOp = (t: string | undefined): boolean =>
+    t === '×' || t === '÷' || t === '*' || t === '/';
+  function parseFactor(): LinForm | null {
+    const token = tokens[pos];
+    if (token === undefined) return null;
+    if (token === '+') {
+      pos += 1;
+      return parseFactor();
+    }
+    if (token === '−' || token === '-') {
+      pos += 1;
+      const inner = parseFactor();
+      return inner ? { a: inner.a.neg(), b: inner.b.neg() } : null;
+    }
+    if (token === '(') {
+      pos += 1;
+      const inner = parseExpr();
+      if (!inner || tokens[pos] !== ')') return null;
+      pos += 1;
+      return inner;
+    }
+    if (token === '□') {
+      pos += 1;
+      return { a: new Fraction(1, 1), b: new Fraction(0, 1) };
+    }
+    const value = Fraction.parse(token);
+    if (!value) return null;
+    pos += 1;
+    return linConst(value);
+  }
+  function parseTerm(): LinForm | null {
+    let left = parseFactor();
+    if (!left) return null;
+    while (isMulOp(peek())) {
+      const op = tokens[pos];
+      pos += 1;
+      const right = parseFactor();
+      if (!right) return null;
+      if (op === '×' || op === '*') {
+        if (left.a.equals(new Fraction(0, 1))) {
+          left = { a: right.a.mul(left.b), b: right.b.mul(left.b) };
+        } else if (right.a.equals(new Fraction(0, 1))) {
+          left = { a: left.a.mul(right.b), b: left.b.mul(right.b) };
+        } else {
+          return null;
+        }
+      } else {
+        if (!right.a.equals(new Fraction(0, 1)) || right.b.equals(new Fraction(0, 1))) {
+          return null;
+        }
+        left = { a: left.a.div(right.b), b: left.b.div(right.b) };
+      }
+    }
+    return left;
+  }
+  function parseExpr(): LinForm | null {
+    let left = parseTerm();
+    if (!left) return null;
+    while (isAddOp(peek())) {
+      const op = tokens[pos];
+      pos += 1;
+      const right = parseTerm();
+      if (!right) return null;
+      left =
+        op === '+'
+          ? { a: left.a.add(right.a), b: left.b.add(right.b) }
+          : { a: left.a.sub(right.a), b: left.b.sub(right.b) };
+    }
+    return left;
+  }
+  const result = parseExpr();
+  return result && pos === tokens.length ? result : null;
+}
+
+function solveLinEquation(lhs: string[], rhs: string[]): Fraction | null {
+  const left = parseLinForm(lhs);
+  const right = parseLinForm(rhs);
+  if (!left || !right) return null;
+  const coeff = left.a.sub(right.a);
+  if (coeff.equals(new Fraction(0, 1))) return null;
+  return right.b.sub(left.b).div(coeff);
+}
+
+function equationTokenize(text: string): string[] {
+  return text.match(/\d+(?:\.\d+)?|□|[+−\-×÷*/()]/g) ?? [];
+}
+
+function normalizeOps(text: string): string {
+  return text.replace(/\*/g, '×').replace(/\//g, '÷').replace(/ - /g, ' − ');
+}
+
+function placeholderEquationSegment(stem: string): string | undefined {
+  return stem
+    .split('?')
+    .map((s) => s.trim())
+    .find((s) => s.includes('=') && s.includes('□'));
+}
+
+/** §52: operator-led equation, or repeated placeholder in a single-unknown item. */
+export function isMalformedPlaceholderEquation(stem: string): boolean {
+  if (!stem.includes('□') || !stem.includes('=')) return false;
+  const segment = placeholderEquationSegment(stem);
+  if (segment && /^[+−\-×÷*/]/.test(segment)) return true;
+  if (stem.startsWith('מהו המספר החסר') && (stem.match(/□/g) ?? []).length > 1) {
+    return true;
+  }
+  return false;
+}
+
+/** §52.1/§52.3: the two common readings of a malformed placeholder equation. */
+export function placeholderEquationReadings(stem: string): PlaceholderReading[] {
+  const segment = placeholderEquationSegment(stem);
+  if (!segment) return [];
+  const eq = segment.replace(/\.$/, '').trim();
+  const eqIndex = eq.indexOf('=');
+  const lhsRaw = eq.slice(0, eqIndex).trim();
+  const rhsRaw = eq.slice(eqIndex + 1).trim();
+  const lead = lhsRaw.match(
+    /^([+−\-×÷*/])\s*(\d+(?:\.\d+)?)\s*□\s*([+−\-×÷*/])\s*(\d+(?:\.\d+)?)$/,
+  );
+  if (lead) {
+    const [, op1, aNum, op2, bNum] = lead;
+    const rhsTokens = equationTokenize(rhsRaw);
+    const reading1 = solveLinEquation(['□', op1, aNum, op2, bNum], rhsTokens);
+    const reading2 = solveLinEquation(['□', op1, aNum], [...rhsTokens, op2, bNum]);
+    return [
+      {
+        label: normalizeOps(`□ ${op1} ${aNum} ${op2} ${bNum} = ${rhsRaw}`),
+        value: reading1,
+      },
+      {
+        label: normalizeOps(`□ ${op1} ${aNum} = ${rhsRaw} ${op2} ${bNum}`),
+        value: reading2,
+      },
+    ];
+  }
+  // Repeated placeholder: read every □ as the same unknown.
+  const repeated = solveLinEquation(equationTokenize(lhsRaw), equationTokenize(rhsRaw));
+  return [{ label: normalizeOps(eq), value: repeated }];
+}
+
+/** §52.3: does any reading's solution appear among the options? */
+export function placeholderReadingMatchesOption(question: Question): boolean {
+  const readings = placeholderEquationReadings(question.stem);
+  if (readings.length === 0) return false;
+  const optionValues = question.options
+    .map((o) => Fraction.parse((o.text ?? '').replace('−', '-').trim().replace(/,/g, '')))
+    .filter((v): v is NonNullable<typeof v> => Boolean(v));
+  return readings.some(
+    (r) => r.value && optionValues.some((v) => v.equals(r.value as Fraction)),
+  );
+}
+
 export function auditQuestion(question: Question, passage?: Passage): AuditOutcome {
   const problems: string[] = [];
 
@@ -145,6 +318,32 @@ export function auditQuestion(question: Question, passage?: Passage): AuditOutco
       verdict: 'MALFORMED',
       validIndices: [],
       problems: ['no blank in stem; sentence complete; no unique answer'],
+    };
+  }
+
+  // §52: malformed placeholder equation (operator before the placeholder
+  // with no left operand, or a repeated single-unknown placeholder).
+  // Both common readings are solved exactly and recorded; the item is
+  // hidden and queued, never deleted (§34.2).
+  if (isMalformedPlaceholderEquation(question.stem)) {
+    const readings = placeholderEquationReadings(question.stem);
+    const optionValues = question.options
+      .map((o) => Fraction.parse((o.text ?? '').replace('−', '-').trim().replace(/,/g, '')))
+      .filter((v): v is NonNullable<typeof v> => Boolean(v));
+    const readingNotes = readings.map((r) => {
+      const matched =
+        r.value && optionValues.some((v) => v.equals(r.value as Fraction));
+      return `קריאה אפשרית "${r.label}": □ = ${r.value ? r.value.toString() : 'אין פתרון'} (${matched ? 'מופיע באפשרויות' : 'אינו מופיע באפשרויות'})`;
+    });
+    return {
+      solver: 'placeholder-equation',
+      status: 'fail',
+      verdict: 'MALFORMED',
+      validIndices: [],
+      problems: [
+        'MALFORMED (§52): placeholder equation as written is not parseable (operator placed before the placeholder, or placeholder repeated)',
+        ...readingNotes,
+      ],
     };
   }
 
