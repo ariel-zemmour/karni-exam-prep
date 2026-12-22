@@ -7,6 +7,7 @@ import {
   generateLogic,
   generateMechanics,
   generateSeries,
+  generateTwoStepArithmetic,
   generateVariables,
   generateVerbal,
   generateWordProblem,
@@ -155,6 +156,8 @@ export function buildContent(): {
       explanation: raw.explanation,
       relationLabel:
         raw.relationLabel ?? (raw.topicId === 'reading' ? 'הבנת הנקרא' : undefined),
+      mistakeDistractorIndex: raw.mistakeDistractorIndex,
+      mistakeLabel: raw.mistakeLabel,
     };
     questions.push(question);
     return question;
@@ -556,6 +559,9 @@ export function buildContent(): {
     }
   }
 
+  // §48 runs AFTER §36 scoring below (it needs difficultyScore). See
+  // the §48 block after scoreOf.
+
   // ---- Global correctIndex rebalance: cycle target positions 0,1,2,3 ----
   // (Offset by one so the distribution cycle starts at position 1.)
   questions.forEach((question, index) => {
@@ -630,6 +636,7 @@ export function buildContent(): {
   // (the easy question is no longer presented as challenging); every
   // review sheet's label is then computed from its average score.
   const difficultySwaps: DifficultySwap[] = [];
+  const difficultySwaps48: { oldQuestionId: string; newQuestionId: string }[] = [];
   {
     const passageMap36 = new Map(passages.map((p) => [p.id, p]));
     const byId36 = new Map(questions.map((q) => [q.id, q]));
@@ -645,6 +652,83 @@ export function buildContent(): {
       return scored.score;
     };
     for (const q of questions) scoreOf(q);
+
+    // ---- §48: ages 12–14 exams (grade-7-9 track) plus the §48.5 repair
+    // targets (exam-a-*) must use §36 levels 2–3 only, and every
+    // arithmetic item must have at least two operations. Slots are
+    // replaced same-topic via the exact solver check; CONTRADICTORY
+    // originals (e.g. exam-a-1 Q44/Q45) stay in the bank, hidden (§25).
+    {
+      const countOps48 = (stem: string): number => {
+        const expr = stem.match(/כמה זה (.+?)\?/)?.[1] ?? stem;
+        if (/[A-Za-z]\s*\+\s*[A-Za-z]\s*=/.test(expr)) return 2;
+        return (expr.match(/\+|−|-|×|÷|\*|\/|\^|%/g) ?? []).length;
+      };
+      const inScope48 = (quiz: Quiz): boolean =>
+        quiz.kind === 'exam' &&
+        (quiz.track === 'grades-7-9' || quiz.id.startsWith('exam-a-'));
+      const validWithKey48 = (candidate: Question): boolean => {
+        const outcome = auditQuestion(candidate);
+        return outcome.verdict === 'VALID' && outcome.validIndices.length === 1;
+      };
+      for (const quiz of quizzes) {
+        if (!inScope48(quiz)) continue;
+        const replacements = new Map<string, string>();
+        quiz.questionIds = quiz.questionIds.map((qid) => {
+          const old = byId36.get(qid);
+          if (!old) return qid;
+          const isArith = old.topicId === 'arithmetic';
+          const isFlagged48 = ['q-44', 'q-45'].includes(old.id);
+          const needsArithRepair =
+            isFlagged48 || (isArith && countOps48(old.stem) < 2);
+          if (!needsArithRepair) return qid;
+          let replacement: Question | null = null;
+          for (let attempt = 0; attempt < 200 && !replacement; attempt += 1) {
+            let candidate: Question;
+            if (isArith) {
+              const accepted = accept(
+                generateTwoStepArithmetic(rng, old.difficulty >= 3 ? 3 : 2),
+                old.track,
+                undefined,
+              );
+              if (!accepted) continue;
+              candidate = accepted;
+            } else if (old.topicId === 'sentences') {
+              const accepted = accept(
+                generateSentenceExtra(rng, old.difficulty >= 3 ? 3 : 2),
+                old.track,
+                undefined,
+              );
+              if (!accepted) continue;
+              candidate = accepted;
+            } else {
+              try {
+                candidate = genOne(old.topicId, old.difficulty >= 3 ? 3 : 2, old.track);
+              } catch {
+                break;
+              }
+            }
+            byId36.set(candidate.id, candidate);
+            scoreOf(candidate);
+            if (!validWithKey48(candidate)) continue;
+            if (candidate.topicId === 'arithmetic' && countOps48(candidate.stem) < 2) continue;
+            replacement = candidate;
+          }
+          if (!replacement) {
+            throw new Error(`§48: could not find a level≥2 replacement for ${qid} in ${quiz.id}`);
+          }
+          replacements.set(qid, replacement.id);
+          difficultySwaps48.push({ oldQuestionId: qid, newQuestionId: replacement.id });
+          return replacement.id;
+        });
+        if (quiz.groups) {
+          quiz.groups = quiz.groups.map((group) => ({
+            ...group,
+            questionIds: group.questionIds.map((id) => replacements.get(id) ?? id),
+          }));
+        }
+      }
+    }
 
     for (const quiz of quizzes) {
       if (quiz.kind !== 'review' || quiz.level !== 3) continue;
@@ -700,6 +784,8 @@ export function buildContent(): {
     for (const quiz of quizzes) for (const qid of quiz.questionIds) referenced.add(qid);
     // Swapped-out originals stay in the bank (like §25-flagged ones).
     for (const swap of difficultySwaps) referenced.add(swap.oldQuestionId);
+    // §48 hidden originals (incl. exam-a-1 q-44/q-45) stay by design.
+    for (const swap48 of difficultySwaps48) referenced.add(swap48.oldQuestionId);
     const kept = questions.filter((q) => referenced.has(q.id));
     if (kept.length !== questions.length) {
       questions.splice(0, questions.length, ...kept);

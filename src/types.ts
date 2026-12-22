@@ -81,6 +81,10 @@ export interface Question {
   difficultyFeatures?: DifficultyFeatures;
   /** §41 removed by owner rule (English content): kept in source, hidden everywhere. */
   removedByOwnerRule?: boolean;
+  /** §48 labeled common-mistake distractor (index into options), when present. */
+  mistakeDistractorIndex?: number;
+  /** §48 human-readable label of that mistake, named by the explanation. */
+  mistakeLabel?: string;
 }
 
 export type QuizKind = 'review' | 'exam';

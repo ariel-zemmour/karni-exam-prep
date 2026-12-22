@@ -152,6 +152,40 @@ test('prod §47: scratch area draws, pauses hidden, resumes with content, review
   await expect(page.locator('body')).not.toContainText('12 × 7 = 84');
 });
 
+test('prod §48: exam-a-1 hides Q44/Q45 stems and arithmetic is two-operation', async ({
+  page,
+}) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/exams/exam-a-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await expect(page.locator('.navigator button')).toHaveCount(100);
+  const bodyText = await page.locator('body').innerText();
+  expect(bodyText).not.toContain('כמה זה 3 − 8 × 3?');
+  expect(bodyText).not.toContain('כמה זה 7 − 7 × 7?');
+  let checked = 0;
+  for (let p = 1; p <= 100; p += 10) {
+    await page.evaluate((n) => {
+      const btn = [...document.querySelectorAll('.navigator button')].find(
+        (b) => b.textContent?.trim() === String(n),
+      );
+      (btn as HTMLButtonElement | undefined)?.click();
+    }, p);
+    await page.waitForTimeout(150);
+    const stems = await page.locator('.question-card .question-stem').allInnerTexts();
+    for (const stem of stems) {
+      const expr = stem.match(/כמה זה (.+?)\?/)?.[1] ?? stem;
+      const ops = /[A-Za-z]\s*\+\s*[A-Za-z]\s*=/.test(expr)
+        ? 2
+        : (expr.match(/\+|−|-|×|÷|\*|\/|\^|%/g) ?? []).length;
+      if (/כמה זה|מהי התוצאה של/.test(stem)) {
+        expect(ops, stem).toBeGreaterThanOrEqual(2);
+        checked += 1;
+      }
+    }
+  }
+  expect(checked).toBeGreaterThan(0);
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

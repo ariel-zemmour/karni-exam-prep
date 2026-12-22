@@ -1,8 +1,8 @@
 # דוח ביקורת תשובות (§18 כפי שתוקן ב־§25)
 
-נבדקו 2315 פריטים: 2347 שאלות (דפי חזרה ומבחנים) ו־43 דוגמאות מסרטונים.
+נבדקו 2524 פריטים: 2556 שאלות (דפי חזרה ומבחנים) ו־43 דוגמאות מסרטונים.
 
-- VALID: 2294
+- VALID: 2503
 - UNDERSPECIFIED: 21 (בתור תיקון, מוסתרות מהספרייה, לא נמחקו)
 - CONTRADICTORY: 0 (שגיאה אמיתית, תיקון בעדיפות גבוהה)
 - MALFORMED: 0 (§34; מוסתרות מהספרייה, ממתינות לתיקון הכותב)
@@ -13,12 +13,12 @@
 
 | סולבר | מספר פריטים |
 | --- | --- |
-| arithmetic-average | 40 |
+| arithmetic-average | 39 |
 | arithmetic-circle-area | 6 |
 | arithmetic-consecutive | 20 |
 | arithmetic-defined-operation | 7 |
 | arithmetic-divisibility | 7 |
-| arithmetic-expression | 252 |
+| arithmetic-expression | 462 |
 | arithmetic-fraction-of | 12 |
 | arithmetic-fraction-of-word | 11 |
 | arithmetic-geometry | 9 |
@@ -33,15 +33,15 @@
 | arithmetic-system-pair | 6 |
 | arithmetic-two-digit | 8 |
 | figural-counting | 66 |
-| figural-cube-count | 40 |
+| figural-cube-count | 43 |
 | figural-cube-net | 32 |
 | figural-dot-series | 14 |
-| figural-fill-matrix | 39 |
+| figural-fill-matrix | 38 |
 | figural-growing | 23 |
-| figural-inner-outer | 47 |
+| figural-inner-outer | 43 |
 | figural-latin-matrix | 67 |
 | figural-lever | 3 |
-| figural-matrix-2x2 | 19 |
+| figural-matrix-2x2 | 21 |
 | figural-mirror | 4 |
 | figural-odd-one | 1 |
 | figural-paper-fold | 5 |
@@ -72,9 +72,9 @@
 | word-discount-quantity | 7 |
 | word-fraction-remainder | 23 |
 | word-inverse-work | 15 |
-| word-needed-average | 14 |
-| word-one-step | 108 |
-| word-pack-savings | 11 |
+| word-needed-average | 12 |
+| word-one-step | 107 |
+| word-pack-savings | 14 |
 | word-ratio-share | 14 |
 | word-remaining-distance | 12 |
 | word-speed-minutes | 7 |

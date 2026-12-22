@@ -15,6 +15,119 @@ export interface RawQuestion {
   passageId?: string;
   /** Relation label for audit-checked verbal/sentence families. */
   relationLabel?: string;
+  /** §48 labeled common-mistake distractor (index into options), when present. */
+  mistakeDistractorIndex?: number;
+  /** §48 human-readable label of that mistake, named by the explanation. */
+  mistakeLabel?: string;
+}
+
+/**
+ * §48 two-operation arithmetic for ages 12–14 exams (and every exam
+ * arithmetic slot in the §48 repair pass): always at least two
+ * operations with a rule to apply, exact integer results, and one
+ * labeled common-mistake distractor named in the explanation.
+ * Families: order-of-operations with a negative result, brackets,
+ * percent-of-then-add, fraction-of-then-add.
+ */
+export function generateTwoStepArithmetic(rng: Rng, difficulty: Difficulty): RawQuestion {
+  const family = rng.int(0, 3);
+  const num = (n: number) => String(n);
+  let stem = '';
+  let correct = 0;
+  let mistakeValue = 0;
+  let mistakeLabel = '';
+  let explanation = '';
+  let others: number[] = [];
+
+  if (family === 0) {
+    // a − b × c with a < b×c → negative result; mistake = ignored order.
+    const c = rng.int(3, difficulty === 3 ? 12 : 9);
+    const b = rng.int(3, difficulty === 3 ? 15 : 10);
+    const a = rng.int(2, Math.max(3, b * c - 5));
+    correct = a - b * c;
+    mistakeValue = (a - b) * c; // left-to-right mistake
+    mistakeLabel = 'טעות בסדר הפעולות';
+    stem = `כמה זה ${num(a)} − ${num(b)} × ${num(c)}?`;
+    explanation = `קודם מכפילים: ${num(b)} × ${num(c)} = ${num(b * c)}. אחר כך מחסרים: ${num(a)} − ${num(b * c)} = ${num(correct)}.`;
+    others = [correct + 1, correct - 1, -correct];
+  } else if (family === 1) {
+    // (a + b) × c and a + b × c forms with a brackets mistake.
+    const a = rng.int(11, difficulty === 3 ? 60 : 40);
+    const b = rng.int(11, difficulty === 3 ? 60 : 40);
+    const c = rng.int(2, difficulty === 3 ? 12 : 9);
+    if (rng.chance(0.5)) {
+      correct = (a + b) * c;
+      mistakeValue = a + b * c; // forgot the brackets
+      mistakeLabel = 'שכחתם את הסוגריים';
+      stem = `כמה זה (${num(a)} + ${num(b)}) × ${num(c)}?`;
+      explanation = `קודם מחשבים את הסוגריים: ${num(a)} + ${num(b)} = ${num(a + b)}. אחר כך כופלים: ${num(a + b)} × ${num(c)} = ${num(correct)}.`;
+    } else {
+      correct = a + b * c;
+      mistakeValue = (a + b) * c; // added before multiplying
+      mistakeLabel = 'חיברתם לפני הכפל';
+      stem = `כמה זה ${num(a)} + ${num(b)} × ${num(c)}?`;
+      explanation = `קודם מכפילים: ${num(b)} × ${num(c)} = ${num(b * c)}. אחר כך מוסיפים: ${num(a)} + ${num(b * c)} = ${num(correct)}.`;
+    }
+    others = [correct + c, correct - c, correct + 10];
+  } else if (family === 2) {
+    // Percent of a number, then add/subtract three numbers (3+ numbers,
+    // tie-break distractor from a one-step shortcut).
+    const base = rng.int(40, difficulty === 3 ? 400 : 200);
+    const pct = rng.pick([10, 20, 25, 40, 50, 60, 75, 80]);
+    const add = rng.int(5, 60);
+    const part = (base * pct) / 100;
+    if (!Number.isInteger(part)) return generateTwoStepArithmetic(rng, difficulty);
+    const subtract = rng.chance(0.5);
+    correct = subtract ? part - add : part + add;
+    mistakeValue = subtract ? base - add : base + add; // used the whole base
+    mistakeLabel = 'לקחתם את המספר כולו במקום האחוז';
+    stem = `כמה זה ${num(pct)}% מ־${num(base)} ${subtract ? 'פחות' : 'ועוד'} ${num(add)}?`;
+    explanation = subtract
+      ? `קודם מחשבים אחוז: ${num(pct)}% מ־${num(base)} הוא ${num(part)}. אחר כך מחסרים: ${num(part)} − ${num(add)} = ${num(correct)}.`
+      : `קודם מחשבים אחוז: ${num(pct)}% מ־${num(base)} הוא ${num(part)}. אחר כך מוסיפים: ${num(part)} + ${num(add)} = ${num(correct)}.`;
+    others = [correct + 1, correct - 1, correct + 10];
+  } else {
+    // Fraction of a number, then add/subtract.
+    const denom = rng.pick([2, 3, 4, 5, 6, 8]);
+    const numer = rng.int(1, denom - 1);
+    const base = denom * rng.int(3, difficulty === 3 ? 30 : 18);
+    const part = (base * numer) / denom;
+    const add = rng.int(3, 40);
+    const subtract = rng.chance(0.5);
+    correct = subtract ? part - add : part + add;
+    mistakeValue = subtract ? base - add : base + add;
+    mistakeLabel = 'לקחתם את המספר כולו במקום השבר';
+    stem = `כמה זה ${num(numer)}/${num(denom)} מ־${num(base)} ${subtract ? 'פחות' : 'ועוד'} ${num(add)}?`;
+    explanation = subtract
+      ? `קודם מחשבים שבר: ${num(numer)}/${num(denom)} מ־${num(base)} הוא ${num(part)}. אחר כך מחסרים: ${num(part)} − ${num(add)} = ${num(correct)}.`
+      : `קודם מחשבים שבר: ${num(numer)}/${num(denom)} מ־${num(base)} הוא ${num(part)}. אחר כך מוסיפים: ${num(part)} + ${num(add)} = ${num(correct)}.`;
+    others = [correct + 1, correct - 1, correct + 10];
+  }
+
+  const distractorPool = [mistakeValue, ...others].filter(
+    (v, i, arr) => v !== correct && arr.indexOf(v) === i,
+  );
+  let pad = 1;
+  while (distractorPool.length < 3) {
+    const candidate = correct + pad * 7;
+    if (!distractorPool.includes(candidate)) distractorPool.push(candidate);
+    pad += 1;
+  }
+  const all = [correct, ...distractorPool.slice(0, 3)];
+  const shuffled = rng.shuffle(all);
+  const correctIndex = shuffled.indexOf(correct);
+  const mistakeDistractorIndex = shuffled.indexOf(mistakeValue);
+  explanation += ` האפשרות ${['א', 'ב', 'ג', 'ד'][mistakeDistractorIndex]} היא ${mistakeLabel}.`;
+  return {
+    topicId: 'arithmetic',
+    difficulty,
+    stem,
+    options: shuffled.map((text) => ({ text: num(text) })),
+    correctIndex,
+    explanation,
+    mistakeDistractorIndex: mistakeDistractorIndex >= 0 ? mistakeDistractorIndex : undefined,
+    mistakeLabel: mistakeDistractorIndex >= 0 ? mistakeLabel : undefined,
+  };
 }
 
 // ---------------------------------------------------------------- helpers

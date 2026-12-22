@@ -539,6 +539,41 @@ test('exam scratch area: draw + type, pause hides it, resume restores, review ex
   await expect(page.locator('body')).not.toContainText('12 × 7 = 84');
 });
 
+test('exam-a-1: §48.1 questions hidden, arithmetic items have at least two operations (§48)', async ({
+  page,
+}) => {
+  await page.goto('/#/exams/exam-a-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await expect(page.locator('.navigator button')).toHaveCount(100);
+  const bodyText = await page.locator('body').innerText();
+  expect(bodyText).not.toContain('כמה זה 3 − 8 × 3?');
+  expect(bodyText).not.toContain('כמה זה 7 − 7 × 7?');
+  // Sampled pages: every visible arithmetic stem carries ≥2 operations
+  // (or is a two-unknown variable system).
+  let checked = 0;
+  for (let p = 1; p <= 100; p += 10) {
+    await page.evaluate((n) => {
+      const btn = [...document.querySelectorAll('.navigator button')].find(
+        (b) => b.textContent?.trim() === String(n),
+      );
+      (btn as HTMLButtonElement | undefined)?.click();
+    }, p);
+    await page.waitForTimeout(150);
+    const stems = await page.locator('.question-card .question-stem').allInnerTexts();
+    for (const stem of stems) {
+      const expr = stem.match(/כמה זה (.+?)\?/)?.[1] ?? stem;
+      const ops = /[A-Za-z]\s*\+\s*[A-Za-z]\s*=/.test(expr)
+        ? 2
+        : (expr.match(/\+|−|-|×|÷|\*|\/|\^|%/g) ?? []).length;
+      if (/כמה זה|מהי התוצאה של/.test(stem)) {
+        expect(ops, stem).toBeGreaterThanOrEqual(2);
+        checked += 1;
+      }
+    }
+  }
+  expect(checked).toBeGreaterThan(0);
+});
+
 test('first visit: site tour panel shows on home, dismiss persists, settings replays it (§39)', async ({
   page,
 }) => {

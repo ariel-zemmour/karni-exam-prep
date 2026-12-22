@@ -1345,6 +1345,55 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §48 exam difficulty: two-operation arithmetic, exact keys, average ≥6 for ages 12-14 tracks ---
+{
+  const countOps48v = (stem: string): number => {
+    const expr = stem.match(/כמה זה (.+?)\?/)?.[1] ?? stem;
+    if (/[A-Za-z]\s*\+\s*[A-Za-z]\s*=/.test(expr)) return 2;
+    return (expr.match(/\+|−|-|×|÷|\*|\/|\^|%/g) ?? []).length;
+  };
+  const inScope48v = (quiz: (typeof quizzes)[number]): boolean =>
+    quiz.kind === 'exam' &&
+    (quiz.track === 'grades-7-9' || quiz.id.startsWith('exam-a-'));
+  for (const quiz of quizzes) {
+    if (!inScope48v(quiz)) continue;
+    const qs = quiz.questionIds
+      .map((id) => questionById.get(id))
+      .filter((q): q is NonNullable<typeof q> => Boolean(q));
+    for (const q of qs) {
+      if (q.topicId !== 'arithmetic') continue;
+      if (countOps48v(q.stem) < 2) {
+        errors.push(`§48: single-operation arithmetic in ${quiz.id} (${q.id}): ${q.stem.slice(0, 60)}`);
+      }
+      const outcome = auditQuestion(q);
+      if (outcome.verdict === 'CONTRADICTORY' || outcome.validIndices.length !== 1) {
+        errors.push(`§48: arithmetic key mismatch in ${quiz.id} (${q.id}, verdict ${outcome.verdict})`);
+      }
+    }
+    // §48.2 average rule applies to the ages 12-14 track exams.
+    if (quiz.track === 'grades-7-9') {
+      const avg =
+        qs.reduce((a, q) => a + (q.difficultyScore ?? 0), 0) / Math.max(1, qs.length);
+      if (avg < 6) {
+        console.warn(
+          `WARNING: §48 grades-7-9 exam ${quiz.id} average difficulty ${avg.toFixed(2)} is below 6 (shown in practice library only)`,
+        );
+        (quiz as { practiceOnly?: boolean }).practiceOnly = true;
+      }
+    }
+  }
+  const examA1 = quizzes.find((q) => q.id === 'exam-a-1');
+  if (!examA1 || examA1.questionIds.includes('q-44') || examA1.questionIds.includes('q-45')) {
+    errors.push('§48: exam-a-1 questions 44/45 must be hidden');
+  }
+  const queue48 = existsSync(join(process.cwd(), 'reports', 'repair-queue.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'repair-queue.md'), 'utf8')
+    : '';
+  if (!queue48.includes('q-44') || !queue48.includes('q-45') || !queue48.includes('CONTRADICTORY (§48.1)')) {
+    errors.push('§48: repair queue must list q-44/q-45 as CONTRADICTORY (§48.1)');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));

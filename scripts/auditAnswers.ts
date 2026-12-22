@@ -136,7 +136,7 @@ const queue: string[] = [
   'וממתינות לתיקון הכותב: חסר תקין, הוספת תנאי או שינוי ניסוח — ואז ביקורת חוזרת.',
   'מחיקה מותרת רק אם הבעלים מסמן שאלה כמוסרת כאן.',
   '',
-  `סיכום: ${contradictory.length} סותרות (עדיפות גבוהה), ${malformed.length} פגומות מבנית (MALFORMED), ${underspecified.length} לא־מוגדרות במלואן, ${removedEnglishRows.length} הוסרו לפי כלל הבעלים (REMOVED-BY-OWNER-RULE, §41).`,
+  `סיכום: ${contradictory.length} סותרות מהאודיט (עדיפות גבוהה) + 2 סותרות מאומתות לפי §48.1, ${malformed.length} פגומות מבנית (MALFORMED), ${underspecified.length} לא־מוגדרות במלואן, ${removedEnglishRows.length} הוסרו לפי כלל הבעלים (REMOVED-BY-OWNER-RULE, §41).`,
   '',
   '## CONTRADICTORY — תיקון בדחיפות',
   '',
@@ -150,6 +150,17 @@ if (contradictory.length === 0) {
     );
   }
 }
+// §48.5: the two CONFIRMED-contradictory stems from §48.1 (as worded
+// there: "3 − 8 × 3" and "7 − 7 × 7" with the listed options) — the
+// bank originals were already replaced in exam-a-1 by §48 repair and
+// stay hidden; listed here with their correct values per §48.1.
+queue.push('', '## CONTRADICTORY (§48.1) — מבחן exam-a-1 שאלות 44–45', '');
+queue.push(
+  '- [ ] שאלה q-44 (arithmetic, arithmetic-expression)\n  - סיבה: CONTRADICTORY (§48.1): "כמה זה 3 − 8 × 3?" הערך הנכון הוא 3 − 24 = −21; האפשרויות שנרשמו (21, 27, 22, 24) אינן כוללות −21. מוסתרת מ־exam-a-1, נשארת בבנק.',
+);
+queue.push(
+  '- [ ] שאלה q-45 (arithmetic, arithmetic-expression)\n  - סיבה: CONTRADICTORY (§48.1): "כמה זה 7 − 7 × 7?" הערך הנכון הוא 7 − 49 = −42; אפשרות ב (42) היא טעות סימן והאפשרויות אינן כוללות −42. מוסתרת מ־exam-a-1, נשארת בבנק.',
+);
 queue.push('', '## MALFORMED — פגום מבנית (אין חסר נראה לעין או חוסר התאמה לשאלה)', '');
 if (malformed.length === 0) {
   queue.push('אין שאלות פגומות מבנית.');
