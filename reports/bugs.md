@@ -1,4 +1,4 @@
-# Bugs (§49, §51, §52)
+# Bugs (§49, §51, §52, §54)
 
 ## 2026-12-21 — Scratch area covered question 42's options (exam-a-1)
 
@@ -67,3 +67,25 @@
   no longer displayed, because the item is hidden and replaced in
   the exam. No code path in the §52 repair reads or rewrites stored
   answer records.
+
+## 2026-12-22 — Owner report: sheet-combined-3 Q9 "answered correctly but marked wrong"
+
+- **Report:** the passage (budget: posters 99, tools 67, total 241)
+  and Q9 "כמה הוקצו יחד לכלים ולהכרזות?" — the owner says the correct
+  answer was given but marked wrong. The screenshot shows option
+  א (241) selected and marked ✗, ד (166) marked ✓.
+- **Read-only check of the owner's browser record:**
+  `sheet-combined-3` → `q-639` stored answer is `0` (א, 241), and
+  the sheet is checked/locked. The record matches the option shown
+  selected in the screenshot.
+- **Fresh-context reproduction (Playwright, clean profile):**
+  tapping option ד (166) stores index `3` for `q-639`, and after
+  בדיקה the option is marked `is-correct` with no `is-wrong`
+  anywhere. No tap-remapping bug exists in the selection path
+  (§49 mechanism re-verified).
+- **Key check:** 99 + 67 = 166 → ד is the correct key; 241 is the
+  whole-budget distractor. The marking in the screenshot is
+  consistent with the tap that was registered (א).
+- **Conclusion:** no code fix needed. Regression coverage added:
+  unit marks test in `tests/section54.test.ts` and a tap→store→mark
+  e2e in `tests/e2e/smoke.spec.ts` (sheet-combined-3 Q9).

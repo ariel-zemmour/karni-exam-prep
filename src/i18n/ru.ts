@@ -7,8 +7,8 @@ export const reviewed = false;
 
 export default {
   brand: {
-    name: 'Подготовка к экзамену Карни',
-    short: 'Карни',
+    name: 'Экзамены для одарённых',
+    short: 'Одарённые',
     tagline: 'Весёлая практика, шаг за шагом',
   },
   nav: {

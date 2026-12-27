@@ -7,8 +7,8 @@ export const reviewed = false;
 
 export default {
   brand: {
-    name: 'Getting Ready for the Karni Exam',
-    short: 'Karni',
+    name: 'Gifted Exams',
+    short: 'Gifted',
     tagline: 'Fun practice, step by step',
   },
   nav: {

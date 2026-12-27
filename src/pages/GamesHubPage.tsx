@@ -11,6 +11,7 @@ import {
   isGameLevelUnlocked,
 } from '../lib/storage';
 import type { Difficulty } from '../types';
+import { isLevMode, isLevWorld } from '../lib/siteTrack';
 
 function buildDifficultyLabels(): Record<Difficulty, string> {
   return {
@@ -46,7 +47,7 @@ export default function GamesHubPage() {
       </div>
 
       <div className="level-map">
-        {GAME_WORLDS.map((world) => (
+        {(isLevMode() ? GAME_WORLDS.filter(isLevWorld) : GAME_WORLDS).map((world) => (
           <section key={world.id} className="world-section" aria-label={he.games.worlds[world.id]}>
             <h2 className="world-title">{he.games.worlds[world.id]}</h2>
             <div className="level-path">

@@ -405,6 +405,21 @@ export function setSpeechRateSlow(slow: boolean): void {
   setSpeechRateSetting(slow ? 'slow' : 'normal');
 }
 
+/** §54.3: site track switch, stored at karni.v1.settings.track. */
+export type SiteTrack = 'lev' | 'general';
+
+/** Default is the Lev track (§54.3). */
+export function getSiteTrack(): SiteTrack {
+  return getJSON<string>(`${SETTINGS_PREFIX}track`, 'lev') === 'general'
+    ? 'general'
+    : 'lev';
+}
+
+export function setSiteTrack(track: SiteTrack): void {
+  setJSON(`${SETTINGS_PREFIX}track`, track);
+  emit();
+}
+
 /** Effective SpeechSynthesis rate for the chosen setting. */
 export function getSpeechRate(): number {
   const setting = getSpeechRateSetting();

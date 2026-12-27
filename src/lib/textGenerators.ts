@@ -1,5 +1,12 @@
 import type { Difficulty } from '../types';
 import type { RawQuestion } from './generators';
+import {
+  ANTONYM_PAIRS,
+  GIFTED_ANTONYM_PAIRS,
+  GIFTED_IDIOM_PAIRS,
+  GIFTED_SYNONYM_PAIRS,
+  SYNONYM_PAIRS,
+} from './generators';
 import type { Rng } from './rng';
 
 function makeOpts(
@@ -528,6 +535,54 @@ const EXTRA_SENTENCE_FRAMES: { stem: string; correct: string; wrongs: string[]; 
 ];
 
 const EXTRA_NAMES = ['אבי', 'גיא', 'רון', 'טל', 'עידו', 'שחר', 'ליאור', 'איתן'];
+
+/**
+ * §54 gifted verbal items: vocabulary + idioms from the gifted-only
+ * pairs in generators.ts (solver-verified via the merged tables in
+ * solvers.ts). Used only by the מבחן מחוננים library.
+ */
+export function generateVerbalGifted(rng: Rng, difficulty: Difficulty): RawQuestion {
+  if (rng.chance(0.3)) {
+    const [idiom, meaning, wrongs] = rng.pick(GIFTED_IDIOM_PAIRS);
+    const opts = makeOpts(rng, meaning, wrongs);
+    return {
+      topicId: 'verbal',
+      difficulty,
+      stem: `מהי משמעות הביטוי "${idiom}"?`,
+      options: opts.options,
+      correctIndex: opts.correctIndex,
+      explanation: `הביטוי "${idiom}" פירושו: ${meaning}.`,
+      relationLabel: 'משמעות ביטוי',
+    };
+  }
+  const synonym = rng.chance(0.5);
+  const pairs = synonym ? GIFTED_SYNONYM_PAIRS : GIFTED_ANTONYM_PAIRS;
+  const pair = rng.pick(pairs);
+  const flip = rng.chance(0.5);
+  const word = flip ? pair[1] : pair[0];
+  const answer = flip ? pair[0] : pair[1];
+  const pool = [
+    ...SYNONYM_PAIRS,
+    ...ANTONYM_PAIRS,
+    ...GIFTED_SYNONYM_PAIRS,
+    ...GIFTED_ANTONYM_PAIRS,
+  ]
+    .map((p) => p[1])
+    .filter((w) => w !== answer && w !== word);
+  const distractors = rng.shuffle([...new Set(pool)]).slice(0, 3);
+  const opts = makeOpts(rng, answer, distractors);
+  return {
+    topicId: 'verbal',
+    difficulty,
+    stem: synonym ? `מהי המילה הנרדפת ל־${word}?` : `מהי המילה ההפוכה ל־${word}?`,
+    options: opts.options,
+    correctIndex: opts.correctIndex,
+    explanation: synonym
+      ? `המילה ${answer} היא נרדפת ל־${word}, כלומר משמעותה דומה.`
+      : `המילה ${answer} היא ההפך מ־${word}, כלומר משמעותה מנוגדת.`,
+    relationLabel: synonym ? 'מילה נרדפת' : 'מילה הפוכה',
+  };
+}
 
 export function generateSentenceExtra(rng: Rng, difficulty: Difficulty): RawQuestion {
   const frame = rng.pick(EXTRA_SENTENCE_FRAMES);

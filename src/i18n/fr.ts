@@ -7,8 +7,8 @@ export const reviewed = false;
 
 export default {
   brand: {
-    name: "Préparation à l'examen Karni",
-    short: 'Karni',
+    name: 'Examens pour surdoués',
+    short: 'Surdoués',
     tagline: 'Un entraînement amusant, étape par étape',
   },
   nav: {

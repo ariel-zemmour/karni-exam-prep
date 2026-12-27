@@ -19,6 +19,7 @@ import {
   generateReadingPassage,
   generateSentence,
   generateSentenceExtra,
+  generateVerbalGifted,
 } from '../lib/textGenerators';
 import {
   auditQuestion,
@@ -898,6 +899,235 @@ export function buildContent(): {
     const kept = questions.filter((q) => referenced.has(q.id));
     if (kept.length !== questions.length) {
       questions.splice(0, questions.length, ...kept);
+    }
+  }
+
+  // ---- §54 Lev track libraries (generated LAST, after §§25/36/48, so
+  // the pre-existing bank and its repair passes are untouched; the
+  // self-check below applies the §18/§48 rules to the new items) ----
+  const genVerbalGiftedPlan = (plan: Difficulty[]): Question[] =>
+    plan.map((d) => {
+      for (let attempt = 0; attempt < 2000; attempt += 1) {
+        const accepted = accept(generateVerbalGifted(rng, d), 'gifted', undefined);
+        if (accepted) return accepted;
+      }
+      throw new Error('Could not generate a unique gifted verbal question');
+    });
+
+  // מבחן מחוננים sheets: same chapter structure as the grades 7–9 sheets.
+  for (let i = 1; i <= 15; i += 1) {
+    // Levels 2–3 only: the level-1 verbal/logic generator pools are
+    // already exhausted by the existing bank (dedupe), and §54 targets
+    // the grades 7–9 level anyway.
+    const level = (i <= 8 ? 2 : 3) as Difficulty;
+    addQuiz({
+      id: `sheet-gifted-${i}`,
+      kind: 'review',
+      track: 'gifted',
+      title: `דף מחוננים ${i}`,
+      description: 'תרגול במבנה מבחן המחוננים: כמותי, מילולי, צורני ומכניקה.',
+      level,
+      estimatedMinutes: level === 2 ? 15 : 18,
+      segments: [
+        { topicId: 'arithmetic', questions: genArithmetic31(planForLevel(rng, level, 3), 'gifted') },
+        { topicId: 'wordproblems', questions: genByPlan('wordproblems', planForLevel(rng, level, 2), 'gifted') },
+        { topicId: 'mechanics', questions: genByPlan('mechanics', filled(level, 1), 'gifted') },
+        { topicId: 'verbal', questions: genVerbalGiftedPlan(filled(level, 1)) },
+        { topicId: 'sentences', questions: genSentencesExtra(planForLevel(rng, level, 3), 'gifted') },
+        { topicId: 'logic', questions: genByPlan('logic', filled(level, 1), 'gifted') },
+        { topicId: 'figures', questions: genByPlan('figures', planForLevel(rng, level, 3), 'gifted') },
+      ],
+    });
+  }
+
+  // מבחן מחוננים exams: exactly 100 questions, levels 2–3 only, and
+  // two-operation arithmetic — compliant with §§36/48 by construction.
+  const genTwoStepGifted = (plan: Difficulty[], track: TrackId): Question[] =>
+    plan.map((d) => {
+      for (let attempt = 0; attempt < 2000; attempt += 1) {
+        const accepted = accept(generateTwoStepArithmetic(rng, d), track, undefined);
+        if (accepted) return accepted;
+      }
+      throw new Error('Could not generate a unique two-step gifted arithmetic question');
+    });
+  for (let exam = 1; exam <= 3; exam += 1) {
+    const segments = examConfig.examComposition['gifted'].map((entry) => {
+      const plan = planRising23(entry.count);
+      return {
+        topicId: entry.topicId,
+        questions:
+          entry.topicId === 'sentences'
+            ? genSentencesExtra(plan, 'gifted')
+            : entry.topicId === 'arithmetic'
+              ? genTwoStepGifted(plan, 'gifted')
+              : entry.topicId === 'verbal'
+                ? genVerbalGiftedPlan(plan)
+                : genByPlan(entry.topicId, plan, 'gifted'),
+      };
+    });
+    addQuiz({
+      id: `exam-gifted-${exam}`,
+      kind: 'exam',
+      track: 'gifted',
+      title: `מבחן מחוננים ${exam}`,
+      description: 'הדמיית מבחן המחוננים במבנה הפרקים של כיתות ז׳–ח׳.',
+      estimatedMinutes: examConfig.defaultExamMinutes,
+      timeLimitMinutes: examConfig.defaultExamMinutes,
+      segments,
+    });
+  }
+
+  // תעודות כיתה ה׳ וו׳: a short guide passage + practice questions about
+  // reading a school report (original generic content, not any real report).
+  {
+    const reportsPassageId = 'p-reports-guide';
+    const reportsText =
+      'תעודת בית הספר מספרת את סיפור השנה של התלמיד. בראש התעודה מופיעים שם התלמיד, הכיתה ושנת הלימודים. אחר כך מופיע ציון לכל מקצוע, ולצידו לעיתים גם הערת המורה על ההתנהלות בשיעור. בסוף התעודה מופיעים נתונים על נוכחות והתנהגות. כדי לקרוא תעודה היטב, בודקים את המגמה לאורך השנה ולא רק ציון אחד, קוראים את כל הערות המורים ומחפשים דפוסים שחוזרים בכמה מקצועות.';
+    passages.push({ id: reportsPassageId, title: 'איך קוראים תעודה?', text: reportsText });
+    usedPassageTexts.add(reportsText);
+    const reportsDefs: { stem: string; options: string[]; correct: number; explanation: string }[] = [
+      { stem: 'מה מופיע בראש התעודה?', options: ['שם התלמיד, הכיתה ושנת הלימודים', 'רק הציונים של התלמיד', 'שם בית הספר בלבד', 'רשימת הספרים לשנה הבאה'], correct: 0, explanation: 'הקטע אומר שבראש התעודה מופיעים שם התלמיד, הכיתה ושנת הלימודים.' },
+      { stem: 'מה מופיע לצד הציון של מקצוע?', options: ['מחיר הספרים של המקצוע', 'לעיתים גם הערת המורה', 'שם המחבר של הספר', 'רשימת החברים לכיתה'], correct: 1, explanation: 'לצד הציון מופיעה לעיתים גם הערת המורה על ההתנהלות בשיעור.' },
+      { stem: 'על מה כדאי להסתכל כשקוראים ציונים?', options: ['רק על הציון הגבוה ביותר', 'רק על הציון הראשון', 'המגמה לאורך השנה', 'רק על ממוצע אחד'], correct: 2, explanation: 'הקטע ממליץ לבדוק את המגמה לאורך השנה ולא רק ציון אחד.' },
+      { stem: 'מה מחפשים בהערות המורים?', options: ['רק הערה אחת ארוכה', 'רק שגיאות כתיב', 'רק את סדר המקצועות', 'דפוסים שחוזרים בכמה מקצועות'], correct: 3, explanation: 'קוראים את כל הערות המורים ומחפשים דפוסים שחוזרים בכמה מקצועות.' },
+      { stem: 'היכן מופיעים נתונים על נוכחות?', options: ['בסוף התעודה, לצד נתוני ההתנהגות', 'בראש התעודה', 'לצד הציון במתמטיקה', 'בכלל לא מופיעים בתעודה'], correct: 0, explanation: 'בסוף התעודה מופיעים נתונים על נוכחות והתנהגות.' },
+      { stem: 'מה מספרת תעודת בית הספר?', options: ['רק את הציונים של השבוע האחרון', 'את סיפור השנה של התלמיד', 'רק את שמות המורים', 'רק את לוח החגים'], correct: 1, explanation: 'תעודת בית הספר מספרת את סיפור השנה של התלמיד.' },
+      { stem: 'מה נכון לעשות כשקוראים תעודה?', options: ['לקרוא רק את הציון הראשון', 'לדלג על הערות המורים', 'לקרוא את כל הערות המורים', 'לבדוק רק את המקצוע האהוב'], correct: 2, explanation: 'הקטע אומר שכדי לקרוא תעודה היטב, קוראים את כל הערות המורים.' },
+      { stem: 'מה עוד מופיע בתעודה חוץ מהציונים?', options: ['תמונה של הכיתה', 'רשימת קניות', 'לוח זמנים של ההסעות', 'נתונים על נוכחות והתנהגות'], correct: 3, explanation: 'חוץ מהציונים מופיעים בתעודה נתונים על נוכחות והתנהגות.' },
+    ];
+    const reportsQuestions: Question[] = [];
+    for (const def of reportsDefs) {
+      const accepted = accept(
+        {
+          topicId: 'reading',
+          difficulty: 1,
+          stem: def.stem,
+          options: def.options.map((text) => ({ text })),
+          correctIndex: def.correct,
+          explanation: def.explanation,
+        },
+        'reports',
+        reportsPassageId,
+      );
+      if (!accepted) throw new Error(`Reports guide question was rejected: ${def.stem}`);
+      reportsQuestions.push(accepted);
+    }
+    addQuiz({
+      id: 'sheet-reports-1',
+      kind: 'review',
+      track: 'reports',
+      title: 'תעודות כיתה ה׳ וו׳ — מדריך ותרגול',
+      description: 'מדריך קצר ותרגול בקריאת תעודות בית ספר.',
+      level: 1,
+      estimatedMinutes: 10,
+      segments: [{ passageId: reportsPassageId, topicId: 'reading', title: 'איך קוראים תעודה?', questions: reportsQuestions }],
+    });
+  }
+
+  // §54 self-check: every new item must be solver-VALID with its key,
+  // arithmetic must have at least two operations; score like §36 and
+  // recompute gifted sheet labels from their averages.
+  {
+    const byId54 = new Map(questions.map((q) => [q.id, q]));
+    const passageById54 = new Map(passages.map((p) => [p.id, p]));
+    const countOps54 = (stem: string): number => {
+      const expr = stem.match(/כמה זה (.+?)\?/)?.[1] ?? stem;
+      if (/[A-Za-z]\s*\+\s*[A-Za-z]\s*=/.test(expr)) return 2;
+      return (expr.match(/\+|−|-|×|÷|\*|\/|\^|%/g) ?? []).length;
+    };
+    const score54 = (q: Question): void => {
+      const scored = scoreQuestion(
+        q,
+        q.passageId ? passageById54.get(q.passageId) : undefined,
+      );
+      q.difficultyScore = scored.score;
+      q.difficultyFeatures = scored.features;
+    };
+    const validWithKey54 = (candidate: Question): boolean => {
+      const outcome = auditQuestion(
+        candidate,
+        candidate.passageId ? passageById54.get(candidate.passageId) : undefined,
+      );
+      return (
+        outcome.verdict === 'VALID' &&
+        outcome.validIndices.length === 1 &&
+        outcome.validIndices[0] === candidate.correctIndex
+      );
+    };
+    for (const quiz of quizzes.filter((q) => q.track === 'gifted' || q.track === 'reports')) {
+      const replacements54 = new Map<string, string>();
+      quiz.questionIds = quiz.questionIds.map((qid) => {
+        const old = byId54.get(qid);
+        if (!old) return qid;
+        const badOps = old.topicId === 'arithmetic' && countOps54(old.stem) < 2;
+        if (!badOps && validWithKey54(old)) {
+          score54(old);
+          return qid;
+        }
+        let replacement: Question | null = null;
+        for (let attempt = 0; attempt < 300 && !replacement; attempt += 1) {
+          let candidate: Question | null = null;
+          if (old.topicId === 'arithmetic') {
+            candidate = accept(
+              generateTwoStepArithmetic(rng, old.difficulty >= 3 ? 3 : 2),
+              old.track,
+              undefined,
+            );
+          } else if (old.topicId === 'sentences') {
+            candidate = accept(
+              generateSentenceExtra(rng, old.difficulty >= 3 ? 3 : 2),
+              old.track,
+              undefined,
+            );
+          } else if (old.topicId === 'verbal' && old.track === 'gifted') {
+            candidate = accept(
+              generateVerbalGifted(rng, old.difficulty >= 3 ? 3 : 2),
+              old.track,
+              undefined,
+            );
+          } else if (old.topicId === 'reading') {
+            continue; // hand-written reports items are verified, never regenerated
+          } else {
+            try {
+              candidate = genOne(old.topicId, Math.max(2, old.difficulty) as Difficulty, old.track);
+            } catch {
+              break;
+            }
+          }
+          if (!candidate) continue;
+          byId54.set(candidate.id, candidate);
+          if (candidate.topicId === 'arithmetic' && countOps54(candidate.stem) < 2) continue;
+          if (validWithKey54(candidate)) replacement = candidate;
+        }
+        if (!replacement) {
+          throw new Error(`§54: could not repair ${qid} in ${quiz.id}`);
+        }
+        score54(replacement);
+        replacements54.set(qid, replacement.id);
+        return replacement.id;
+      });
+      if (quiz.groups) {
+        quiz.groups = quiz.groups.map((group) => ({
+          ...group,
+          questionIds: group.questionIds.map((id) => replacements54.get(id) ?? id),
+        }));
+      }
+      if (quiz.kind === 'review' && quiz.track === 'gifted') {
+        const scores = quiz.questionIds.map((id) => byId54.get(id)?.difficultyScore ?? 5);
+        quiz.level = levelForAverage(
+          scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length),
+        );
+      }
+    }
+    // Prune §54 candidates that were generated but repaired away, so
+    // the bank keeps only quiz-referenced gifted/reports questions
+    // (mirrors the §36 prune above).
+    const referenced54 = new Set(quizzes.flatMap((q) => q.questionIds));
+    const kept54 = questions.filter(
+      (q) => (q.track !== 'gifted' && q.track !== 'reports') || referenced54.has(q.id),
+    );
+    if (kept54.length !== questions.length) {
+      questions.splice(0, questions.length, ...kept54);
     }
   }
 

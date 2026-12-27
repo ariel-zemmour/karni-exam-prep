@@ -1,8 +1,8 @@
 # דוח ביקורת תשובות (§18 כפי שתוקן ב־§25)
 
-נבדקו 2558 פריטים: 2590 שאלות (דפי חזרה ומבחנים) ו־43 דוגמאות מסרטונים.
+נבדקו 3076 פריטים: 3108 שאלות (דפי חזרה ומבחנים) ו־43 דוגמאות מסרטונים.
 
-- VALID: 2537
+- VALID: 3055
 - UNDERSPECIFIED: 21 (בתור תיקון, מוסתרות מהספרייה, לא נמחקו)
 - CONTRADICTORY: 0 (שגיאה אמיתית, תיקון בעדיפות גבוהה)
 - MALFORMED: 0 (§34; מוסתרות מהספרייה, ממתינות לתיקון הכותב)
@@ -18,11 +18,11 @@
 | arithmetic-consecutive | 20 |
 | arithmetic-defined-operation | 7 |
 | arithmetic-divisibility | 7 |
-| arithmetic-expression | 465 |
+| arithmetic-expression | 548 |
 | arithmetic-fraction-of | 12 |
 | arithmetic-fraction-of-word | 11 |
 | arithmetic-geometry | 9 |
-| arithmetic-missing-number | 34 |
+| arithmetic-missing-number | 35 |
 | arithmetic-percent-change | 4 |
 | arithmetic-percent-compare | 4 |
 | arithmetic-percent-of | 10 |
@@ -32,53 +32,53 @@
 | arithmetic-probability-dice | 4 |
 | arithmetic-system-pair | 6 |
 | arithmetic-two-digit | 8 |
-| figural-counting | 66 |
-| figural-cube-count | 42 |
-| figural-cube-net | 32 |
-| figural-dot-series | 14 |
-| figural-fill-matrix | 38 |
-| figural-growing | 23 |
-| figural-inner-outer | 44 |
-| figural-latin-matrix | 67 |
+| figural-counting | 80 |
+| figural-cube-count | 52 |
+| figural-cube-net | 46 |
+| figural-dot-series | 15 |
+| figural-fill-matrix | 53 |
+| figural-growing | 35 |
+| figural-inner-outer | 58 |
+| figural-latin-matrix | 77 |
 | figural-lever | 3 |
-| figural-matrix-2x2 | 21 |
+| figural-matrix-2x2 | 22 |
 | figural-mirror | 4 |
 | figural-odd-one | 1 |
 | figural-paper-fold | 5 |
 | figural-rotation | 4 |
 | figural-rotation-odd-one | 1 |
-| figural-shape-cycle | 45 |
-| figural-triangle-count | 34 |
-| logic-height-ordering | 87 |
+| figural-shape-cycle | 50 |
+| figural-triangle-count | 43 |
+| logic-height-ordering | 126 |
 | logic-quantifier-animals | 1 |
 | logic-quantifier-books | 1 |
 | logic-quantifier-librarian | 1 |
 | logic-quantifier-only | 1 |
 | logic-quantifier-shapes | 2 |
-| mechanics | 90 |
-| relation-label | 488 |
-| series-rules | 175 |
-| variables | 90 |
+| mechanics | 135 |
+| relation-label | 589 |
+| series-rules | 205 |
+| variables | 96 |
 | verbal-analogy-missing | 132 |
 | verbal-analogy-pair | 77 |
-| verbal-antonym | 10 |
-| verbal-idiom | 8 |
+| verbal-antonym | 24 |
+| verbal-idiom | 14 |
 | verbal-odd-word | 3 |
-| verbal-synonym | 10 |
-| word-age-multiple | 14 |
-| word-age-sum-diff | 12 |
+| verbal-synonym | 23 |
+| word-age-multiple | 20 |
+| word-age-sum-diff | 16 |
 | word-average-speed | 7 |
 | word-combined-work | 6 |
-| word-discount-quantity | 7 |
-| word-fraction-remainder | 23 |
-| word-inverse-work | 15 |
-| word-needed-average | 12 |
-| word-one-step | 107 |
+| word-discount-quantity | 14 |
+| word-fraction-remainder | 31 |
+| word-inverse-work | 16 |
+| word-needed-average | 17 |
+| word-one-step | 139 |
 | word-pack-savings | 14 |
-| word-ratio-share | 14 |
-| word-remaining-distance | 12 |
+| word-ratio-share | 20 |
+| word-remaining-distance | 15 |
 | word-speed-minutes | 7 |
-| word-two-item-system | 15 |
+| word-two-item-system | 18 |
 
 ## כשלים סותרים (CONTRADICTORY)
 

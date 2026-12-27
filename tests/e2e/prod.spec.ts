@@ -318,6 +318,22 @@ test('prod §53: only=1 shows one question with its own explanation and video bu
   await expect(card.locator('.step-player')).toBeVisible();
 });
 
+test('prod §54: home greeting + Lev switch shows gifted exams', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/');
+  await expect(page.locator('h1')).toContainText('אתם מתכוננים למבחן המחוננים');
+  await page.getByRole('button', { name: /מבחני המחוננים: לחצו כאן/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
+  await page.goto('https://karni5.vercel.app/#/exams');
+  await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
+  await page.goto('https://karni5.vercel.app/#/reports');
+  await expect(page.locator('h1')).toContainText('תעודות כיתה ה׳ וו׳');
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

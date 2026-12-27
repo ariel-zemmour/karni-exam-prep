@@ -5,7 +5,14 @@ import { getQuiz } from '../data/content';
 import { videos } from '../data/videos';
 import { useStoreVersion } from '../hooks/useStoreVersion';
 import { format, he } from '../i18n/he';
-import { getAllVideoRecords, getName, getResume, getSummary } from '../lib/storage';
+import {
+  getAllVideoRecords,
+  getName,
+  getResume,
+  getSiteTrack,
+  getSummary,
+  setSiteTrack,
+} from '../lib/storage';
 
 export default function HomePage() {
   useStoreVersion();
@@ -34,8 +41,40 @@ export default function HomePage() {
     <div>
       <section className="hero">
         <Mascot className="hero-mascot" mood="happy" />
-        <h1>{name ? format(he.home.greeting, { name }) : he.home.greetingNoName}</h1>
+        {/* §54.1: the greeting line reads exactly this (Hebrew-only). */}
+        <h1>{he.home.greetingLev}</h1>
+        {name ? <p>{format(he.home.greeting, { name })}</p> : null}
         <p>{he.home.subtitle}</p>
+        {/* §54.3: Lev-track switch (stored at karni.v1.settings.track). */}
+        <div className="track-switch-row">
+          <button
+            type="button"
+            className={getSiteTrack() === 'lev' ? 'button primary' : 'button'}
+            aria-pressed={getSiteTrack() === 'lev'}
+            onClick={() => setSiteTrack('lev')}
+          >
+            {he.home.switchLev}
+          </button>
+          <button
+            type="button"
+            className={getSiteTrack() === 'general' ? 'button primary' : 'button'}
+            aria-pressed={getSiteTrack() === 'general'}
+            onClick={() => setSiteTrack('general')}
+          >
+            {he.home.backGeneral}
+          </button>
+        </div>
+      </section>
+
+      {/* §54.2: how admission works, in three steps, no promises. */}
+      <section className="card process-section">
+        <h2>{he.home.processTitle}</h2>
+        <ol>
+          {he.home.processSteps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+        <p>{he.home.processNote}</p>
       </section>
 
       <SiteTourPanel />

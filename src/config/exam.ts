@@ -2,8 +2,9 @@
  * Single source of truth for the exam structure, tracks and topics.
  * Change the target age, grade level and topic list here.
  */
+import { SITE_NAME } from './site';
 
-export type TrackId = 'stage-a' | 'stage-b' | 'grades-7-9';
+export type TrackId = 'stage-a' | 'stage-b' | 'grades-7-9' | 'gifted' | 'reports';
 
 export interface TopicConfig {
   id: TopicId;
@@ -36,7 +37,7 @@ export interface TrackConfig {
 }
 
 export const examConfig = {
-  siteName: 'מתכוננים למבחן קרני',
+  siteName: SITE_NAME,
   tagline: 'תרגול מתקדם לקראת מבחן הכניסה לחטיבה',
   targetAgeLabel: 'גילאי 11–13',
   gradesLabel: 'כיתות ו׳–ז׳',
@@ -61,6 +62,21 @@ export const examConfig = {
       name: 'כניסה לז׳–ט׳',
       shortName: 'כניסה לז׳–ט׳',
       description: 'מבנה מבחן הכניסה לכיתות ז׳–ט׳: כמותי, מילולי, צורני ומכניקה, ברמת קושי גבוהה.',
+    },
+    {
+      // §54.3: the new מבחן מחוננים library (Lev track), built from the
+      // same generators and checked under §§18/25/48 rules by construction.
+      id: 'gifted',
+      name: 'מבחן מחוננים',
+      shortName: 'מבחן מחוננים',
+      description: 'תרגול ברמת מבחן המחוננים: כמותי, מילולי, צורני ומכניקה.',
+    },
+    {
+      // §54.3: תעודות כיתה ה׳ וו׳ guide + practice sheet.
+      id: 'reports',
+      name: 'תעודות כיתה ה׳ וו׳',
+      shortName: 'תעודות',
+      description: 'מדריך קצר ותרגול בקריאת תעודות בית ספר.',
     },
   ] as TrackConfig[],
 
@@ -155,6 +171,22 @@ export const examConfig = {
       { topicId: 'figures' as TopicId, count: 20 },
       { topicId: 'mechanics' as TopicId, count: 10 },
     ],
+    // §54: מבחן מחוננים exams mirror the grades 7–9 chapter structure.
+    gifted: [
+      { topicId: 'arithmetic' as TopicId, count: 15 },
+      { topicId: 'wordproblems' as TopicId, count: 15 },
+      { topicId: 'series' as TopicId, count: 10 },
+      // §54: verbal is smaller than grades-7-9 here because the gifted
+      // verbal pool (new pairs in generators.ts) is deliberately small;
+      // sentences (extra frames) fills the verbal domain.
+      { topicId: 'verbal' as TopicId, count: 6 },
+      { topicId: 'sentences' as TopicId, count: 16 },
+      { topicId: 'logic' as TopicId, count: 8 },
+      { topicId: 'figures' as TopicId, count: 20 },
+      { topicId: 'mechanics' as TopicId, count: 10 },
+    ],
+    // §54: the reports area is a guide + one practice sheet, no exams.
+    reports: [{ topicId: 'reading' as TopicId, count: 10 }],
   } satisfies Record<TrackId, { topicId: TopicId; count: number }[]>,
 
   /** Chapters used when building review sheets, per track. */
@@ -171,6 +203,17 @@ export const examConfig = {
       'figures',
       'mechanics',
     ] as TopicId[],
+    gifted: [
+      'arithmetic',
+      'wordproblems',
+      'series',
+      'verbal',
+      'sentences',
+      'logic',
+      'figures',
+      'mechanics',
+    ] as TopicId[],
+    reports: ['reading'] as TopicId[],
   } satisfies Record<TrackId, TopicId[]>,
 
   levels: [

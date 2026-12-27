@@ -36,6 +36,12 @@ describe('content bundle', () => {
       expect(inTier.length).toBeGreaterThanOrEqual(6);
     }
     for (const sheet of sheets) {
+      // §54: the תעודות guide sheet is a short single-passage practice
+      // sheet, exempt from the 12–15 / three-domain bands.
+      if (sheet.track === 'reports') {
+        expect(sheet.questionIds.length).toBeGreaterThanOrEqual(1);
+        continue;
+      }
       expect(sheet.questionIds.length).toBeGreaterThanOrEqual(12);
       expect(sheet.questionIds.length).toBeLessThanOrEqual(15);
       const domains = new Set(sheet.topicIds.map((t) => domainOfTopic(t)));

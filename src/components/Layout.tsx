@@ -31,6 +31,7 @@ function buildNavItems() {
     { to: '/games', label: he.nav.games, icon: '🎲', end: false },
     { to: '/review', label: he.nav.review, icon: '📚', end: false },
     { to: '/videos', label: he.nav.videos, icon: '🎬', end: false },
+    { to: '/reports', label: he.nav.reports, icon: '📋', end: false },
     { to: '/parents', label: he.nav.parents, icon: '👨‍👩‍👧', end: false },
   ];
 }
@@ -252,6 +253,11 @@ export default function Layout() {
         <main id="content" className="content" tabIndex={-1}>
           <Outlet key={langCode} />
         </main>
+
+        {/* §54.5: footer disclaimer. */}
+        <footer className="site-footer">
+          <p>{he.parents.disclaimer}</p>
+        </footer>
       </div>
     </div>
   );

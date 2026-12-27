@@ -126,6 +126,12 @@ for (const quiz of quizzes) {
         errors.push(`Exam ${quiz.id} topic ${expected.topicId}: ${actual}, expected ${expected.count}`);
       }
     }
+  } else if (quiz.track === 'reports') {
+    // §54: the תעודות guide sheet is a short single-passage practice
+    // sheet, exempt from the 12–15 / three-domain sheet bands.
+    if (quiz.questionIds.length === 0) {
+      errors.push(`Sheet ${quiz.id} has no questions`);
+    }
   } else {
     if (quiz.questionIds.length < 12 || quiz.questionIds.length > 15) {
       errors.push(`Sheet ${quiz.id} has ${quiz.questionIds.length} questions, expected 12-15`);
@@ -1624,6 +1630,101 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §54 rebrand + Lev track: new name everywhere, Lev library, pending-confirmation lists ---
+{
+  const forbidden54 = ['מתכוננים למבחן קרני', 'מתכוננים למבחן הכניסה'];
+  const scanFiles54: string[] = [
+    join(process.cwd(), 'index.html'),
+    join(process.cwd(), 'vite.config.ts'),
+    join(process.cwd(), 'public', 'og-image.svg'),
+  ];
+  const walk54 = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk54(full);
+      else if (/\.(ts|tsx)$/.test(entry.name)) scanFiles54.push(full);
+    }
+  };
+  walk54(join(process.cwd(), 'src'));
+  for (const file of scanFiles54) {
+    const text = readFileSync(file, 'utf8');
+    for (const phrase of forbidden54) {
+      if (text.includes(phrase)) {
+        errors.push(`§54: old site name phrase "${phrase}" still present in ${file.replace(process.cwd(), '')}`);
+      }
+    }
+  }
+  const siteTs54 = readFileSync(join(process.cwd(), 'src', 'config', 'site.ts'), 'utf8');
+  if (!siteTs54.includes("SITE_NAME = 'מבחני המחוננים'")) {
+    errors.push('§54: SITE_NAME in src/config/site.ts must be "מבחני המחוננים"');
+  }
+  const he54 = readFileSync(join(process.cwd(), 'src', 'i18n', 'he.ts'), 'utf8');
+  for (const required54 of [
+    'אתם מתכוננים למבחן המחוננים',
+    'מבחני המחוננים: לחצו כאן',
+    'חזרה לדף הכללי',
+    'איך מתקבלים?',
+    'הכנה לא מבטיחה קבלה. זה תרגול בלבד.',
+    'אתר עצמאי. אינו קשור רשמית למכון לב או למשרד החינוך. התוכן הוא תרגול מקורי.',
+  ]) {
+    if (!he54.includes(required54)) {
+      errors.push(`§54: he.ts strings missing required text: ${required54}`);
+    }
+  }
+  const home54 = readFileSync(join(process.cwd(), 'src', 'pages', 'HomePage.tsx'), 'utf8');
+  if (!home54.includes('greetingLev') || !home54.includes('switchLev') || !home54.includes('backGeneral')) {
+    errors.push('§54: home page must render the Lev greeting and both track-switch buttons');
+  }
+  const giftedSheets54 = quizzes.filter((q) => q.track === 'gifted' && q.kind === 'review');
+  const giftedExams54 = quizzes.filter((q) => q.track === 'gifted' && q.kind === 'exam');
+  if (giftedSheets54.length < 15) {
+    errors.push(`§54: Lev track needs at least 15 gifted review sheets (has ${giftedSheets54.length})`);
+  }
+  if (giftedExams54.length < 3) {
+    errors.push(`§54: Lev track needs at least 3 gifted exams (has ${giftedExams54.length})`);
+  }
+  const countOps54 = (stem: string): number => {
+    const expr = stem.match(/כמה זה (.+?)\?/)?.[1] ?? stem;
+    if (/[A-Za-z]\s*\+\s*[A-Za-z]\s*=/.test(expr)) return 2;
+    return (expr.match(/\+|−|-|×|÷|\*|\/|\^|%/g) ?? []).length;
+  };
+  for (const exam of giftedExams54) {
+    if (exam.questionIds.length !== 100) {
+      errors.push(`§54: gifted exam ${exam.id} must have exactly 100 questions (has ${exam.questionIds.length})`);
+    }
+    if (exam.title.includes('קרני')) {
+      errors.push(`§54: gifted exam title must be neutral (no "קרני"): ${exam.title}`);
+    }
+    for (const qid of exam.questionIds) {
+      const q = questionById.get(qid);
+      if (!q) continue;
+      if (q.topicId === 'arithmetic' && countOps54(q.stem) < 2) {
+        errors.push(`§54: single-operation arithmetic in gifted exam ${exam.id} (${q.id})`);
+      }
+      const outcome = auditQuestion(q, q.passageId ? passageByIdForAudit.get(q.passageId) : undefined);
+      if (outcome.verdict !== 'VALID' || outcome.validIndices[0] !== q.correctIndex) {
+        errors.push(`§54: gifted exam key mismatch in ${exam.id} (${q.id}, verdict ${outcome.verdict})`);
+      }
+    }
+  }
+  const reportsQuizzes54 = quizzes.filter((q) => q.track === 'reports');
+  if (reportsQuizzes54.length < 1) {
+    errors.push('§54: תעודות area needs at least one practice sheet');
+  }
+  const contentReview54 = existsSync(join(process.cwd(), 'reports', 'content-review.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'content-review.md'), 'utf8')
+    : '';
+  if (!contentReview54.includes('נדרש אישור מהמכון') || !contentReview54.includes('נדרש מידע מהמכון')) {
+    errors.push('§54: reports/content-review.md must list items pending institute confirmation/information');
+  }
+  const seoSetup54 = existsSync(join(process.cwd(), 'reports', 'seo-setup.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'seo-setup.md'), 'utf8')
+    : '';
+  if (!seoSetup54.includes('עורך דין')) {
+    errors.push('§54: reports/seo-setup.md must carry the legal-review note');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));
@@ -1773,7 +1874,7 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     errors.push('§40: public/sitemap.xml is missing');
   }
   const indexHtml40 = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
-  if (!indexHtml40.includes('<title>מתכוננים למבחן קרני</title>')) {
+  if (!indexHtml40.includes('<title>מבחני המחוננים</title>')) {
     errors.push('§40: static <title> must be the Hebrew brand name');
   }
 }

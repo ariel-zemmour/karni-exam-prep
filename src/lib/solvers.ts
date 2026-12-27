@@ -1,5 +1,8 @@
 import {
   ANTONYM_PAIRS,
+  GIFTED_ANTONYM_PAIRS,
+  GIFTED_IDIOM_PAIRS,
+  GIFTED_SYNONYM_PAIRS,
   IDIOM_PAIRS,
   RELATIONS,
   SYNONYM_PAIRS,
@@ -1892,7 +1895,9 @@ export function solveVerbal(question: Question): SolverResult | null {
   const vocabMatch = stem.match(/(?:הנרדפת|ההפוכה) ל־(.+?)\?/);
   if (vocabMatch) {
     const synonym = stem.includes('הנרדפת');
-    const pairs = synonym ? SYNONYM_PAIRS : ANTONYM_PAIRS;
+    const pairs = synonym
+      ? [...SYNONYM_PAIRS, ...GIFTED_SYNONYM_PAIRS]
+      : [...ANTONYM_PAIRS, ...GIFTED_ANTONYM_PAIRS];
     const word = vocabMatch[1].trim();
     const pair = pairs.find(([a, b]) => a === word || b === word);
     if (!pair) return null;
@@ -1911,7 +1916,9 @@ export function solveVerbal(question: Question): SolverResult | null {
   if (stem.includes('משמעות הביטוי')) {
     const idiomMatch = stem.match(/"([^"]+)"/);
     if (!idiomMatch) return null;
-    const entry = IDIOM_PAIRS.find(([idiom]) => idiom === idiomMatch[1]);
+    const entry = [...IDIOM_PAIRS, ...GIFTED_IDIOM_PAIRS].find(
+      ([idiom]) => idiom === idiomMatch[1],
+    );
     if (!entry) return null;
     const validIndices: number[] = [];
     question.options.forEach((option, index) => {

@@ -8,6 +8,7 @@ import { useStoreVersion } from '../hooks/useStoreVersion';
 import { he } from '../i18n/he';
 import { formatClock } from '../lib/scoring';
 import { getAllVideoRecords, getVideoRecord } from '../lib/storage';
+import { isLevMode, isLevVideo } from '../lib/siteTrack';
 
 type AudienceFilter = VideoAudience | 'all';
 type TrackFilter = VideoTrack | 'all';
@@ -81,9 +82,12 @@ export default function VideosListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [records]);
 
+  const levMode = isLevMode();
   const filtered = useMemo(() => {
     const term = search.trim();
     return videos.filter((video) => {
+      // §54.3: in Lev mode only Lev-track videos are shown (hidden, not deleted).
+      if (levMode && !isLevVideo(video)) return false;
       if (audience !== 'all' && video.audience !== audience) return false;
       if (track !== 'all' && video.track !== track) return false;
       if (term) {
@@ -93,7 +97,7 @@ export default function VideosListPage() {
       }
       return true;
     });
-  }, [audience, track, search]);
+  }, [audience, track, search, levMode]);
 
   return (
     <div>

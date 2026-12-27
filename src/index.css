@@ -811,6 +811,27 @@ select {
   margin-top: 12px;
 }
 
+/* §54: home Lev-track switch + process section + footer disclaimer. */
+.track-switch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.process-section ol {
+  margin: 8px 0;
+  padding-inline-start: 22px;
+}
+
+.site-footer {
+  padding: 10px 18px 18px;
+  text-align: center;
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+
 .feedback-box {
   /* §53.2: the explanation sits inside its own question card, after
      that question's options — the top border anchors it visually. */

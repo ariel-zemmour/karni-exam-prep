@@ -7,8 +7,8 @@ export const reviewed = false;
 
 export default {
   brand: {
-    name: 'الاستعداد لامتحان كارني',
-    short: 'كارني',
+    name: 'اختبارات الموهوبين',
+    short: 'الموهوبين',
     tagline: 'تدريب ممتع، خطوة بعد خطوة',
   },
   nav: {

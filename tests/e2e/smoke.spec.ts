@@ -4,6 +4,11 @@ import { expect, test } from '@playwright/test';
 import { getQuizQuestions, quizById } from '../../src/data/content';
 
 test('videos library, player, watched badge, mini-quiz and print summary', async ({ page }) => {
+  // §54: default track is Lev (stage-a videos hidden); this flow
+  // exercises the full library, so seed the general track.
+  await page.addInitScript(() => {
+    localStorage.setItem('karni.v1.settings.track', '"general"');
+  });
   await page.goto('/');
   await page.getByRole('link', { name: /סרטונים/ }).first().click();
   await expect(page.locator('.video-card')).toHaveCount(43);
@@ -362,6 +367,11 @@ test('sheet labels match computed difficulty levels; quarter question not presen
   const { levelForScore } = await import('../../src/config/difficulty');
   const levelNames: Record<number, string> = { 1: 'קל', 2: 'בינוני', 3: 'מאתגר' };
 
+  // §54: Lev mode adds a reports guide card; seed the general track so
+  // the flat sheet list matches the quiz count exactly.
+  await page.addInitScript(() => {
+    localStorage.setItem('karni.v1.settings.track', '"general"');
+  });
   await page.goto('/#/review');
   const reviewQuizzes = quizzes.filter((q) => q.kind === 'review');
   await expect(page.locator('.quiz-card')).toHaveCount(reviewQuizzes.length);
@@ -782,6 +792,68 @@ test('exam-a-1 §53 only=1: one question, its own explanation and video button',
 
   await card.getByRole('button', { name: /הסבר מונפש/ }).click();
   await expect(card.locator('.step-player')).toBeVisible();
+});
+
+test('home §54: Lev greeting, switch buttons, process steps; switch stores track and exams show gifted area', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('h1')).toContainText('אתם מתכוננים למבחן המחוננים');
+  await expect(page.locator('.hero')).toContainText('מכון לב');
+  await expect(page.locator('.process-section li')).toHaveCount(3);
+  await expect(page.locator('.process-section')).toContainText('איך מתקבלים?');
+  await expect(page.locator('.process-section')).toContainText(
+    'הכנה לא מבטיחה קבלה. זה תרגול בלבד.',
+  );
+  await expect(page.locator('.process-section')).not.toContainText('%');
+
+  await page.getByRole('button', { name: /חזרה לדף הכללי/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"general"');
+  await page.goto('/#/exams');
+  await expect(page.locator('.quiz-card').first()).toBeVisible();
+
+  await page.goto('/');
+  await page.getByRole('button', { name: /מבחני המחוננים: לחצו כאן/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
+  await page.goto('/#/exams');
+  await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
+  await expect(page.locator('body')).toContainText('מבחן קרני');
+
+  await page.goto('/#/reports');
+  await expect(page.locator('h1')).toContainText('תעודות כיתה ה׳ וו׳');
+});
+
+test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({
+  page,
+}) => {
+  await page.goto('/#/review/sheet-combined-3/computer');
+  const card = page
+    .locator('.question-card')
+    .filter({ hasText: 'כמה הוקצו יחד לכלים ולהכרזות' })
+    .first();
+  await expect(card).toBeVisible();
+  await card.locator('.option-card').nth(3).click();
+  const stored = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.endsWith('quizzes'));
+    const all = key ? JSON.parse(localStorage.getItem(key) ?? '{}') : {};
+    return all['sheet-combined-3']?.answers?.['q-639'];
+  });
+  expect(stored).toBe(3);
+  await page.getByRole('button', { name: /בדיקה/ }).last().click();
+  const confirmBtn = page.getByRole('button', { name: /בכל זאת/ });
+  if (await confirmBtn.isVisible().catch(() => false)) {
+    await confirmBtn.click();
+  }
+  await expect(card.locator('.option-card').nth(3)).toHaveClass(/is-correct/);
+  await expect(card.locator('.option-card.is-wrong')).toHaveCount(0);
 });
 
 test('first visit: site tour panel shows on home, dismiss persists, settings replays it (§39)', async ({

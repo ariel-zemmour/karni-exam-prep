@@ -7,8 +7,8 @@ export const reviewed = false;
 
 export default {
   brand: {
-    name: 'Preparación para el examen Karni',
-    short: 'Karni',
+    name: 'Exámenes para superdotados',
+    short: 'Superdotados',
     tagline: 'Práctica divertida, paso a paso',
   },
   nav: {

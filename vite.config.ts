@@ -1,14 +1,14 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { SITE_BASE_URL } from './src/config/site';
+import { SITE_BASE_URL, SITE_NAME } from './src/config/site';
 
 /** §40 SEO: static canonical/OG/JSON-LD injected from the single site constant. */
 const seoPlugin = {
   name: 'karni-seo',
   transformIndexHtml() {
-    const title = 'מתכוננים למבחן קרני';
+    const title = SITE_NAME;
     const description =
-      'אתר תרגול ידידותי לילדים לקראת מבחן קרני: מבחני תרגול, משחקי חשיבה ודפי חזרה להדפסה.';
+      'אתר תרגול ידידותי לילדים לקראת מבחני המחוננים של מכון לב: מבחני תרגול, משחקי חשיבה ודפי חזרה להדפסה.';
     return [
       { tag: 'link', attrs: { rel: 'canonical', href: `${SITE_BASE_URL}/` }, injectTo: 'head' as const },
       { tag: 'meta', attrs: { name: 'robots', content: 'index, follow' }, injectTo: 'head' as const },
@@ -30,7 +30,6 @@ const seoPlugin = {
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           name: title,
-          alternateName: 'Karni Exam Prep',
           url: `${SITE_BASE_URL}/`,
           inLanguage: 'he',
           description,

@@ -1,4 +1,4 @@
-# Karni Exam Prep — מתכוננים למבחן קרני
+# מבחני המחוננים (Gifted Exams)
 
 Hebrew-only, RTL, offline-capable React app that helps grade-6 students
 (ages about 11–12) prepare for the Karni gifted exam for entry to the
@@ -525,6 +525,23 @@ Run `npm run validate` after any content change.
     The key therefore stays solver-confirmed (ג, never ב); the
     stem's rule statement was removed (§38.2/38.4 validator rules
     are enforced against the solver's unique answer).
+  - §54 rebrand: the site name is "מבחני המחוננים" (`SITE_NAME` in
+    `src/config/site.ts`, also `examConfig.siteName`); the home
+    greeting/subtitle/switch/process texts are Hebrew-only strings
+    (the rest of the interface keeps its §22 languages). The site
+    track switch is stored at `karni.v1.settings.track`
+    (`getSiteTrack`/`setSiteTrack` in `src/lib/storage.ts`), default
+    Lev. In Lev mode the exams/review pages show the מבחן קרני,
+    מבחן מחוננים and תעודות areas, videos are filtered to the
+    general/stage-b libraries, and games to worlds drawing Lev
+    chapters; hidden content stays in the bank (§25). The gifted
+    library is built compliant with §§36/48 by construction (levels
+    2–3 exam plans, two-operation arithmetic); §48/§51/§52 scopes
+    are unchanged. The admission-process text and anything depending
+    on institute details are listed in `reports/content-review.md`
+    as pending institute confirmation; the legal note is in
+    `reports/seo-setup.md`. Brand names in the non-Hebrew interfaces
+    are natural translations of the new name.
   - §52 Q73: the screenshot stem "× 9 □ + 49 = 13" is not in the
     bank verbatim (stored q-73 is "9 × □ + 13 = 49" = 4, parseable).
     Per the §48.1/§51.3 precedent, q-73 is hidden from exam-a-1 and
