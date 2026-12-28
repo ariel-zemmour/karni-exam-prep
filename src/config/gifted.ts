@@ -1,5 +1,6 @@
 /**
- * §57 provisional Gifted chapter map (STRUCTURE ONLY).
+ * §58.4: זמני, ממתין לאישור מהמכון — provisional Gifted chapter map
+ * (STRUCTURE ONLY).
  *
  * Derived from the STRUCTURE (chapter types, difficulty, item format)
  * of two reference samples — a grade-6 sample (Gaonchik publisher) and
@@ -24,6 +25,7 @@ export interface GiftedChapter {
   referenceAges: string;
 }
 
+/** §58.4: זמני, ממתין לאישור מהמכון. */
 export const GIFTED_CHAPTERS: GiftedChapter[] = [
   // Verbal (§57.2)
   { id: 'analogy-relation', domain: 'verbal', nameHe: 'אנלוגיות עם קשר מוגדר (חלק ושלם, תפקיד, הפך, קטגוריה)', referenceAges: '10–14' },

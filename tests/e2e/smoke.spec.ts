@@ -830,6 +830,10 @@ test('home §55: one switch box top-left, middle heading both views, process onl
   await expect(page.locator('h1')).toContainText('תעודות כיתה ה׳ וו׳');
 
   // Back to Karni view from the same box; reload keeps the last view.
+  // §58.2: the provisional chapter map is never rendered to children.
+  const giftedBody = await page.locator('body').innerText();
+  expect(giftedBody).not.toContain('מטריצת 3×3');
+  expect(giftedBody).not.toContain('מהירות על מסוע נע');
   await page.goto('/');
   await page.locator('.track-switch-box button').click();
   await expect

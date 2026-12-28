@@ -68,6 +68,18 @@
   the exam. No code path in the §52 repair reads or rewrites stored
   answer records.
 
+## 2026-12-28 — §58.1: test-count trace for the "232/232" report
+
+- The §57 report said 232 unit tests passed. Traced per file in
+  `reports/test-run.md` (Karni / Shared / Empty-gifted). Finding:
+  4 tests in `tests/section57.test.ts` are generator-capability
+  probes on synthetic items — they never read the Gifted set (it has
+  zero items), so they never counted as Gifted coverage. The probes
+  are now labeled "capability only, nothing enters the set"; the
+  count itself (232) was accurate, but its Gifted-set component is
+  0 items / 0 tests, which is correct while the set is empty.
+  No test was deleted; wording fixed.
+
 ## 2026-12-22 — Owner report: sheet-combined-3 Q9 "answered correctly but marked wrong"
 
 - **Report:** the passage (budget: posters 99, tools 67, total 241)

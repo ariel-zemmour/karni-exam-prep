@@ -1964,6 +1964,47 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   if (/מהי התוצאה של|כמה זה \d/.test(giftedSrc57)) {
     errors.push('§57: gifted.ts must contain chapter structure only, no sample questions');
   }
+  // §58.4: every chapter list carries the provisional marker, and the
+  // map is never rendered to children (no src import outside tests).
+  const PROVISIONAL58 = 'זמני, ממתין לאישור מהמכון';
+  const chapterListFiles58 = [
+    join(process.cwd(), 'src', 'config', 'gifted.ts'),
+    join(process.cwd(), 'reports', 'content-review.md'),
+    join(process.cwd(), 'reports', 'test-run.md'),
+    join(process.cwd(), 'README.md'),
+  ];
+  for (const file of chapterListFiles58) {
+    const text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+    const listsChapters =
+      text.includes('GIFTED_CHAPTERS') ||
+      text.includes('analogy-relation') ||
+      text.includes('מטריצת 3×3') ||
+      text.includes('21 פרקים') ||
+      text.includes('21 chapters');
+    if (listsChapters && !text.includes(PROVISIONAL58)) {
+      errors.push(`§58: chapter list in ${file.replace(process.cwd(), '')} lacks "${PROVISIONAL58}"`);
+    }
+  }
+  if (!existsSync(join(process.cwd(), 'reports', 'test-run.md'))) {
+    errors.push('§58: reports/test-run.md is missing');
+  }
+  // The provisional map must not be imported by any app code (only tests).
+  const srcFiles58: string[] = [];
+  const walk58 = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk58(full);
+      else if (/\.(ts|tsx)$/.test(entry.name)) srcFiles58.push(full);
+    }
+  };
+  walk58(join(process.cwd(), 'src'));
+  for (const file of srcFiles58) {
+    if (file.endsWith('gifted.ts')) continue;
+    const text = readFileSync(file, 'utf8');
+    if (/from\s+['"][^'"]*config\/gifted['"]/.test(text) || /GIFTED_CHAPTER/.test(text)) {
+      errors.push(`§58: provisional chapter map must not be rendered by app code (${file.replace(process.cwd(), '')})`);
+    }
+  }
 }
 
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---

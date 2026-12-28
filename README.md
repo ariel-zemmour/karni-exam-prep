@@ -534,13 +534,13 @@ Run `npm run validate` after any content change.
     and the Gifted set stays EMPTY until the owner provides the
     chapter list and samples — marked "נדרש מידע מהמכון" in
     `reports/content-review.md` (§56.2/§56.5). §57 adds a provisional
-    chapter map (`src/config/gifted.ts`, 21 chapters across verbal/
+    chapter map — זמני, ממתין לאישור מהמכון (`src/config/gifted.ts`, 21 chapters across verbal/
     quantitative/figural) learned from the STRUCTURE only of two
     reference samples — grade-6 Gaonchik and grade-7 Noam, both
     recorded in `reports/content-review.md` as "reference only"
     (neither is Lev; both are all-rights-reserved, so no question,
     figure, option or explanation is copied or paraphrased). The map
-    is marked "נדרש אישור מהמכון" and authorizes no items: until the
+    is marked זמני, ממתין לאישור מהמכון and authorizes no items: until the
     owner confirms the institute, chapter names, per-chapter counts,
     time limit and answer format (§57.4), the Gifted set stays empty.
     No Karni item is

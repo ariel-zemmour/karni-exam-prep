@@ -1,4 +1,19 @@
-# Deployment (§30)
+# Deployment (§30, §58.3)
+
+## §57 deployment review (§58.3)
+
+- Deployment containing §57 (commit `4ff96d0` "Section 57: provisional
+  Gifted chapter map…"): Vercel deployment
+  `dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC`
+  (`karni-exam-prep-2c3yllamh-ariel-9d45.vercel.app`), created
+  Mon Dec 28 2026 16:22:28 GMT+0200, status Ready, promoted to
+  production on both aliases (`karni5.vercel.app`,
+  `karni-exam-prep.vercel.app`).
+- **User-visible text changed by §57: NONE.** §57 touched only
+  `src/config/gifted.ts` (provisional map, imported by no app code),
+  `reports/content-review.md`, the validator and tests. No rollback
+  was performed; the deployment was kept as-is (§58.3: rollback only
+  if user-visible text changed — it did not).
 
 ## Addresses
 
