@@ -12,6 +12,7 @@ import { getAuthProfile } from '../auth/profile';
 import { syncProgress } from '../auth/progressSync';
 import Mascot from './Mascot';
 import ProfileButton from './ProfileButton';
+import { isGiftedView } from '../lib/siteTrack';
 
 function GearIcon() {
   return (
@@ -24,16 +25,21 @@ function GearIcon() {
   );
 }
 
-function buildNavItems() {
-  return [
+function buildNavItems(giftedView: boolean) {
+  // §56.3: the Gifted view's sidebar shows only Gifted-set destinations
+  // (the תעודות guide is a Karni-set page, so it is hidden there).
+  const items: { to: string; label: string; icon: string; end: boolean }[] = [
     { to: '/', label: he.nav.home, icon: '🏠', end: true },
     { to: '/exams', label: he.nav.exams, icon: '📝', end: false },
     { to: '/games', label: he.nav.games, icon: '🎲', end: false },
     { to: '/review', label: he.nav.review, icon: '📚', end: false },
     { to: '/videos', label: he.nav.videos, icon: '🎬', end: false },
-    { to: '/reports', label: he.nav.reports, icon: '📋', end: false },
-    { to: '/parents', label: he.nav.parents, icon: '👨‍👩‍👧', end: false },
   ];
+  if (!giftedView) {
+    items.push({ to: '/reports', label: he.nav.reports, icon: '📋', end: false });
+  }
+  items.push({ to: '/parents', label: he.nav.parents, icon: '👨‍👩‍👧', end: false });
+  return items;
 }
 
 export default function Layout() {
@@ -161,7 +167,7 @@ export default function Layout() {
 
         <nav aria-label={he.nav.primary} className="main-nav">
           <ul>
-            {buildNavItems().map((item) => (
+            {buildNavItems(isGiftedView()).map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}

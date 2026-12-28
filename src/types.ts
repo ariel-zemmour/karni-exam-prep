@@ -1,4 +1,4 @@
-import type { TopicId, TrackId } from './config/exam';
+import type { ContentSet, TopicId, TrackId } from './config/exam';
 import type { DifficultyFeatures } from './config/difficulty';
 
 export type Difficulty = 1 | 2 | 3;
@@ -66,6 +66,8 @@ export interface Question {
   id: string;
   topicId: TopicId;
   track: TrackId;
+  /** §56.1: content set ('karni' | 'gifted') — the library filter field. */
+  contentTrack?: ContentSet;
   difficulty: Difficulty;
   stem: string;
   passageId?: string;
@@ -93,6 +95,8 @@ export interface Quiz {
   id: string;
   kind: QuizKind;
   track: TrackId;
+  /** §56.1: content set ('karni' | 'gifted') — the library filter field. */
+  contentTrack?: ContentSet;
   title: string;
   description: string;
   topicIds: TopicId[];

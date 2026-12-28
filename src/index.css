@@ -857,6 +857,13 @@ select {
   opacity: 0.75;
 }
 
+/* §56.3/§56.5: empty Gifted set state (Hebrew message only). */
+.empty-state {
+  text-align: center;
+  font-weight: 600;
+  padding: 22px 12px;
+}
+
 .feedback-box {
   /* §53.2: the explanation sits inside its own question card, after
      that question's options — the top border anchors it visually. */

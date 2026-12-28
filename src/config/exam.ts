@@ -6,6 +6,20 @@ import { SITE_NAME } from './site';
 
 export type TrackId = 'stage-a' | 'stage-b' | 'grades-7-9' | 'gifted' | 'reports';
 
+/** §56.1: the two separate content sets. */
+export type ContentSet = 'karni' | 'gifted';
+
+/**
+ * §56.1/§56.4: map an authoring track to its content set. The §54
+ * gifted/reports authoring pools are removed by §56, so today every
+ * track maps to 'karni'; a future gifted pool must use track
+ * 'gifted' here (and only after institute confirmation, §56.2).
+ */
+export function contentSetOfTrack(track: TrackId): ContentSet {
+  void track;
+  return 'karni';
+}
+
 export interface TopicConfig {
   id: TopicId;
   name: string;
@@ -171,20 +185,10 @@ export const examConfig = {
       { topicId: 'figures' as TopicId, count: 20 },
       { topicId: 'mechanics' as TopicId, count: 10 },
     ],
-    // §54: מבחן מחוננים exams mirror the grades 7–9 chapter structure.
-    gifted: [
-      { topicId: 'arithmetic' as TopicId, count: 15 },
-      { topicId: 'wordproblems' as TopicId, count: 15 },
-      { topicId: 'series' as TopicId, count: 10 },
-      // §54: verbal is smaller than grades-7-9 here because the gifted
-      // verbal pool (new pairs in generators.ts) is deliberately small;
-      // sentences (extra frames) fills the verbal domain.
-      { topicId: 'verbal' as TopicId, count: 6 },
-      { topicId: 'sentences' as TopicId, count: 16 },
-      { topicId: 'logic' as TopicId, count: 8 },
-      { topicId: 'figures' as TopicId, count: 20 },
-      { topicId: 'mechanics' as TopicId, count: 10 },
-    ],
+    // §56.2/§56.5: the Gifted set is EMPTY until the owner provides the
+    // chapter list and samples (marked in reports/content-review.md).
+    // No gifted exams/sheets are generated from invented chapters.
+    gifted: [],
     // §54: the reports area is a guide + one practice sheet, no exams.
     reports: [{ topicId: 'reading' as TopicId, count: 10 }],
   } satisfies Record<TrackId, { topicId: TopicId; count: number }[]>,
@@ -203,16 +207,8 @@ export const examConfig = {
       'figures',
       'mechanics',
     ] as TopicId[],
-    gifted: [
-      'arithmetic',
-      'wordproblems',
-      'series',
-      'verbal',
-      'sentences',
-      'logic',
-      'figures',
-      'mechanics',
-    ] as TopicId[],
+    // §56.2: no gifted chapters until the owner provides them.
+    gifted: [] as TopicId[],
     reports: ['reading'] as TopicId[],
   } satisfies Record<TrackId, TopicId[]>,
 

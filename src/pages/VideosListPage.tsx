@@ -8,7 +8,7 @@ import { useStoreVersion } from '../hooks/useStoreVersion';
 import { he } from '../i18n/he';
 import { formatClock } from '../lib/scoring';
 import { getAllVideoRecords, getVideoRecord } from '../lib/storage';
-import { isLevMode, isLevVideo } from '../lib/siteTrack';
+import { currentContentSet, isGiftedView } from '../lib/siteTrack';
 
 type AudienceFilter = VideoAudience | 'all';
 type TrackFilter = VideoTrack | 'all';
@@ -82,12 +82,14 @@ export default function VideosListPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [records]);
 
-  const levMode = isLevMode();
+  // §56.1: filter by the video's content set for the current view.
+  void isGiftedView();
+  const viewSet = currentContentSet();
+  const giftedView = isGiftedView();
   const filtered = useMemo(() => {
     const term = search.trim();
     return videos.filter((video) => {
-      // §54.3: in Lev mode only Lev-track videos are shown (hidden, not deleted).
-      if (levMode && !isLevVideo(video)) return false;
+      if ((video.contentTrack ?? 'karni') !== viewSet) return false;
       if (audience !== 'all' && video.audience !== audience) return false;
       if (track !== 'all' && video.track !== track) return false;
       if (term) {
@@ -97,7 +99,7 @@ export default function VideosListPage() {
       }
       return true;
     });
-  }, [audience, track, search, levMode]);
+  }, [audience, track, search, viewSet]);
 
   return (
     <div>
@@ -152,7 +154,11 @@ export default function VideosListPage() {
         </label>
       </div>
 
-      {filtered.length === 0 ? <p>{he.videos.noResults}</p> : null}
+      {giftedView && filtered.length === 0 ? (
+        <p className="empty-state">{he.nav.emptyState}</p>
+      ) : filtered.length === 0 ? (
+        <p>{he.videos.noResults}</p>
+      ) : null}
 
       {VIDEO_SERIES.map((series) => {
         const list = filtered.filter((v) => v.seriesId === series.id);

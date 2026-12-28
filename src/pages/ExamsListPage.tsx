@@ -7,7 +7,7 @@ import type { Quiz } from '../types';
 import { useStoreVersion } from '../hooks/useStoreVersion';
 import { format, getCurrentLanguageCode, he } from '../i18n/he';
 import { getQuizProgress } from '../lib/storage';
-import { isLevMode, quizArea } from '../lib/siteTrack';
+import { currentContentSet, isGiftedView, quizBelongsToView } from '../lib/siteTrack';
 
 type TrackFilter = TrackId | 'all';
 
@@ -42,19 +42,19 @@ function ExamCard({ quiz }: { quiz: Quiz }) {
 export default function ExamsListPage() {
   useStoreVersion();
   const [track, setTrack] = useState<TrackFilter>('all');
-  const levMode = isLevMode();
+  // §56.1: the library filters by the item's content set for the view.
+  const giftedView = isGiftedView();
+  const viewSet = currentContentSet();
 
   const exams = useMemo(
-    () => quizzes.filter((q) => q.kind === 'exam' && (levMode || track === 'all' || q.track === track)),
-    [track, levMode],
-  );
-  const levSections = useMemo(
     () =>
-      (['karni', 'gifted'] as const).map((area) => ({
-        area,
-        exams: exams.filter((q) => quizArea(q) === area),
-      })),
-    [exams],
+      quizzes.filter(
+        (q) =>
+          q.kind === 'exam' &&
+          quizBelongsToView(q, viewSet) &&
+          (giftedView || track === 'all' || q.track === track),
+      ),
+    [track, giftedView, viewSet],
   );
 
   return (
@@ -67,7 +67,7 @@ export default function ExamsListPage() {
         </p>
       ) : null}
 
-      {!levMode ? (
+      {!giftedView ? (
       <div className="filters" role="group" aria-label={he.exams.stageA}>
         <button
           type="button"
@@ -96,20 +96,8 @@ export default function ExamsListPage() {
       </div>
       ) : null}
 
-      {levMode ? (
-        levSections.map(
-          (section) =>
-            section.exams.length > 0 && (
-              <section key={section.area}>
-                <h2 className="section-title">{he.lev[section.area]}</h2>
-                <div className="grid-cards">
-                  {section.exams.map((quiz) => (
-                    <ExamCard key={quiz.id} quiz={quiz} />
-                  ))}
-                </div>
-              </section>
-            ),
-        )
+      {giftedView && exams.length === 0 ? (
+        <p className="empty-state">{he.nav.emptyState}</p>
       ) : (
         <div className="grid-cards">
           {exams.map((quiz) => (

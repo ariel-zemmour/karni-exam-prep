@@ -17,7 +17,7 @@ import type { Difficulty, FigureSpec, Question } from '../types';
 import { questions } from './content';
 import { VIDEO_OUTLINE, VIDEO_SERIES } from './videosOutline';
 import type { VideoOutlineEntry, VideoSeriesDef } from './videosOutline';
-import type { TopicId } from '../config/exam';
+import type { ContentSet, TopicId } from '../config/exam';
 
 export { VIDEO_SERIES };
 export type { VideoSeriesDef };
@@ -94,6 +94,8 @@ export interface VideoEntry {
   seriesId: string;
   audience: VideoAudience;
   track: VideoTrack;
+  /** §56.1: content set ('karni' | 'gifted') — the library filter field. */
+  contentTrack?: ContentSet;
   icon: string;
   durationSeconds: number;
   takeaways: string[];
@@ -556,6 +558,7 @@ function buildBuiltinEntry(entry: VideoOutlineEntry): VideoEntry {
     seriesId: entry.seriesId,
     audience,
     track: entry.track,
+    contentTrack: 'karni',
     icon: entry.icon,
     durationSeconds,
     takeaways,
@@ -581,6 +584,7 @@ const externalEntries: VideoEntry[] = externalVideos.map((ext) => ({
   seriesId: ext.seriesId,
   audience: ext.audience,
   track: ext.track,
+  contentTrack: 'karni',
   icon: ext.icon,
   durationSeconds: ext.durationSeconds,
   takeaways: ext.takeaways,

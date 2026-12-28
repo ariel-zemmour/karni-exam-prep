@@ -525,6 +525,22 @@ Run `npm run validate` after any content change.
     The key therefore stays solver-confirmed (ג, never ב); the
     stem's rule statement was removed (§38.2/38.4 validator rules
     are enforced against the solver's unique answer).
+  - §56 content sets: every quiz/question/video carries
+    `contentTrack: 'karni' | 'gifted'` (the library filter field,
+    §56.1; `contentSetOfTrack` in `src/config/exam.ts`). §56
+    supersedes the §54 gifted pool: the §54-generated gifted sheets/
+    exams and reports sheet were removed from the builder (the bank
+    is back to the pre-§54 Karni set, all `contentTrack: 'karni'`),
+    and the Gifted set stays EMPTY until the owner provides the
+    chapter list and samples — marked "נדרש מידע מהמכון" in
+    `reports/content-review.md` (§56.2/§56.5). No Karni item is
+    copied into the Gifted set and vice versa; the §56 validator
+    fails on any shared stem/id. In the Gifted view the library,
+    games and videos show only the empty state ("התוכן יתווסף
+    בקרוב.") plus the process section and the switch box; the
+    Karni view is unchanged. (The now-unused gifted verbal pairs in
+    `src/lib/generators.ts` and `generateVerbalGifted` stay in code
+    for the future owner-confirmed pool; nothing generates from them.)
   - §54/§55 rebrand: the site name is "מבחני המחוננים" (`SITE_NAME`
     in `src/config/site.ts`, also `examConfig.siteName`); the home
     heading/box/process texts are Hebrew-only strings (the rest of

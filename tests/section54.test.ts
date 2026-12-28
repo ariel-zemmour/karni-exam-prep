@@ -15,7 +15,7 @@ import { examConfig } from '../src/config/exam';
 import { getQuizQuestions, passageById, questionById, quizzes } from '../src/data/content';
 import { videos } from '../src/data/videos';
 import { getSiteTrack, setSiteTrack } from '../src/lib/storage';
-import { isLevVideo, quizArea } from '../src/lib/siteTrack';
+import { isGiftedVideo } from '../src/lib/siteTrack';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -115,41 +115,33 @@ describe('§54.1/§54.2 home page greeting, subtitle, switch and process', () =>
 });
 
 describe('§54.3/§54.4 Lev track content', () => {
-  it('gifted library has at least 15 sheets and 3 exams of exactly 100 questions', () => {
-    const gifted = quizzes.filter((q) => q.track === 'gifted');
-    expect(gifted.filter((q) => q.kind === 'review').length).toBeGreaterThanOrEqual(15);
-    const exams = gifted.filter((q) => q.kind === 'exam');
-    expect(exams.length).toBeGreaterThanOrEqual(3);
-    for (const exam of exams) {
-      expect(exam.questionIds.length).toBe(100);
-      expect(exam.title).not.toContain('קרני');
-    }
-    expect(quizArea(exams[0] as never)).toBe('gifted');
-    expect(quizzes.some((q) => q.track === 'reports')).toBe(true);
+  // §56 supersedes §54.4: the Gifted set is empty until the owner
+  // provides the chapter list (see tests/section56.test.ts).
+  it('Gifted set is empty; Karni titles still exist unchanged', () => {
+    expect(quizzes.filter((q) => q.contentTrack === 'gifted')).toEqual([]);
+    expect(videos.filter((v) => v.contentTrack === 'gifted')).toEqual([]);
+    expect(quizzes.some((q) => q.contentTrack === 'karni')).toBe(true);
   });
 
-  it('Lev mode exams page groups the three areas; general mode restores without deleting', () => {
+  it('Gifted view exams page shows only the empty state; general mode restores without deleting', () => {
     setSiteTrack('lev');
     render(React.createElement(ExamsListPage));
-    expect(container.textContent).toContain('מבחן מחוננים 1');
-    const headings = [...container.querySelectorAll('h2.section-title')].map(
-      (h) => h.textContent,
-    );
-    expect(headings).toContain('מבחן קרני');
-    expect(headings).toContain('מבחן מחוננים');
+    expect(container.textContent).toContain('התוכן יתווסף בקרוב.');
+    expect(container.textContent).not.toContain('מבחן מחוננים 1');
 
     const totalExamsBefore = quizzes.filter((q) => q.kind === 'exam').length;
     act(() => setSiteTrack('general'));
-    expect(container.textContent).toContain('מבחן מחוננים 1');
     expect(quizzes.filter((q) => q.kind === 'exam').length).toBe(totalExamsBefore);
+    expect(quizzes.some((q) => q.title.includes('מבחן קריאה'))).toBe(true);
   });
 
-  it('Lev mode videos page hides stage-a videos; general mode shows all', () => {
+  it('Gifted view videos page shows no Karni video; general mode shows all', () => {
     setSiteTrack('lev');
     render(React.createElement(VideosListPage));
-    const levCount = container.querySelectorAll('.video-card').length;
-    expect(levCount).toBe(videos.filter(isLevVideo).length);
-    expect(levCount).toBeLessThan(videos.length);
+    expect(container.querySelectorAll('.video-card').length).toBe(
+      videos.filter(isGiftedVideo).length,
+    );
+    expect(container.textContent).toContain('התוכן יתווסף בקרוב.');
     act(() => root.unmount());
     root = createRoot(container);
     act(() => setSiteTrack('general'));

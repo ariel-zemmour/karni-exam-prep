@@ -11,7 +11,7 @@ import {
   isGameLevelUnlocked,
 } from '../lib/storage';
 import type { Difficulty } from '../types';
-import { isLevMode, isLevWorld } from '../lib/siteTrack';
+import { isGiftedView } from '../lib/siteTrack';
 
 function buildDifficultyLabels(): Record<Difficulty, string> {
   return {
@@ -33,6 +33,9 @@ function Stars({ value }: { value: number }) {
 export default function GamesHubPage() {
   useStoreVersion();
   const current = getCurrentLevel();
+  // §56.3/§56.5: the Gifted set is empty until the owner provides the
+  // chapter list, so the Gifted games page shows only the empty state.
+  const giftedView = isGiftedView();
 
   return (
     <div>
@@ -46,8 +49,13 @@ export default function GamesHubPage() {
         </div>
       </div>
 
+      {giftedView ? (
+        <p className="empty-state">{he.nav.emptyState}</p>
+      ) : null}
+
+      {!giftedView ? (
       <div className="level-map">
-        {(isLevMode() ? GAME_WORLDS.filter(isLevWorld) : GAME_WORLDS).map((world) => (
+        {GAME_WORLDS.map((world) => (
           <section key={world.id} className="world-section" aria-label={he.games.worlds[world.id]}>
             <h2 className="world-title">{he.games.worlds[world.id]}</h2>
             <div className="level-path">
@@ -119,6 +127,7 @@ export default function GamesHubPage() {
           </section>
         ))}
       </div>
+      ) : null}
     </div>
   );
 }

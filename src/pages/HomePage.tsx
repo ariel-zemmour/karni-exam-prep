@@ -9,10 +9,10 @@ import {
   getAllVideoRecords,
   getName,
   getResume,
-  getSiteTrack,
   getSummary,
   setSiteTrack,
 } from '../lib/storage';
+import { currentContentSet, isGiftedView } from '../lib/siteTrack';
 
 export default function HomePage() {
   useStoreVersion();
@@ -21,7 +21,10 @@ export default function HomePage() {
   const resume = getResume();
   const resumeQuiz = resume ? getQuiz(resume.id) : undefined;
   const videoRecords = getAllVideoRecords();
+  // §56.1/§56.5: home banners show only the current view's content set.
+  const viewSet = currentContentSet();
   const continueVideo = videos
+    .filter((video) => (video.contentTrack ?? 'karni') === viewSet)
     .filter((video) => {
       const rec = videoRecords[video.id];
       return (
@@ -37,7 +40,7 @@ export default function HomePage() {
         (videoRecords[b.id]?.updatedAt ?? 0) - (videoRecords[a.id]?.updatedAt ?? 0),
     )[0];
 
-  const giftedView = getSiteTrack() === 'lev';
+  const giftedView = isGiftedView();
   const switchBoxText = giftedView ? he.home.switchBoxToKarni : he.home.switchBoxToGifted;
 
   return (
@@ -74,17 +77,23 @@ export default function HomePage() {
         </section>
       ) : null}
 
-      <SiteTourPanel />
+      {giftedView ? (
+        <p className="empty-state">{he.nav.emptyState}</p>
+      ) : (
+        <>
+          <SiteTourPanel />
 
-      <div className="card resume-banner">
-        <div>
-          <strong>📅 {he.daily.bannerTitle}</strong>
-          <div>{he.daily.bannerText}</div>
-        </div>
-        <Link className="button primary" to="/daily">
-          ▶ {he.daily.bannerCta} ←
-        </Link>
-      </div>
+          <div className="card resume-banner">
+            <div>
+              <strong>📅 {he.daily.bannerTitle}</strong>
+              <div>{he.daily.bannerText}</div>
+            </div>
+            <Link className="button primary" to="/daily">
+              ▶ {he.daily.bannerCta} ←
+            </Link>
+          </div>
+        </>
+      )}
 
       {continueVideo ? (
         <div className="card resume-banner">
@@ -98,7 +107,7 @@ export default function HomePage() {
         </div>
       ) : null}
 
-      {resumeQuiz ? (
+      {resumeQuiz && (resumeQuiz.contentTrack ?? 'karni') === viewSet ? (
         <div className="card resume-banner">
           <div>
             <strong>{he.home.resume}</strong>

@@ -6,7 +6,7 @@ import type { Quiz } from '../types';
 import { useStoreVersion } from '../hooks/useStoreVersion';
 import { format, he } from '../i18n/he';
 import { getQuizProgress } from '../lib/storage';
-import { isLevMode, quizArea } from '../lib/siteTrack';
+import { currentContentSet, isGiftedView, quizBelongsToView } from '../lib/siteTrack';
 import type { Difficulty } from '../types';
 
 type LevelFilter = Difficulty | 'all';
@@ -56,9 +56,14 @@ export default function ReviewListPage() {
   useStoreVersion();
   const [level, setLevel] = useState<LevelFilter>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
-  const levMode = isLevMode();
+  // §56.1: filter by the item's content set for the current view.
+  const giftedView = isGiftedView();
+  const viewSet = currentContentSet();
 
-  const sheets = useMemo(() => quizzes.filter((q) => q.kind === 'review'), []);
+  const sheets = useMemo(
+    () => quizzes.filter((q) => q.kind === 'review' && quizBelongsToView(q, viewSet)),
+    [viewSet],
+  );
 
   const filtered = useMemo(() => {
     return sheets.filter((quiz) => {
@@ -107,43 +112,10 @@ export default function ReviewListPage() {
         <strong>{format(he.review.sheetCount, { n: filtered.length })}</strong>
       </p>
 
-      {filtered.length === 0 ? <p>{he.review.noResults}</p> : null}
-
-      {levMode ? (
-        <>
-          {(['karni', 'gifted'] as const).map((area) => {
-            const areaSheets = filtered.filter((q) => quizArea(q) === area);
-            return (
-              areaSheets.length > 0 && (
-                <section key={area}>
-                  <h2 className="section-title">{he.lev[area]}</h2>
-                  <div className="grid-cards">
-                    {areaSheets.map((quiz) => (
-                      <SheetCard key={quiz.id} quiz={quiz} />
-                    ))}
-                  </div>
-                </section>
-              )
-            );
-          })}
-          <section>
-            <h2 className="section-title">{he.lev.reports}</h2>
-            <div className="grid-cards">
-              <div className="card quiz-card">
-                <h3>{he.reportsGuide.title}</h3>
-                <p>{he.reportsGuide.intro}</p>
-                <Link className="button primary" to="/reports">
-                  {he.lev.reportsGuideCta}
-                </Link>
-              </div>
-              {filtered
-                .filter((q) => quizArea(q) === 'reports')
-                .map((quiz) => (
-                  <SheetCard key={quiz.id} quiz={quiz} />
-                ))}
-            </div>
-          </section>
-        </>
+      {giftedView && filtered.length === 0 ? (
+        <p className="empty-state">{he.nav.emptyState}</p>
+      ) : filtered.length === 0 ? (
+        <p>{he.review.noResults}</p>
       ) : (
         <div className="grid-cards">
           {filtered.map((quiz) => (
@@ -151,6 +123,21 @@ export default function ReviewListPage() {
           ))}
         </div>
       )}
+
+      {!giftedView ? (
+        <section>
+          <h2 className="section-title">{he.lev.reports}</h2>
+          <div className="grid-cards">
+            <div className="card quiz-card">
+              <h3>{he.reportsGuide.title}</h3>
+              <p>{he.reportsGuide.intro}</p>
+              <Link className="button primary" to="/reports">
+                {he.lev.reportsGuideCta}
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

@@ -24,6 +24,7 @@ const heRaw = {
     review: 'דפי חזרה',
     videos: 'סרטונים',
     reports: 'תעודות',
+    emptyState: 'התוכן יתווסף בקרוב.',
     parents: 'מידע להורים',
     settings: 'הגדרות',
     menu: 'תפריט',

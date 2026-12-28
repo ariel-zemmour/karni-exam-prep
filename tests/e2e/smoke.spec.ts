@@ -363,11 +363,11 @@ test('sheet labels match computed difficulty levels; quarter question not presen
   const { levelForScore } = await import('../../src/config/difficulty');
   const levelNames: Record<number, string> = { 1: 'קל', 2: 'בינוני', 3: 'מאתגר' };
 
-  // §55: default view is Karni (general), so the flat sheet list
-  // matches the quiz count exactly (no reports guide card).
+  // Karni view: every review sheet is a card, plus the תעודות guide
+  // card (not a quiz) in its own section (§56: guide is Karni-set UI).
   await page.goto('/#/review');
   const reviewQuizzes = quizzes.filter((q) => q.kind === 'review');
-  await expect(page.locator('.quiz-card')).toHaveCount(reviewQuizzes.length);
+  await expect(page.locator('.quiz-card')).toHaveCount(reviewQuizzes.length + 1);
   for (const quiz of reviewQuizzes) {
     const computed = quizComputedLevel(quiz, questionById, passageById);
     expect(quiz.level).toBe(computed);
@@ -818,9 +818,14 @@ test('home §55: one switch box top-left, middle heading both views, process onl
   );
   await expect(page.locator('.process-section')).not.toContainText('%');
 
-  // The Gifted view shows the gifted area on the exams page.
+  // §56: the Gifted set is empty — exams page shows only the empty state.
   await page.goto('/#/exams');
-  await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
+  await expect(page.locator('.quiz-card')).toHaveCount(0);
+  await expect(page.locator('body')).toContainText('התוכן יתווסף בקרוב.');
+  await expect(page.locator('body')).not.toContainText('מבחן מחוננים 1');
+  await page.goto('/#/games');
+  await expect(page.locator('.level-stop')).toHaveCount(0);
+  await expect(page.locator('.empty-state')).toContainText('התוכן יתווסף בקרוב.');
   await page.goto('/#/reports');
   await expect(page.locator('h1')).toContainText('תעודות כיתה ה׳ וו׳');
 

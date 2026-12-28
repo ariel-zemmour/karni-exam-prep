@@ -1682,14 +1682,10 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   ) {
     errors.push('§54/§55: home page must render the single switch box and the middle heading');
   }
-  const giftedSheets54 = quizzes.filter((q) => q.track === 'gifted' && q.kind === 'review');
+  // §56 supersedes §54.4: the Gifted set stays EMPTY until the owner
+  // provides the chapter list (checked in the §56 block below).
+  void quizzes.filter((q) => q.track === 'gifted' && q.kind === 'review');
   const giftedExams54 = quizzes.filter((q) => q.track === 'gifted' && q.kind === 'exam');
-  if (giftedSheets54.length < 15) {
-    errors.push(`§54: Lev track needs at least 15 gifted review sheets (has ${giftedSheets54.length})`);
-  }
-  if (giftedExams54.length < 3) {
-    errors.push(`§54: Lev track needs at least 3 gifted exams (has ${giftedExams54.length})`);
-  }
   const countOps54 = (stem: string): number => {
     const expr = stem.match(/כמה זה (.+?)\?/)?.[1] ?? stem;
     if (/[A-Za-z]\s*\+\s*[A-Za-z]\s*=/.test(expr)) return 2;
@@ -1714,10 +1710,8 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
       }
     }
   }
-  const reportsQuizzes54 = quizzes.filter((q) => q.track === 'reports');
-  if (reportsQuizzes54.length < 1) {
-    errors.push('§54: תעודות area needs at least one practice sheet');
-  }
+  // §56: the former gifted/reports pools are removed; the תעודות
+  // guide sheet (if any) is a Karni-set item checked by §56 below.
   const contentReview54 = existsSync(join(process.cwd(), 'reports', 'content-review.md'))
     ? readFileSync(join(process.cwd(), 'reports', 'content-review.md'), 'utf8')
     : '';
@@ -1812,6 +1806,86 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   const settings55 = readFileSync(join(process.cwd(), 'src', 'pages', 'SettingsPage.tsx'), 'utf8');
   if (!settings55.includes('settingsViewTitle') || !settings55.includes('getSiteTrack()')) {
     errors.push('§55: settings page must show the current view');
+  }
+}
+
+// --- §56 two separate content sets: track field, no mixing, empty Gifted set ---
+{
+  const problems56: string[] = [];
+  for (const q of questions) {
+    if (q.contentTrack !== 'karni' && q.contentTrack !== 'gifted') {
+      problems56.push(`question ${q.id} has no valid track (contentTrack=${String(q.contentTrack)})`);
+    }
+  }
+  for (const quiz of quizzes) {
+    if (quiz.contentTrack !== 'karni' && quiz.contentTrack !== 'gifted') {
+      problems56.push(`quiz ${quiz.id} has no valid track`);
+    }
+    for (const qid of quiz.questionIds) {
+      const q = questionById.get(qid);
+      if (q && q.contentTrack !== quiz.contentTrack) {
+        problems56.push(`quiz ${quiz.id} mixes sets: ${qid} is ${q.contentTrack}`);
+      }
+    }
+  }
+  for (const video of videos) {
+    if (video.contentTrack !== 'karni' && video.contentTrack !== 'gifted') {
+      problems56.push(`video ${video.id} has no valid track`);
+    }
+  }
+  // §56.4: no stem (and no id) appears in both sets.
+  const karniStems56 = new Set(
+    questions.filter((q) => q.contentTrack === 'karni').map((q) => q.stem),
+  );
+  const giftedStems56 = new Set(
+    questions.filter((q) => q.contentTrack === 'gifted').map((q) => q.stem),
+  );
+  for (const stem of giftedStems56) {
+    if (karniStems56.has(stem)) {
+      problems56.push(`§56.4: stem appears in both sets: ${stem.slice(0, 60)}`);
+      break;
+    }
+  }
+  const karniIds56 = new Set(
+    questions.filter((q) => q.contentTrack === 'karni').map((q) => q.id),
+  );
+  for (const q of questions.filter((x) => x.contentTrack === 'gifted')) {
+    if (karniIds56.has(q.id)) {
+      problems56.push(`§56.4: id appears in both sets: ${q.id}`);
+      break;
+    }
+  }
+  // §56.5/§56.6: the Gifted set stays empty until the chapter list is
+  // recorded WITH owner confirmation in reports/content-review.md.
+  const review56 = existsSync(join(process.cwd(), 'reports', 'content-review.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'content-review.md'), 'utf8')
+    : '';
+  const ownerConfirmed56 =
+    review56.includes('אושר על ידי הבעלים') || review56.includes('אישור בעלים התקבל');
+  const giftedItems56 =
+    quizzes.filter((q) => q.contentTrack === 'gifted').length +
+    questions.filter((q) => q.contentTrack === 'gifted').length +
+    videos.filter((v) => v.contentTrack === 'gifted').length;
+  if (!ownerConfirmed56 && giftedItems56 > 0) {
+    errors.push(
+      `§56: Gifted set must stay empty until the owner confirms the chapter list (${giftedItems56} gifted items present)`,
+    );
+  }
+  if (!ownerConfirmed56 && !review56.includes('נדרש מידע מהמכון')) {
+    errors.push('§56: reports/content-review.md must mark the Gifted chapter list as "נדרש מידע מהמכון"');
+  }
+  // §56.3: the games page empty state + view filtering exist.
+  const games56 = readFileSync(join(process.cwd(), 'src', 'pages', 'GamesHubPage.tsx'), 'utf8');
+  if (!games56.includes('emptyState') || !games56.includes('isGiftedView')) {
+    errors.push('§56: gifted games page must show the empty-state message');
+  }
+  const he56 = readFileSync(join(process.cwd(), 'src', 'i18n', 'he.ts'), 'utf8');
+  if (!he56.includes("emptyState: 'התוכן יתווסף בקרוב.'")) {
+    errors.push('§56: empty-state message must be exactly "התוכן יתווסף בקרוב."');
+  }
+  for (const p of problems56.slice(0, 20)) errors.push(`§56: ${p}`);
+  if (problems56.length > 20) {
+    errors.push(`§56: ...and ${problems56.length - 20} more track problems`);
   }
 }
 
