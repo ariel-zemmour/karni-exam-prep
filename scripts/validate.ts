@@ -1889,6 +1889,83 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §57 provisional Gifted chapter map (structure only): empty set until owner confirms ---
+{
+  const normalize57 = (s: string): string =>
+    s.replace(/[\s״"'"׳׳.,:;!?()\[\]{}%]/g, '').toLowerCase();
+  // §57.2 provisional map must exist in code and in the review file.
+  const giftedTs57 = readFileSync(join(process.cwd(), 'src', 'config', 'gifted.ts'), 'utf8');
+  const requiredChapters57 = [
+    'analogy-relation', 'sentence-connectors', 'odd-word-out', 'word-in-context',
+    'story-continuation', 'two-blank-completion', 'logical-statements',
+    'number-series', 'percentages', 'two-groups-overlap', 'one-unknown-equation',
+    'rate-and-work', 'belt-speed', 'input-output-table', 'defined-operation',
+    'matrix-3x3', 'shape-series-rotation', 'arrow-series', 'mirror-vs-rotation',
+    'odd-figure-out', 'dots-per-column',
+  ];
+  for (const id of requiredChapters57) {
+    if (!giftedTs57.includes(`id: '${id}'`)) {
+      errors.push(`§57: provisional chapter ${id} is missing from src/config/gifted.ts`);
+    }
+  }
+  const review57 = existsSync(join(process.cwd(), 'reports', 'content-review.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'content-review.md'), 'utf8')
+    : '';
+  for (const required57 of [
+    'reference only',
+    'גאונצ׳יק',
+    'נועם',
+    'אינו מכון לב',
+    '״נדרש אישור מהמכון״',
+    'נדרש אישור מהמכון',
+  ]) {
+    if (!review57.includes(required57)) {
+      errors.push(`§57: reports/content-review.md is missing required text: ${required57}`);
+    }
+  }
+  // §57.4/§57.5: no Gifted item may exist until the owner confirms.
+  const ownerConfirmed57 =
+    review57.includes('אושר על ידי הבעלים') || review57.includes('אישור בעלים התקבל');
+  const giftedItems57 =
+    quizzes.filter((q) => q.contentTrack === 'gifted').length +
+    questions.filter((q) => q.contentTrack === 'gifted').length +
+    videos.filter((v) => v.contentTrack === 'gifted').length;
+  if (!ownerConfirmed57 && giftedItems57 > 0) {
+    errors.push(
+      `§57: Gifted set must stay empty until the owner confirms the chapters (${giftedItems57} gifted items present)`,
+    );
+  }
+  // §57.5: any future gifted item must be a valid 4-option MC item.
+  const normStems57 = new Map<string, string>();
+  for (const q of questions.filter((x) => x.contentTrack === 'gifted')) {
+    if (q.options.length !== 4) {
+      errors.push(`§57: gifted item ${q.id} must have exactly 4 options`);
+    }
+    const outcome = auditQuestion(q, q.passageId ? passageByIdForAudit.get(q.passageId) : undefined);
+    if (outcome.verdict !== 'VALID' || outcome.validIndices.length !== 1) {
+      errors.push(`§57: gifted item ${q.id} is not uniquely solvable (verdict ${outcome.verdict})`);
+    }
+    const norm = normalize57(q.stem);
+    const prev = normStems57.get(norm);
+    if (prev && prev !== q.id) {
+      errors.push(`§57: duplicate normalized stem between ${prev} and ${q.id}`);
+    }
+    normStems57.set(norm, q.id);
+    for (const option of q.options) {
+      if (option.text && normalize57(option.text).length > 0 && normalize57(option.text) === norm) {
+        errors.push(`§57: gifted item ${q.id} option text duplicates its stem`);
+      }
+    }
+  }
+  // §57.1: no sample text is stored in the repo to compare against; the
+  // guard is structural — gifted items may only come from the local
+  // generators after confirmation, never from copied sample strings.
+  const giftedSrc57 = readFileSync(join(process.cwd(), 'src', 'config', 'gifted.ts'), 'utf8');
+  if (/מהי התוצאה של|כמה זה \d/.test(giftedSrc57)) {
+    errors.push('§57: gifted.ts must contain chapter structure only, no sample questions');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));
