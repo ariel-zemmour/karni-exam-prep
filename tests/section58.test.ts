@@ -43,6 +43,16 @@ describe('§58 verification artifacts', () => {
     expect(text).toContain('User-visible text changed by §57: NONE');
   });
 
+  it('§59: test-run is a per-suite table and the four map probes are labeled', () => {
+    const run = readFileSync(join(process.cwd(), 'reports', 'test-run.md'), 'utf8');
+    expect(run).toContain('| Suite | Tests | Passed | Skipped | Reads from |');
+    expect(run).toContain('Count change 232 → 236');
+    const s57 = readFileSync(join(process.cwd(), 'tests', 'section57.test.ts'), 'utf8');
+    const probes = s57.match(/checks provisional map:/g) ?? [];
+    expect(probes.length).toBe(4);
+    expect(existsSync(join(process.cwd(), 'reports', 'screenshots'))).toBe(true);
+  });
+
   it('reports/bugs.md records the §58.1 count trace', () => {
     expect(existsSync(join(process.cwd(), 'reports', 'bugs.md'))).toBe(true);
     const text = readFileSync(join(process.cwd(), 'reports', 'bugs.md'), 'utf8');

@@ -62,8 +62,12 @@ describe('§57.2 provisional chapter map (structure only)', () => {
   });
 });
 
-describe('§57.5 item-type probes (capability only, nothing enters the set)', () => {
-  it('analogy items produce a valid single-answer MC item', () => {
+// §59.2: these four tests are labeled "checks provisional map" — they
+// exercise shared generators on synthetic items and never read any
+// item from the Gifted set (which is empty, §56.5). They are not
+// counted in any Gifted-set total.
+describe('§57.5 item-type probes — checks provisional map (capability only, nothing enters the set)', () => {
+  it('checks provisional map: analogy items produce a valid single-answer MC item', () => {
     const rng = makeRng('test-57-analogy');
     for (let i = 0; i < 10; i += 1) {
       const raw = generateAnalogy(rng, 2);
@@ -74,7 +78,7 @@ describe('§57.5 item-type probes (capability only, nothing enters the set)', ()
     }
   });
 
-  it('sentence-completion items produce a valid single-answer MC item', () => {
+  it('checks provisional map: sentence-completion items produce a valid single-answer MC item', () => {
     const rng = makeRng('test-57-sentence');
     let found = 0;
     for (let i = 0; i < 200 && found < 3; i += 1) {
@@ -89,7 +93,7 @@ describe('§57.5 item-type probes (capability only, nothing enters the set)', ()
     expect(found).toBe(3);
   });
 
-  it('figural items produce a valid single-answer MC item', () => {
+  it('checks provisional map: figural items produce a valid single-answer MC item', () => {
     const rng = makeRng('test-57-figural');
     let found = 0;
     for (let i = 0; i < 200 && found < 3; i += 1) {
@@ -104,7 +108,7 @@ describe('§57.5 item-type probes (capability only, nothing enters the set)', ()
     expect(found).toBe(3);
   });
 
-  it('gifted verbal generator produces valid MC items (future pool, not in the set)', () => {
+  it('checks provisional map: gifted verbal generator produces valid MC items (future pool, not in the set)', () => {
     const rng = makeRng('test-57-verbal-gifted');
     for (let i = 0; i < 10; i += 1) {
       const raw = generateVerbalGifted(rng, 2);

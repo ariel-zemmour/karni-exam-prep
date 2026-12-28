@@ -15,6 +15,19 @@
   was performed; the deployment was kept as-is (§58.3: rollback only
   if user-visible text changed — it did not).
 
+## §59.3 browser verification (2026-12-28, ~16:36 local)
+
+Clean-browser Playwright run against `https://karni5.vercel.app`
+(deployment `dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC`, the §57 build):
+switched to the Gifted view via the home box and screenshotted the
+library, games and videos/search pages. All three show only the
+empty-state message "התוכן יתווסף בקרוב." (no Karni titles, no
+chapter names):
+
+- `reports/screenshots/dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC-gifted-library.png`
+- `reports/screenshots/dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC-gifted-games.png`
+- `reports/screenshots/dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC-gifted-videos-search.png`
+
 ## Addresses
 
 - Short address: https://karni5.vercel.app/ — assigned to the
