@@ -85,36 +85,32 @@ describe('§54.1 site name', () => {
 });
 
 describe('§54.1/§54.2 home page greeting, subtitle, switch and process', () => {
-  it('shows the exact greeting, subtitle, switch buttons and three process steps without a success rate', () => {
+  // §55 supersedes §54.1/§54.2 (see tests/section55.test.ts): in the
+  // default Karni view the home shows the middle heading and the switch
+  // box, and NO process section.
+  it('default Karni view: middle heading, one switch box, no process section', () => {
     render(React.createElement(HomePage));
     const h1 = container.querySelector('h1');
-    expect(h1?.textContent).toBe('אתם מתכוננים למבחן המחוננים');
-    expect(container.textContent).toContain(
-      'האתר מיועד לתלמידים שמתקבלים לחטיבה של מכון לב לכיתות ז׳-ח׳.',
-    );
-    expect(findButton('מבחני המחוננים: לחצו כאן')).toBeTruthy();
-    expect(findButton('חזרה לדף הכללי')).toBeTruthy();
-
-    const process = container.querySelector('.process-section');
-    expect(process?.querySelector('h2')?.textContent).toBe('איך מתקבלים?');
-    const steps = process?.querySelectorAll('ol li');
-    expect(steps?.length).toBe(3);
-    expect(steps?.[0]?.textContent).toContain('איסוף הנתונים');
-    expect(steps?.[1]?.textContent).toContain('בחירת הנבחרים לראיון');
-    expect(steps?.[2]?.textContent).toContain('ראיון ותוצאה סופית');
-    expect(process?.textContent).toContain('הכנה לא מבטיחה קבלה. זה תרגול בלבד.');
-    expect(process?.textContent).not.toContain('%');
+    expect(h1?.textContent).toBe('מתכוננים למבחני המחוננים');
+    const boxes = container.querySelectorAll('.track-switch-box');
+    expect(boxes.length).toBe(1);
+    expect(boxes[0]?.textContent).toContain('אתם מתכוננים למבחן המחוננים? לחצו כאן');
+    const btn = findButton('לחצו כאן');
+    expect(btn).toBeTruthy();
+    expect(btn?.getAttribute('aria-label')).toBe('אתם מתכוננים למבחן המחוננים? לחצו כאן');
+    expect(container.querySelector('.process-section')).toBeNull();
+    expect(container.textContent).not.toContain('האתר מיועד לתלמידים שמתקבלים');
   });
 
-  it('defaults to the Lev track; buttons switch karni.v1.settings.track both ways', () => {
-    expect(getSiteTrack()).toBe('lev');
-    render(React.createElement(HomePage));
-    click(findButton('חזרה לדף הכללי'));
+  it('defaults to the Karni view; the box button switches karni.v1.settings.track both ways', () => {
     expect(getSiteTrack()).toBe('general');
-    expect(localStorage.getItem('karni.v1.settings.track')).toBe('"general"');
-    click(findButton('מבחני המחוננים: לחצו כאן'));
+    render(React.createElement(HomePage));
+    click(findButton('לחצו כאן'));
     expect(getSiteTrack()).toBe('lev');
     expect(localStorage.getItem('karni.v1.settings.track')).toBe('"lev"');
+    click(findButton('לחצו כאן'));
+    expect(getSiteTrack()).toBe('general');
+    expect(localStorage.getItem('karni.v1.settings.track')).toBe('"general"');
   });
 });
 

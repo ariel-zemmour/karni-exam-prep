@@ -37,45 +37,42 @@ export default function HomePage() {
         (videoRecords[b.id]?.updatedAt ?? 0) - (videoRecords[a.id]?.updatedAt ?? 0),
     )[0];
 
+  const giftedView = getSiteTrack() === 'lev';
+  const switchBoxText = giftedView ? he.home.switchBoxToKarni : he.home.switchBoxToGifted;
+
   return (
     <div>
-      <section className="hero">
-        <Mascot className="hero-mascot" mood="happy" />
-        {/* §54.1: the greeting line reads exactly this (Hebrew-only). */}
-        <h1>{he.home.greetingLev}</h1>
-        {name ? <p>{format(he.home.greeting, { name })}</p> : null}
-        <p>{he.home.subtitle}</p>
-        {/* §54.3: Lev-track switch (stored at karni.v1.settings.track). */}
-        <div className="track-switch-row">
+      <section className="hero hero-with-switch">
+        {/* §55.1/§55.3: the single switch box, top-left beside the bear. */}
+        <div className="card track-switch-box">
+          <p>{switchBoxText}</p>
           <button
             type="button"
-            className={getSiteTrack() === 'lev' ? 'button primary' : 'button'}
-            aria-pressed={getSiteTrack() === 'lev'}
-            onClick={() => setSiteTrack('lev')}
+            className="button primary"
+            aria-label={switchBoxText}
+            onClick={() => setSiteTrack(giftedView ? 'general' : 'lev')}
           >
-            {he.home.switchLev}
-          </button>
-          <button
-            type="button"
-            className={getSiteTrack() === 'general' ? 'button primary' : 'button'}
-            aria-pressed={getSiteTrack() === 'general'}
-            onClick={() => setSiteTrack('general')}
-          >
-            {he.home.backGeneral}
+            {he.home.switchButton}
           </button>
         </div>
+        <Mascot className="hero-mascot" mood="happy" />
+        {/* §55.2: middle heading, same in both views, no "אתם". */}
+        <h1>{he.home.middleHeading}</h1>
+        {name ? <p>{format(he.home.greeting, { name })}</p> : null}
       </section>
 
-      {/* §54.2: how admission works, in three steps, no promises. */}
-      <section className="card process-section">
-        <h2>{he.home.processTitle}</h2>
-        <ol>
-          {he.home.processSteps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-        <p>{he.home.processNote}</p>
-      </section>
+      {/* §55.4: the process section appears only in the Gifted view. */}
+      {giftedView ? (
+        <section className="card process-section">
+          <h2>{he.home.processTitle}</h2>
+          <ol>
+            {he.home.processSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          <p>{he.home.processNote}</p>
+        </section>
+      ) : null}
 
       <SiteTourPanel />
 

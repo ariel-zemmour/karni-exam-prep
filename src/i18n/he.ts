@@ -73,11 +73,16 @@ const heRaw = {
   home: {
     greetingNoName: 'שלום וברוכים הבאים!',
     greeting: 'שלום, {name}!',
-    // §54.1: home greeting/subtitle/switch are Hebrew-only strings.
-    greetingLev: 'אתם מתכוננים למבחן המחוננים',
-    subtitle: 'האתר מיועד לתלמידים שמתקבלים לחטיבה של מכון לב לכיתות ז׳-ח׳.',
-    switchLev: 'מבחני המחוננים: לחצו כאן',
-    backGeneral: 'חזרה לדף הכללי',
+    // §55: home heading/box/process are Hebrew-only strings.
+    // Middle heading (§55.2, both views, no "אתם").
+    middleHeading: 'מתכוננים למבחני המחוננים',
+    // Switch box texts (§55.1 general / §55.3 gifted view).
+    switchBoxToGifted: 'אתם מתכוננים למבחן המחוננים? לחצו כאן',
+    switchBoxToKarni: 'אתם מתכוננים למבחן קרני? לחצו כאן',
+    switchButton: 'לחצו כאן',
+    settingsViewTitle: 'תצוגת האתר',
+    settingsViewKarni: 'מבחן קרני',
+    settingsViewGifted: 'מבחני המחוננים',
     processTitle: 'איך מתקבלים?',
     processSteps: [
       'איסוף הנתונים: מבחן קרני, מבחן מחוננים ותעודות כיתה ה׳ וכיתה ו׳.',

@@ -318,20 +318,36 @@ test('prod §53: only=1 shows one question with its own explanation and video bu
   await expect(card.locator('.step-player')).toBeVisible();
 });
 
-test('prod §54: home greeting + Lev switch shows gifted exams', async ({ page }) => {
+test('prod §55: home switch box toggles Gifted/Karni and the choice survives reload', async ({
+  page,
+}) => {
   test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
   await page.goto('https://karni5.vercel.app/');
-  await expect(page.locator('h1')).toContainText('אתם מתכוננים למבחן המחוננים');
-  await page.getByRole('button', { name: /מבחני המחוננים: לחצו כאן/ }).click();
+  await expect(page.locator('h1')).toContainText('מתכוננים למבחני המחוננים');
+  const box = page.locator('.track-switch-box');
+  await expect(box).toContainText('אתם מתכוננים למבחן המחוננים? לחצו כאן');
+  await expect(page.locator('.process-section')).toHaveCount(0);
+  await box.getByRole('button', { name: 'לחצו כאן' }).click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
     )
     .toBe('"lev"');
+  await expect(box).toContainText('אתם מתכוננים למבחן קרני? לחצו כאן');
+  await expect(page.locator('.process-section')).toBeVisible();
   await page.goto('https://karni5.vercel.app/#/exams');
   await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
-  await page.goto('https://karni5.vercel.app/#/reports');
-  await expect(page.locator('h1')).toContainText('תעודות כיתה ה׳ וו׳');
+  await page.reload();
+  await page.goto('https://karni5.vercel.app/');
+  await expect(page.locator('.track-switch-box')).toContainText(
+    'אתם מתכוננים למבחן קרני? לחצו כאן',
+  );
+  await page.locator('.track-switch-box button').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"general"');
 });
 
 for (const base of BASES) {

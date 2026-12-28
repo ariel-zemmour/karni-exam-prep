@@ -811,13 +811,38 @@ select {
   margin-top: 12px;
 }
 
-/* §54: home Lev-track switch + process section + footer disclaimer. */
-.track-switch-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 14px;
+/* §54/§55: home Lev-track switch box + process section + footer. */
+.hero-with-switch {
+  position: relative;
+}
+
+.track-switch-box {
+  /* Top-left of the hero, beside the bear (§55.1). inset-inline-start
+     is the LEFT edge in LTR pages and the right in RTL; the box must
+     sit in the empty area beside the bear without widening the page,
+     and it goes back into normal flow on narrow screens. */
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  max-width: 230px;
+  margin: 0;
+  padding: 10px 14px;
+  text-align: start;
+  box-sizing: border-box;
+}
+
+.track-switch-box p {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .track-switch-box {
+    position: static;
+    max-width: 100%;
+    margin: 0 auto 12px;
+    text-align: center;
+  }
 }
 
 .process-section ol {
@@ -1445,6 +1470,13 @@ select {
   color: inherit;
   padding: 4px 0;
   min-height: 44px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.settings-switch-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .settings-switch-knob {
@@ -2239,6 +2271,13 @@ select {
   gap: 16px;
   align-items: center;
   margin-bottom: 10px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.videos-head > div {
+  min-width: 0;
 }
 
 .videos-head-mascot {
@@ -2916,9 +2955,13 @@ select {
     transform: translateX(105%);
     transition: transform 0.22s ease;
     box-shadow: -12px 0 30px rgba(30, 24, 70, 0.35);
+    /* §55: a closed off-canvas sidebar must not widen the page scroll
+       area in RTL (its translated box counts toward scrollWidth). */
+    visibility: hidden;
   }
 
   .sidebar.open {
+    visibility: visible;
     transform: translateX(0);
   }
 
@@ -2994,6 +3037,14 @@ select {
     display: block;
     margin-inline-start: auto;
     font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-profile {
+    flex: 0 0 auto;
   }
 
   .content {

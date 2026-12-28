@@ -1,7 +1,7 @@
-/**
- * English interface strings (§22). Exam content stays in Hebrew in every
+﻿/**
+ * English interface strings (Â§22). Exam content stays in Hebrew in every
  * language; only the interface is translated here.
- * reviewed: false — a native speaker has not reviewed this translation yet.
+ * reviewed: false â€” a native speaker has not reviewed this translation yet.
  */
 export const reviewed = false;
 
@@ -32,7 +32,7 @@ export default {
     save: 'Save',
     edit: 'Edit',
     print: 'Print',
-    loading: 'Loading…',
+    loading: 'Loadingâ€¦',
     questions: 'questions',
     question: 'Question',
     minutes: 'minutes',
@@ -66,7 +66,6 @@ export default {
   home: {
     greetingNoName: 'Hello and welcome!',
     greeting: 'Hello, {name}!',
-    subtitle: 'Preparing for the entrance exam to the Torah & Science junior high in grade 6? Choose where to go.',
     resume: 'Continue where you left off',
     resumeEmpty: 'You have not started yet. Start with a short practice sheet or an explainer video.',
     continueWatching: 'Continue watching',
@@ -148,7 +147,7 @@ export default {
     clearFilters: 'Clear filters',
     sheetCount: '{n} practice sheets',
     combinedCount: '{n} combined questions',
-    domainsPill: 'Quantitative • Verbal • Figural',
+    domainsPill: 'Quantitative â€¢ Verbal â€¢ Figural',
     bestScoreFull: 'Best score: {n}%',
     completed: 'Completed',
     viewReview: 'View review',
@@ -186,7 +185,7 @@ export default {
     lastBadge: 'Last: {n}%',
     notTried: 'Not tried yet',
     composition: 'Exam composition',
-    stageADesc: 'Advanced reading comprehension and grade 5–6 mathematics.',
+    stageADesc: 'Advanced reading comprehension and grade 5â€“6 mathematics.',
     stageBDesc: 'Five thinking chapters with twenty questions each, at grade-6 level.',
     hebrewNote: 'The exam questions are in Hebrew, just like the real exam.',
   },
@@ -242,7 +241,7 @@ export default {
     scratchSizeLarge: 'Large',
     scratchDrawLabel: 'Drawing surface for calculations',
     scratchNotesLabel: 'Typed notes',
-    scratchNotesPlaceholder: 'Write calculations here: + − × ÷ = < > ( ) /',
+    scratchNotesPlaceholder: 'Write calculations here: + âˆ’ Ã— Ã· = < > ( ) /',
     breakdown: 'Breakdown by topic',
     mistakesTitle: 'Your mistakes',
     noMistakes: 'Amazing! There were no mistakes.',
@@ -343,7 +342,7 @@ export default {
       mathRace: 'In this race you move your runner forward with every correct answer. Go!',
       series: 'In each series, find the pattern and fill in the missing number.',
       analogies: 'First phrase the relation between the words, then find the second pair.',
-      words: 'Build the word from the scattered letters — its synonym or antonym.',
+      words: 'Build the word from the scattered letters â€” its synonym or antonym.',
       memory: 'Flip two cards each turn and remember where each shape was.',
       oddOne: 'Three shapes are the same and one is different. Find the odd one out!',
       shapes: 'Choose the completing shape before time runs out.',
@@ -408,7 +407,7 @@ export default {
     continueWatching: 'Continue watching',
     watched: 'Watched',
     markWatched: 'Mark as watched',
-    watchedDone: 'Marked as watched ✓',
+    watchedDone: 'Marked as watched âœ“',
     audience: 'Audience',
     allAudiences: 'All',
     kids: 'Kids',
@@ -475,9 +474,9 @@ export default {
     chooseDay: 'Choose a day',
     withClock: 'With a timer (12 minutes)',
     withoutClock: 'Without a timer',
-    quantHeading: 'Quantitative thinking (questions 1–4)',
-    verbalHeading: 'Verbal thinking (questions 5–8)',
-    figuralHeading: 'Figural thinking (questions 9–10)',
+    quantHeading: 'Quantitative thinking (questions 1â€“4)',
+    verbalHeading: 'Verbal thinking (questions 5â€“8)',
+    figuralHeading: 'Figural thinking (questions 9â€“10)',
     noCalculator: 'Solve in your head and on paper, without a calculator.',
     bestDay: 'Best score this day',
   },
@@ -513,13 +512,13 @@ export default {
     stop: 'Stop narration',
     soundEffects: 'Game sounds',
     speaking: 'Speaking now',
-    notSupported: 'Voice narration is not supported in this browser – the explanation is shown in text and animation.',
+    notSupported: 'Voice narration is not supported in this browser â€“ the explanation is shown in text and animation.',
   },
   presenter: {
     deviceVoiceNotice: 'The narration uses your device voice',
     thinkPrompt: 'Stop and think for a moment: what do you think the answer is?',
     thinkContinue: 'Continue',
-    thinkWaiting: 'Thinking…',
+    thinkWaiting: 'Thinkingâ€¦',
     mute: 'Mute',
     unmute: 'Unmute',
   },
@@ -529,7 +528,7 @@ export default {
       'The site is for grade-6 students preparing for the entrance exam to the Torah & Science junior high. All questions are original and were written especially for this site; they are not copied from official exams.',
     structureTitle: 'Preparation structure',
     structureBody:
-      'Practice on the site is divided into two tracks. The reading and mathematics track focuses on advanced reading comprehension and grade 5–6 mathematics. The advanced thinking track includes five chapters: word analogies, sentence completion, word problems, arithmetic series and figural series. The mock exams contain 100 questions and are limited to 90 minutes in timed mode.',
+      'Practice on the site is divided into two tracks. The reading and mathematics track focuses on advanced reading comprehension and grade 5â€“6 mathematics. The advanced thinking track includes five chapters: word analogies, sentence completion, word problems, arithmetic series and figural series. The mock exams contain 100 questions and are limited to 90 minutes in timed mode.',
     tipsTitle: 'Practice tips',
     tips: [
       'It is better to practice briefly and regularly, several times a week.',
@@ -600,7 +599,7 @@ export default {
     roleChild: 'Child',
     roleParent: 'Parent',
     ageGroup: 'Age group',
-    ageGroup78: '7–8',
+    ageGroup78: '7â€“8',
     ageGroup9: '9',
     ageGroup10: 'Age 10',
     ageGroup11: 'Age 11',
@@ -616,7 +615,7 @@ export default {
     ministryFailed:
       'We could not sign in through the Ministry of Education. You can try again or sign in by email.',
     privacyMinistry:
-      'When signing in through the Ministry of Education, sign-in happens on the Ministry’s own page, and the site receives only the minimal identifier needed to link the profile.',
+      'When signing in through the Ministry of Education, sign-in happens on the Ministryâ€™s own page, and the site receives only the minimal identifier needed to link the profile.',
     memberSince: 'Account since',
     changePassword: 'Change password',
     currentPassword: 'Current password',

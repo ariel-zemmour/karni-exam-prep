@@ -16,6 +16,8 @@ import {
   getCaptionsEnabled,
   getGameFastFeedback,
   getName,
+  getSiteTrack,
+  setSiteTrack,
   getStoredLanguage,
   getNarrationEnabled,
   getReducedMotionForced,
@@ -132,6 +134,45 @@ export default function SettingsPage() {
       {tourOpen ? (
         <SiteTourPanel force onClose={() => setTourOpen(false)} />
       ) : null}
+
+      {/* §55.3: the current view; the home box is the only switch from home. */}
+      <section className="card settings-section" aria-labelledby="settings-view-title">
+        <h2 id="settings-view-title">{he.home.settingsViewTitle}</h2>
+        <p>
+          {getSiteTrack() === 'lev'
+            ? he.home.settingsViewGifted
+            : he.home.settingsViewKarni}
+        </p>
+        <div className="settings-row">
+          <button
+            type="button"
+            className={getSiteTrack() === 'general' ? 'button small primary' : 'button small'}
+            aria-pressed={getSiteTrack() === 'general'}
+            onClick={() => {
+              setSiteTrack('general');
+              markSaved('view');
+            }}
+          >
+            {he.home.settingsViewKarni}
+          </button>
+          <button
+            type="button"
+            className={getSiteTrack() === 'lev' ? 'button small primary' : 'button small'}
+            aria-pressed={getSiteTrack() === 'lev'}
+            onClick={() => {
+              setSiteTrack('lev');
+              markSaved('view');
+            }}
+          >
+            {he.home.settingsViewGifted}
+          </button>
+          {savedKey === 'view' ? (
+            <span className="settings-saved" role="status">
+              ✓ {he.settings.saved}
+            </span>
+          ) : null}
+        </div>
+      </section>
 
       <section className="card settings-section" aria-labelledby="settings-audio-title">
         <h2 id="settings-audio-title">{he.settings.audioTitle}</h2>

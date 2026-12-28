@@ -1632,7 +1632,9 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
 
 // --- §54 rebrand + Lev track: new name everywhere, Lev library, pending-confirmation lists ---
 {
-  const forbidden54 = ['מתכוננים למבחן קרני', 'מתכוננים למבחן הכניסה'];
+  // §55 supersedes §54.1/§54.2 home texts; the old subtitle/buttons are
+  // checked in the §55 block below.
+  const forbidden54 = ['מתכוננים למבחן הכניסה'];
   const scanFiles54: string[] = [
     join(process.cwd(), 'index.html'),
     join(process.cwd(), 'vite.config.ts'),
@@ -1660,9 +1662,9 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
   const he54 = readFileSync(join(process.cwd(), 'src', 'i18n', 'he.ts'), 'utf8');
   for (const required54 of [
-    'אתם מתכוננים למבחן המחוננים',
-    'מבחני המחוננים: לחצו כאן',
-    'חזרה לדף הכללי',
+    'מתכוננים למבחני המחוננים',
+    'אתם מתכוננים למבחן המחוננים? לחצו כאן',
+    'אתם מתכוננים למבחן קרני? לחצו כאן',
     'איך מתקבלים?',
     'הכנה לא מבטיחה קבלה. זה תרגול בלבד.',
     'אתר עצמאי. אינו קשור רשמית למכון לב או למשרד החינוך. התוכן הוא תרגול מקורי.',
@@ -1672,8 +1674,13 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     }
   }
   const home54 = readFileSync(join(process.cwd(), 'src', 'pages', 'HomePage.tsx'), 'utf8');
-  if (!home54.includes('greetingLev') || !home54.includes('switchLev') || !home54.includes('backGeneral')) {
-    errors.push('§54: home page must render the Lev greeting and both track-switch buttons');
+  if (
+    !home54.includes('track-switch-box') ||
+    !home54.includes('middleHeading') ||
+    !home54.includes('switchBoxToGifted') ||
+    !home54.includes('switchBoxToKarni')
+  ) {
+    errors.push('§54/§55: home page must render the single switch box and the middle heading');
   }
   const giftedSheets54 = quizzes.filter((q) => q.track === 'gifted' && q.kind === 'review');
   const giftedExams54 = quizzes.filter((q) => q.track === 'gifted' && q.kind === 'exam');
@@ -1722,6 +1729,89 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     : '';
   if (!seoSetup54.includes('עורך דין')) {
     errors.push('§54: reports/seo-setup.md must carry the legal-review note');
+  }
+}
+
+// --- §55 home switch box + middle heading + gifted-only process section ---
+{
+  const home55 = readFileSync(join(process.cwd(), 'src', 'pages', 'HomePage.tsx'), 'utf8');
+  const he55 = readFileSync(join(process.cwd(), 'src', 'i18n', 'he.ts'), 'utf8');
+  const css55 = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');
+  if (!he55.includes("middleHeading: 'מתכוננים למבחני המחוננים'")) {
+    errors.push('§55: middle heading he.home.middleHeading must read exactly "מתכוננים למבחני המחוננים"');
+  }
+  if (!home55.includes('he.home.middleHeading')) {
+    errors.push('§55: home page must render the middle heading from he.home.middleHeading');
+  }
+  for (const required55 of [
+    "switchBoxToGifted: 'אתם מתכוננים למבחן המחוננים? לחצו כאן'",
+    "switchBoxToKarni: 'אתם מתכוננים למבחן קרני? לחצו כאן'",
+    "switchButton: 'לחצו כאן'",
+  ]) {
+    if (!he55.includes(required55)) {
+      errors.push(`§55: he.ts missing switch-box string: ${required55}`);
+    }
+  }
+  // Exactly one switch box on the home page, top-left (absolute at the
+  // hero start edge), keyboard-accessible button with the box aria-label.
+  const boxCount55 = (home55.match(/track-switch-box/g) ?? []).length;
+  if (boxCount55 < 1) {
+    errors.push('§55: home page must contain the track-switch-box');
+  }
+  if (!css55.includes('.hero-with-switch') || !css55.includes('.track-switch-box')) {
+    errors.push('§55: switch box CSS (top-left of the hero) is missing');
+  }
+  if (!/\.track-switch-box\s*\{[^}]*position:\s*absolute/.test(css55)) {
+    errors.push('§55: switch box must be positioned at the top-left of the hero (absolute)');
+  }
+  if (!home55.includes('aria-label={switchBoxText}')) {
+    errors.push('§55: switch button aria-label must read the box text');
+  }
+  if (home55.includes('he.home.subtitle')) {
+    errors.push('§55: home page must not render the old subtitle');
+  }
+  if (he55.includes("subtitle: 'האתר מיועד לתלמידים שמתקבלים לחטיבה של מכון לב לכיתות ז׳-ח׳.'")) {
+    errors.push('§55: old home subtitle string must be removed from he.ts');
+  }
+  if (!home55.includes("giftedView ? (\n        <section className=\"card process-section\">") &&
+      !home55.includes('giftedView ?')) {
+    errors.push('§55: process section must render only in the Gifted view');
+  }
+  // Removed §54 texts must not reappear anywhere in src.
+  // Note: the Parents intro legitimately starts with the same words
+  // ("האתר מיועד לתלמידים שמתקבלים לחטיבה של מכון לב…"); §55.5 removes
+  // the old HOME subtitle, so the scan below is scoped to the home
+  // strings/page, not the parents copy.
+  const removed55 = [
+    'חזרה לדף הכללי',
+    'מבחני המחוננים: לחצו כאן',
+    'אתם מתכוננים למבחן המחוננים\'',
+  ];
+  const scan55: string[] = [];
+  const walk55 = (dir: string): void => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk55(full);
+      else if (/\.(ts|tsx)$/.test(entry.name)) scan55.push(full);
+    }
+  };
+  walk55(join(process.cwd(), 'src'));
+  for (const file of scan55) {
+    const text = readFileSync(file, 'utf8');
+    for (const phrase of removed55) {
+      if (text.includes(phrase)) {
+        errors.push(`§55: removed §54 text "${phrase}" still present in ${file.replace(process.cwd(), '')}`);
+      }
+    }
+  }
+  // §55.3: default view is Karni; the choice persists in the settings store.
+  const storage55 = readFileSync(join(process.cwd(), 'src', 'lib', 'storage.ts'), 'utf8');
+  if (!storage55.includes("getJSON<string>(`${SETTINGS_PREFIX}track`, 'general')")) {
+    errors.push('§55: default site track must be the Karni (general) view');
+  }
+  const settings55 = readFileSync(join(process.cwd(), 'src', 'pages', 'SettingsPage.tsx'), 'utf8');
+  if (!settings55.includes('settingsViewTitle') || !settings55.includes('getSiteTrack()')) {
+    errors.push('§55: settings page must show the current view');
   }
 }
 

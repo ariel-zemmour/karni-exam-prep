@@ -4,11 +4,7 @@ import { expect, test } from '@playwright/test';
 import { getQuizQuestions, quizById } from '../../src/data/content';
 
 test('videos library, player, watched badge, mini-quiz and print summary', async ({ page }) => {
-  // §54: default track is Lev (stage-a videos hidden); this flow
-  // exercises the full library, so seed the general track.
-  await page.addInitScript(() => {
-    localStorage.setItem('karni.v1.settings.track', '"general"');
-  });
+  // §55: default view is Karni (general), so the full library shows.
   await page.goto('/');
   await page.getByRole('link', { name: /סרטונים/ }).first().click();
   await expect(page.locator('.video-card')).toHaveCount(43);
@@ -367,11 +363,8 @@ test('sheet labels match computed difficulty levels; quarter question not presen
   const { levelForScore } = await import('../../src/config/difficulty');
   const levelNames: Record<number, string> = { 1: 'קל', 2: 'בינוני', 3: 'מאתגר' };
 
-  // §54: Lev mode adds a reports guide card; seed the general track so
-  // the flat sheet list matches the quiz count exactly.
-  await page.addInitScript(() => {
-    localStorage.setItem('karni.v1.settings.track', '"general"');
-  });
+  // §55: default view is Karni (general), so the flat sheet list
+  // matches the quiz count exactly (no reports guide card).
   await page.goto('/#/review');
   const reviewQuizzes = quizzes.filter((q) => q.kind === 'review');
   await expect(page.locator('.quiz-card')).toHaveCount(reviewQuizzes.length);
@@ -794,12 +787,30 @@ test('exam-a-1 §53 only=1: one question, its own explanation and video button',
   await expect(card.locator('.step-player')).toBeVisible();
 });
 
-test('home §54: Lev greeting, switch buttons, process steps; switch stores track and exams show gifted area', async ({
+test('home §55: one switch box top-left, middle heading both views, process only in Gifted, choice survives reload', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('h1')).toContainText('אתם מתכוננים למבחן המחוננים');
-  await expect(page.locator('.hero')).toContainText('מכון לב');
+  // Default Karni view (§55.3).
+  await expect(page.locator('h1')).toContainText('מתכוננים למבחני המחוננים');
+  await expect(page.locator('h1')).not.toContainText('אתם מתכוננים');
+  const box = page.locator('.track-switch-box');
+  await expect(box).toBeVisible();
+  await expect(box).toContainText('אתם מתכוננים למבחן המחוננים? לחצו כאן');
+  await expect(box.getByRole('button', { name: 'לחצו כאן' })).toBeVisible();
+  await expect(page.locator('.process-section')).toHaveCount(0);
+  // No other switch on the home page.
+  await expect(page.locator('.track-switch-row')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /חזרה לדף הכללי/ })).toHaveCount(0);
+
+  await box.getByRole('button', { name: 'לחצו כאן' }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
+  await expect(page.locator('h1')).toContainText('מתכוננים למבחני המחוננים');
+  await expect(box).toContainText('אתם מתכוננים למבחן קרני? לחצו כאן');
   await expect(page.locator('.process-section li')).toHaveCount(3);
   await expect(page.locator('.process-section')).toContainText('איך מתקבלים?');
   await expect(page.locator('.process-section')).toContainText(
@@ -807,28 +818,25 @@ test('home §54: Lev greeting, switch buttons, process steps; switch stores trac
   );
   await expect(page.locator('.process-section')).not.toContainText('%');
 
-  await page.getByRole('button', { name: /חזרה לדף הכללי/ }).click();
+  // The Gifted view shows the gifted area on the exams page.
+  await page.goto('/#/exams');
+  await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
+  await page.goto('/#/reports');
+  await expect(page.locator('h1')).toContainText('תעודות כיתה ה׳ וו׳');
+
+  // Back to Karni view from the same box; reload keeps the last view.
+  await page.goto('/');
+  await page.locator('.track-switch-box button').click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
     )
     .toBe('"general"');
-  await page.goto('/#/exams');
-  await expect(page.locator('.quiz-card').first()).toBeVisible();
-
-  await page.goto('/');
-  await page.getByRole('button', { name: /מבחני המחוננים: לחצו כאן/ }).click();
-  await expect
-    .poll(() =>
-      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
-    )
-    .toBe('"lev"');
-  await page.goto('/#/exams');
-  await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
-  await expect(page.locator('body')).toContainText('מבחן קרני');
-
-  await page.goto('/#/reports');
-  await expect(page.locator('h1')).toContainText('תעודות כיתה ה׳ וו׳');
+  await page.reload();
+  await expect(page.locator('.track-switch-box')).toContainText(
+    'אתם מתכוננים למבחן המחוננים? לחצו כאן',
+  );
+  await expect(page.locator('.process-section')).toHaveCount(0);
 });
 
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({
