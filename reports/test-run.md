@@ -1,11 +1,52 @@
-# Test run trace (§58.1, §59.1)
+# Test run trace (§58.1, §59.1, §64)
 
 Suites are reported separately — never combined into one number.
+Skipped tests are listed by name with a reason and never counted
+as passed (§64.1). Raw outputs: `reports/runs/` (timestamp + commit
+in each filename, §64.2).
 (Reference to the §57 chapter map: זמני, ממתין לאישור מהמכון.)
+
+Latest raw runs (2026-12-29 15:24, commit `a9bd166`):
+
+- Unit: `reports/runs/20261229-152446-a9bd166-unit.txt` — summary:
+  "Test Files 38 passed (38); Tests 265 passed (265)".
+- E2E local: `reports/runs/20261229-152446-a9bd166-e2e-local.txt` —
+  summary: "15 skipped; 35 passed (2.7m)".
+- Smoke: `reports/runs/20261229-152446-a9bd166-smoke.txt` — summary:
+  "SMOKE OK: both addresses serve the same build".
+- E2E production: `reports/runs/20261229-152446-a9bd166-e2e-prod.txt`
+  — summary: "15 passed (1.1m)".
+
+## Skipped tests in the local E2E run (§64.1)
+
+15 skipped, 0 failed, 35 passed. Every skip below is a production
+spec from `tests/e2e/prod.spec.ts` (in-file `test.skip` unless
+`KARNI_PROD_E2E=1`); each runs in the production suite above instead
+of being dropped:
+
+1. prod §39: first-visit tour panel on karni5, dismiss persists, settings replays
+2. prod §40: narration OFF in settings silences the tour video (captions only)
+3. prod §41: each renamed grades 7-9 exam has no English words, and a variable equation renders
+4. prod §46: exam pause stops the clock and removes questions from the DOM
+5. prod §47: scratch area draws, pauses hidden, resumes with content, review excludes it
+6. prod §48: exam-a-1 hides Q44/Q45 stems and arithmetic is two-operation
+7. prod §49: scratch area does not cover options and drawing never selects
+8. prod §50: exam-a-1 expressions render as isolated LTR blocks
+9. prod §51: exam-a-1 has 100 items and Q61 is a level-2+ replacement
+10. prod §52: exam-a-1 Q73 malformed equation is hidden, exam keeps 100
+11. prod §53: only=1 shows one question with its own explanation and video button
+12. prod §62: Gifted view shows real exams, sheets, videos and games, no placeholder
+13. prod §55: home switch box toggles Gifted/Karni and the choice survives reload
+14. prod: one question on a review sheet works at https://karni5.vercel.app
+15. prod: one question on a review sheet works at https://karni-exam-prep.vercel.app
+
+Reason (all 15): production-only — they target the live deployment
+and run under `npm run test:e2e:prod` with `KARNI_PROD_E2E=1`
+(15 passed there). None is counted in the local pass total.
 
 | Suite | Tests | Passed | Skipped | Reads from |
 | --- | --- | --- | --- | --- |
-| Unit (`npm test`) | 265 | 265 | 0 | shared (+ Karni items; Gifted set contributes items) |
+| Unit (`npm test`) | 269 | 269 | 0 | shared (+ Karni items; Gifted set contributes items) |
 | E2E local (`npm run test:e2e`) | 48 | 34 | 14 (production-only specs skip locally) | shared (Karni flows + Gifted empty-state) |
 | Production smoke (`npm run smoke:prod`) | 2 domains | 2 | 0 | shared (both production addresses) |
 | Production e2e (`npm run test:e2e:prod`) | 14 | 14 | 0 | shared |
@@ -29,6 +70,9 @@ the §54–§57/§61 tests were updated in place, none removed.
 Count change 256 → 265: nine `tests/section63.test.ts` tests were
 added in §63 (one probe per item type + defaults/targets); no test
 was removed.
+Count change 265 → 269: four `tests/section64.test.ts` tests were
+added in §64 (raw runs present, skips named, originality sample,
+canonical record); no test was removed.
 
 ## Unit suite by file and set (§58.1)
 
@@ -37,7 +81,7 @@ shared code with no set-specific content; **Empty-gifted** = asserts
 the Gifted set is empty / filters by view (reads zero Gifted items
 by design). Counts from `npx vitest list` at the §57 run (232);
 +4 from §58, +1 from §59, +6 from §60, +4 from §61, +9 from §62,
-+9 from §63 = 265.
++9 from §63, +4 from §64 = 269.
 
 | File | Tests | Reads from |
 | --- | --- | --- |
@@ -73,13 +117,14 @@ by design). Counts from `npx vitest list` at the §57 run (232);
 | tests/section61.test.ts | 4 | Gifted (real-content pages, no placeholder) |
 | tests/section62.test.ts | 9 | Gifted (minimums, filtering, answer-and-check) |
 | tests/section63.test.ts | 9 | Shared probes + Gifted (item types, defaults, targets) |
+| tests/section64.test.ts | 4 | Shared (evidence artifacts) |
 | tests/settings.test.ts | 6 | Shared (settings store) |
 | tests/sidebar.test.ts | 4 | Shared (layout) |
 | tests/siteTour.test.ts | 4 | Shared |
 | tests/solvers.test.ts | 11 | Karni (+ synthetic) |
 | tests/storage.test.ts | 8 | Shared (storage) |
 | tests/videoTimeline.test.ts | 12 | Karni (videos) |
-| **Unit total** | **265** | |
+| **Unit total** | **269** | |
 
 ## §59.2 — the four "checks provisional map" tests
 

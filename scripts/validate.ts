@@ -2210,6 +2210,34 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   // already checks every shown gifted item against the fingerprints).
 }
 
+// --- §64 evidence: raw runs linked, skips named, originality sample present ---
+{
+  const runDir64 = join(process.cwd(), 'reports', 'runs');
+  if (!existsSync(runDir64) || readdirSync(runDir64).filter((f) => f.endsWith('.txt')).length < 4) {
+    errors.push('§64: reports/runs/ must contain the raw run outputs (unit, e2e local, e2e prod, smoke)');
+  }
+  const testRun64 = existsSync(join(process.cwd(), 'reports', 'test-run.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'test-run.md'), 'utf8')
+    : '';
+  for (const link of ['reports/runs/', '15 skipped', '35 passed']) {
+    if (!testRun64.includes(link)) {
+      errors.push(`§64: reports/test-run.md must link raw runs and report skips plainly (missing "${link}")`);
+    }
+  }
+  const sample64 = existsSync(join(process.cwd(), 'reports', 'originality-sample.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'originality-sample.md'), 'utf8')
+    : '';
+  const sampleItems64 = (sample64.match(/^\d+\. \*\*q-\d+/gm) ?? []).length;
+  if (sampleItems64 < 10) {
+    errors.push(`§64: reports/originality-sample.md must list 10 sampled items (found ${sampleItems64})`);
+  }
+  // §64.4: canonical stays single until the owner confirms the keeper.
+  const site64 = readFileSync(join(process.cwd(), 'src', 'config', 'site.ts'), 'utf8');
+  if (!site64.includes("SITE_BASE_URL = 'https://karni5.vercel.app'")) {
+    errors.push('§64: SITE_BASE_URL must stay the single canonical address (https://karni5.vercel.app)');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));

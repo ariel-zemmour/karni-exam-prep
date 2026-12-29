@@ -1,4 +1,18 @@
-# Deployment (§30, §58.3)
+# Deployment (§30, §58.3, §64.4)
+
+## Two addresses, one canonical (§64.4)
+
+- Canonical: `https://karni5.vercel.app` (`SITE_BASE_URL`, unchanged).
+- `https://karni-exam-prep.vercel.app` currently serves the same
+  build (project production domain). Setting it to REDIRECT to the
+  canonical address requires a Vercel dashboard/domain change that
+  could not be completed from the CLI in this session
+  (`vercel domains inspect` reports no access to either domain under
+  the current CLI identity). Per §64.4's own rule ("Do not change a
+  domain's content until the owner confirms which address to keep"),
+  **no domain change was made**. Pending owner confirmation of which
+  address to keep; both continue to serve the same production build
+  (verified by `npm run smoke:prod`).
 
 ## §57 deployment review (§58.3)
 
