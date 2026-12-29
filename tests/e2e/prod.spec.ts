@@ -378,9 +378,8 @@ test('prod §55: home switch box toggles Gifted/Karni and the choice survives re
   await expect(box).toContainText('אתם מתכוננים למבחן קרני? לחצו כאן');
   await expect(page.locator('.process-section')).toBeVisible();
   await page.goto('https://karni5.vercel.app/#/exams');
-  await expect(page.locator('.quiz-card')).toHaveCount(0);
-  await expect(page.locator('body')).toContainText('התוכן יתווסף בקרוב.');
-  await expect(page.locator('body')).not.toContainText('מבחן מחוננים 1');
+  await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
+  await expect(page.locator('body')).not.toContainText('התוכן יתווסף בקרוב');
   await page.reload();
   await page.goto('https://karni5.vercel.app/');
   await expect(page.locator('.track-switch-box')).toContainText(
