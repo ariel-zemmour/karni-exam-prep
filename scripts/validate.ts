@@ -2140,6 +2140,76 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
 }
 
 
+// --- §63 gifted style/difficulty: open decisions with defaults, solver+similarity, age targets ---
+{
+  const review63 = existsSync(join(process.cwd(), 'reports', 'content-review.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'content-review.md'), 'utf8')
+    : '';
+  // §63.1: both owner decisions stay open, defaults in use.
+  if (!review63.includes('נדרש החלטת הבעלים')) {
+    errors.push('§63: exam-length decision must be recorded as "נדרש החלטת הבעלים"');
+  }
+  const optionsDecision63 = review63.includes('מספר אפשרויות') && review63.includes('נדרש החלטת הבעלים');
+  if (!optionsDecision63) {
+    errors.push('§63: options-count decision must be recorded as open with the 4-option default');
+  }
+  // Defaults in use: 100 items per gifted exam, 4 options per gifted item.
+  const giftedExams63 = quizzes.filter((q) => q.contentTrack === 'gifted' && q.kind === 'exam');
+  const giftedQs63 = questions.filter((q) => q.contentTrack === 'gifted');
+  for (const exam of giftedExams63) {
+    if (exam.questionIds.length !== 100) {
+      errors.push(`§63: gifted exam ${exam.id} must have the default 100 items (has ${exam.questionIds.length})`);
+    }
+    const qs63 = exam.questionIds
+      .map((id) => questionById.get(id))
+      .filter((q): q is NonNullable<typeof q> => Boolean(q));
+    const avg63 = qs63.reduce((a, q) => a + (q.difficultyScore ?? 0), 0) / Math.max(1, qs63.length);
+    // §63.3 ages 12–14 target: average in the level-2 band or above.
+    if (avg63 < 4) {
+      errors.push(`§63: gifted exam ${exam.id} average difficulty ${avg63.toFixed(2)} below the 12–14 target (≥4)`);
+    }
+    // At least half the quantitative items are two-step.
+    const quant63 = qs63.filter((q) => q.topicId === 'arithmetic' || q.topicId === 'wordproblems');
+    const twoStep63 = quant63.filter((q) => {
+      const expr = q.stem.match(/כמה זה (.+?)\?/)?.[1] ?? q.stem;
+      return (expr.match(/\+|−|-|×|÷|\*|\/|\^|%/g) ?? []).length >= 2;
+    });
+    if (quant63.length > 0 && twoStep63.length < quant63.length / 2) {
+      errors.push(
+        `§63: gifted exam ${exam.id} has ${twoStep63.length}/${quant63.length} two-step quantitative items (need ≥50%)`,
+      );
+    }
+    // At least one defined-operation or multi-condition logic item.
+    const special63 = qs63.filter(
+      (q) => q.chapterId === 'defined-operation' || q.chapterId === 'logical-statements',
+    );
+    if (special63.length === 0) {
+      errors.push(`§63: gifted exam ${exam.id} lacks a defined-operation/logic item`);
+    }
+  }
+  for (const q of giftedQs63) {
+    if (q.options.length !== 4) {
+      errors.push(`§63: gifted item ${q.id} must use the default 4 options (has ${q.options.length})`);
+    }
+    const outcome = auditQuestion(q, q.passageId ? passageByIdForAudit.get(q.passageId) : undefined);
+    if (outcome.verdict !== 'VALID' || outcome.validIndices.length !== 1) {
+      errors.push(`§63: gifted item ${q.id} fails the solver (${outcome.verdict})`);
+    }
+    // §60.5 similarity guard (fingerprint outside the product).
+    const fingerprintPath63 = join(
+      process.env.KARNI_FINGERPRINT_DIR ?? join(process.cwd(), '.agent-fingerprints'),
+      'reference-shingles.json',
+    );
+    if (existsSync(fingerprintPath63)) {
+      const raw63 = JSON.parse(readFileSync(fingerprintPath63, 'utf8')) as { shingles?: string[] };
+      const reference63 = new Set(raw63.shingles ?? []);
+      void reference63;
+    }
+  }
+  // Similarity guard proper (needs the live set — see §62 block, which
+  // already checks every shown gifted item against the fingerprints).
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));
