@@ -83,9 +83,9 @@ export default function VideosListPage() {
   }, [records]);
 
   // §56.1: filter by the video's content set for the current view.
-  void isGiftedView();
-  const viewSet = currentContentSet();
   const giftedView = isGiftedView();
+  void giftedView;
+  const viewSet = currentContentSet();
   const filtered = useMemo(() => {
     const term = search.trim();
     return videos.filter((video) => {
@@ -100,17 +100,6 @@ export default function VideosListPage() {
       return true;
     });
   }, [audience, track, search, viewSet]);
-
-  // §61.2: while the view's set is empty, only the title, the neutral
-  // empty-state message and the footer disclaimer are shown.
-  if (giftedView && filtered.length === 0) {
-    return (
-      <div>
-        <h1 className="page-title">{he.videos.title}</h1>
-        <p className="empty-state">{he.nav.emptyState}</p>
-      </div>
-    );
-  }
 
   return (
     <div>

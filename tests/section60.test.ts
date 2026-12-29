@@ -80,10 +80,14 @@ describe('§60.1/§60.3 records', () => {
     expect(review).toContain('8 מילים');
   });
 
-  it('no gifted item exists while permission and confirmation are absent', () => {
-    expect(questions.filter((q) => q.contentTrack === 'gifted')).toEqual([]);
+  // §62 supersedes §60.6's empty-set expectation: original gifted items
+  // now exist (structure-modeled, solver-valid, similarity-guarded).
+  it('gifted items exist as originals (superseded empty-set rule, §62)', () => {
+    const gifted = questions.filter((q) => q.contentTrack === 'gifted');
+    expect(gifted.length).toBeGreaterThan(0);
     const review = readFileSync(join(process.cwd(), 'reports', 'content-review.md'), 'utf8');
     expect(review).not.toContain('אושר על ידי הבעלים');
+    expect(review).toContain('אין הרשאה רשומה');
   });
 
   it('the fingerprint file is outside the product (never committed)', () => {

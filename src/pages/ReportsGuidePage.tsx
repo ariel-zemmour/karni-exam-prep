@@ -26,13 +26,8 @@ export default function ReportsGuidePage() {
         <section className="card">
           <h2>{he.reportsGuide.practiceTitle}</h2>
           <p>{he.reportsGuide.practiceBody}</p>
-          <a className="button primary" href="#/review/sheet-reports-1/computer">
-            {he.lev.reportsPracticeCta}
-          </a>
         </section>
-      ) : (
-        <p className="empty-state">{he.nav.emptyState}</p>
-      )}
+      ) : null}
     </div>
   );
 }

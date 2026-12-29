@@ -77,23 +77,17 @@ export default function HomePage() {
         </section>
       ) : null}
 
-      {giftedView ? (
-        <p className="empty-state">{he.nav.emptyState}</p>
-      ) : (
-        <>
-          <SiteTourPanel />
+      <SiteTourPanel />
 
-          <div className="card resume-banner">
-            <div>
-              <strong>📅 {he.daily.bannerTitle}</strong>
-              <div>{he.daily.bannerText}</div>
-            </div>
-            <Link className="button primary" to="/daily">
-              ▶ {he.daily.bannerCta} ←
-            </Link>
-          </div>
-        </>
-      )}
+      <div className="card resume-banner">
+        <div>
+          <strong>📅 {he.daily.bannerTitle}</strong>
+          <div>{he.daily.bannerText}</div>
+        </div>
+        <Link className="button primary" to="/daily">
+          ▶ {he.daily.bannerCta} ←
+        </Link>
+      </div>
 
       {continueVideo ? (
         <div className="card resume-banner">

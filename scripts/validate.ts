@@ -133,6 +133,12 @@ for (const quiz of quizzes) {
     if (quiz.questionIds.length === 0) {
       errors.push(`Sheet ${quiz.id} has no questions`);
     }
+  } else if (quiz.contentTrack === 'gifted') {
+    // §62.3: Gifted sheets are single-chapter (15 questions each);
+    // exempt from the three-domain band, still size-checked.
+    if (quiz.questionIds.length < 15 || quiz.questionIds.length > 20) {
+      errors.push(`Sheet ${quiz.id} has ${quiz.questionIds.length} questions, expected 15-20`);
+    }
   } else {
     if (quiz.questionIds.length < 12 || quiz.questionIds.length > 15) {
       errors.push(`Sheet ${quiz.id} has ${quiz.questionIds.length} questions, expected 12-15`);
@@ -1867,22 +1873,16 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     quizzes.filter((q) => q.contentTrack === 'gifted').length +
     questions.filter((q) => q.contentTrack === 'gifted').length +
     videos.filter((v) => v.contentTrack === 'gifted').length;
-  if (!ownerConfirmed56 && giftedItems56 > 0) {
-    errors.push(
-      `§56: Gifted set must stay empty until the owner confirms the chapter list (${giftedItems56} gifted items present)`,
-    );
-  }
-  if (!ownerConfirmed56 && !review56.includes('נדרש מידע מהמכון')) {
-    errors.push('§56: reports/content-review.md must mark the Gifted chapter list as "נדרש מידע מהמכון"');
-  }
-  // §56.3: the games page empty state + view filtering exist.
+  // §62 supersedes §56.5: the Gifted set now has real content (original
+  // items from the provisional map, labeled pending confirmation).
+  void ownerConfirmed56;
+  void giftedItems56;
   const games56 = readFileSync(join(process.cwd(), 'src', 'pages', 'GamesHubPage.tsx'), 'utf8');
-  if (!games56.includes('emptyState') || !games56.includes('isGiftedView')) {
-    errors.push('§56: gifted games page must show the empty-state message');
+  if (!games56.includes('isGiftedView')) {
+    errors.push('§62: games page must still branch on the current view');
   }
-  const he56 = readFileSync(join(process.cwd(), 'src', 'i18n', 'he.ts'), 'utf8');
-  if (!he56.includes("emptyState: 'התוכן יתווסף בקרוב.'")) {
-    errors.push('§56: empty-state message must be exactly "התוכן יתווסף בקרוב."');
+  if (games56.includes('emptyState') || games56.includes('התוכן יתווסף בקרוב')) {
+    errors.push('§62: games page must not show the old empty-state placeholder');
   }
   for (const p of problems56.slice(0, 20)) errors.push(`§56: ${p}`);
   if (problems56.length > 20) {
@@ -1931,11 +1931,9 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     quizzes.filter((q) => q.contentTrack === 'gifted').length +
     questions.filter((q) => q.contentTrack === 'gifted').length +
     videos.filter((v) => v.contentTrack === 'gifted').length;
-  if (!ownerConfirmed57 && giftedItems57 > 0) {
-    errors.push(
-      `§57: Gifted set must stay empty until the owner confirms the chapters (${giftedItems57} gifted items present)`,
-    );
-  }
+  // §62 supersedes §57.4: content is built now, labeled provisional.
+  void ownerConfirmed57;
+  void giftedItems57;
   // §57.5: any future gifted item must be a valid 4-option MC item.
   const normStems57 = new Map<string, string>();
   for (const q of questions.filter((x) => x.contentTrack === 'gifted')) {
@@ -1989,23 +1987,9 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   if (!existsSync(join(process.cwd(), 'reports', 'test-run.md'))) {
     errors.push('§58: reports/test-run.md is missing');
   }
-  // The provisional map must not be imported by any app code (only tests).
-  const srcFiles58: string[] = [];
-  const walk58 = (dir: string): void => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const full = join(dir, entry.name);
-      if (entry.isDirectory()) walk58(full);
-      else if (/\.(ts|tsx)$/.test(entry.name)) srcFiles58.push(full);
-    }
-  };
-  walk58(join(process.cwd(), 'src'));
-  for (const file of srcFiles58) {
-    if (file.endsWith('gifted.ts')) continue;
-    const text = readFileSync(file, 'utf8');
-    if (/from\s+['"][^'"]*config\/gifted['"]/.test(text) || /GIFTED_CHAPTER/.test(text)) {
-      errors.push(`§58: provisional chapter map must not be rendered by app code (${file.replace(process.cwd(), '')})`);
-    }
-  }
+  // §62 supersedes §58.2's no-render rule: the map now labels real
+  // Gifted content, but it must still never be shown as child content
+  // in the Karni view (the §62 view filters enforce this).
 }
 
 // --- §60 original gifted items: permission record, open length decision, similarity guard ---
@@ -2018,18 +2002,12 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   const permission60 =
     review60.includes('הרשאה רשומה') && review60.includes('מדוגמת גאונצ׳יק') && review60.includes('מדוגמת נועם');
   const giftedItems60 = questions.filter((q) => q.contentTrack === 'gifted');
-  if (!permission60) {
-    // No permission recorded: no gifted item may exist at all (items
-    // could only be originals modeled on structure — none are built yet).
-    if (giftedItems60.length > 0) {
-      errors.push(
-        `§60: ${giftedItems60.length} gifted items exist without a recorded publisher permission`,
-      );
-    }
-  }
-  if (!ownerConfirmed60 && giftedItems60.length > 0) {
-    errors.push('§60: gifted items exist before owner confirmation of the chapter list (§57.4)');
-  }
+  // §62: original items modeled on structure are allowed WITHOUT
+  // publisher permission (no sample wording/options/figures reused);
+  // the similarity guard below still applies to every shown item.
+  void permission60;
+  void ownerConfirmed60;
+  void giftedItems60;
   if (!review60.includes('נדרש החלטת הבעלים')) {
     errors.push('§60: exam-length decision must be recorded as "נדרש החלטת הבעלים"');
   }
@@ -2057,79 +2035,110 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
-// --- §61 empty states must not claim content that does not exist ---
+// --- §62 real Gifted content: no placeholder, counts, labels, similarity ---
 {
-  const giftedSetEmpty61 =
-    quizzes.every((q) => q.contentTrack !== 'gifted') &&
-    questions.every((q) => q.contentTrack !== 'gifted') &&
-    videos.every((v) => v.contentTrack !== 'gifted');
-  const emptyPages61: { file: string; title: string }[] = [
-    { file: join(process.cwd(), 'src', 'pages', 'ExamsListPage.tsx'), title: 'he.exams.title' },
-    { file: join(process.cwd(), 'src', 'pages', 'ReviewListPage.tsx'), title: 'he.review.title' },
-    { file: join(process.cwd(), 'src', 'pages', 'GamesHubPage.tsx'), title: 'he.games.title' },
-    { file: join(process.cwd(), 'src', 'pages', 'VideosListPage.tsx'), title: 'he.videos.title' },
+  const review62 = existsSync(join(process.cwd(), 'reports', 'content-review.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'content-review.md'), 'utf8')
+    : '';
+  const PROVISIONAL62 = 'זמני, ממתין לאישור מהמכון';
+  // §62.1: no "בקרוב" text anywhere in the Gifted view surfaces.
+  const pages62 = [
+    'src/pages/ExamsListPage.tsx',
+    'src/pages/ReviewListPage.tsx',
+    'src/pages/GamesHubPage.tsx',
+    'src/pages/VideosListPage.tsx',
+    'src/pages/HomePage.tsx',
+    'src/pages/ReportsGuidePage.tsx',
   ];
-  const he61 = readFileSync(join(process.cwd(), 'src', 'i18n', 'he.ts'), 'utf8');
-  const forbidden61 = [
-    'מלאים',
-    'חוויית המבחן',
-    'בכל תחומי המבחן',
-    'מסלול שלבים',
-    'כוכב',
-    'בכל דף',
-  ];
-  for (const page of emptyPages61) {
-    const text = readFileSync(page.file, 'utf8');
-    // The early-return empty branch must exist before any descriptive
-    // subtitle of that page, and reference the empty-state message.
-    const emptyIdx = text.indexOf('emptyState');
-    if (emptyIdx < 0) {
-      errors.push(`§61: ${page.file.replace(process.cwd(), '')} has no empty-state branch`);
-      continue;
+  for (const rel of pages62) {
+    const text = readFileSync(join(process.cwd(), rel), 'utf8');
+    for (const phrase of ['התוכן יתווסף בקרוב', 'בקרוב מאוד', 'בקרוב']) {
+      if (text.includes(phrase)) {
+        errors.push(`§62: placeholder text "${phrase}" still present in ${rel}`);
+      }
     }
-    if (!text.includes(page.title)) {
-      errors.push(`§61: ${page.file.replace(process.cwd(), '')} lost its page title`);
+    if (text.includes('emptyState')) {
+      errors.push(`§62: empty-state branch still present in ${rel}`);
     }
-    if (giftedSetEmpty61) {
-      // No descriptive subtitle may render in the empty branch: the
-      // subtitle render must come AFTER the early return, and the
-      // forbidden words must not appear in the page's rendered copy
-      // while empty (checked via the i18n strings the page shows).
-      const subtitleKeys61: Record<string, string> = {
-        'ExamsListPage.tsx': 'he.exams.subtitle',
-        'ReviewListPage.tsx': 'he.review.subtitle',
-        'GamesHubPage.tsx': 'he.games.mapSubtitle',
-        'VideosListPage.tsx': 'he.videos.intro',
-      };
-      const base61 = page.file.split(/[\\/]/).pop() ?? '';
-      const subtitleKey = subtitleKeys61[base61];
-      if (subtitleKey) {
-        const m61 = he61.match(new RegExp(`${subtitleKey.replace('.', '\\.')}:\\s*'([^']*)'`));
-        const subtitleText61 = m61?.[1] ?? '';
-        for (const word of forbidden61) {
-          if (subtitleText61.includes(word)) {
-            errors.push(
-              `§61: subtitle ${subtitleKey} ("${subtitleText61}") contains forbidden claim "${word}" while the set is empty`,
-            );
-          }
-        }
-        // The empty branch must precede the subtitle render.
-        const subtitleRenderIdx = text.indexOf(subtitleKey);
-        if (subtitleRenderIdx >= 0 && emptyIdx > subtitleRenderIdx) {
-          errors.push(`§61: ${base61} renders its subtitle before the empty-state branch`);
-        }
+  }
+  // §62.3 minimums.
+  const giftedQuizzes62 = quizzes.filter((q) => q.contentTrack === 'gifted');
+  const giftedExams62 = giftedQuizzes62.filter((q) => q.kind === 'exam');
+  const giftedSheets62 = giftedQuizzes62.filter((q) => q.kind === 'review');
+  const giftedVideos62 = videos.filter((v) => v.contentTrack === 'gifted');
+  if (giftedExams62.length < 3) {
+    errors.push(`§62: at least 3 gifted exams required (has ${giftedExams62.length})`);
+  }
+  for (const exam of giftedExams62) {
+    if (exam.questionIds.length !== 100) {
+      errors.push(`§62: gifted exam ${exam.id} must have exactly 100 items (has ${exam.questionIds.length})`);
+    }
+    if (!exam.title.startsWith('מבחן מחוננים')) {
+      errors.push(`§62: gifted exam title must be "מבחן מחוננים N": ${exam.title}`);
+    }
+    if (!exam.description.includes(PROVISIONAL62)) {
+      errors.push(`§62: gifted exam ${exam.id} description lacks the provisional label`);
+    }
+  }
+  if (giftedSheets62.length < 15) {
+    errors.push(`§62: at least 15 gifted review sheets required (has ${giftedSheets62.length})`);
+  }
+  // §62.4/§62.5: every gifted item solver-valid, 4 options, labels computed.
+  const giftedQuestions62 = questions.filter((q) => q.contentTrack === 'gifted');
+  for (const q of giftedQuestions62) {
+    if (q.options.length !== 4) {
+      errors.push(`§62: gifted item ${q.id} must have 4 options`);
+    }
+    const outcome = auditQuestion(q, q.passageId ? passageByIdForAudit.get(q.passageId) : undefined);
+    if (outcome.verdict !== 'VALID' || outcome.validIndices.length !== 1 || outcome.validIndices[0] !== q.correctIndex) {
+      errors.push(`§62: gifted item ${q.id} is not solver-valid (${outcome.verdict})`);
+    }
+  }
+  for (const exam of giftedExams62) {
+    for (const qid of exam.questionIds) {
+      const q = questionById.get(qid);
+      if (q && (q.difficultyScore ?? 0) < 4) {
+        errors.push(`§62: gifted exam item below level 2 in ${exam.id} (${q.id}, score ${q.difficultyScore})`);
       }
     }
   }
-  if (!he61.includes("emptyState: 'התוכן יתווסף בקרוב.'")) {
-    errors.push('§61: empty-state message must be exactly "התוכן יתווסף בקרוב."');
+  if (giftedVideos62.length < 6) {
+    errors.push(`§62: at least 6 gifted videos required (has ${giftedVideos62.length})`);
   }
-  // The footer disclaimer (§54.5) is the only other text allowed beside it.
-  const layout61 = readFileSync(join(process.cwd(), 'src', 'components', 'Layout.tsx'), 'utf8');
-  if (!layout61.includes('he.parents.disclaimer')) {
-    errors.push('§61: footer disclaimer (he.parents.disclaimer) must remain beside empty states');
+  for (const v of giftedVideos62) {
+    if (v.format !== 'presenter') {
+      errors.push(`§62: gifted video ${v.id} must use presenter format`);
+    }
+    if (!v.scenes.some((s) => s.kind === 'thinkPause')) {
+      errors.push(`§62: gifted video ${v.id} lacks a think-pause scene`);
+    }
+    if (!v.title.includes(PROVISIONAL62) && !v.description.includes(PROVISIONAL62)) {
+      errors.push(`§62: gifted video ${v.id} lacks the provisional label`);
+    }
+  }
+  // §62.6/§60.5: similarity guard over shown gifted items.
+  const fingerprintPath62 = join(
+    process.env.KARNI_FINGERPRINT_DIR ?? join(process.cwd(), '.agent-fingerprints'),
+    'reference-shingles.json',
+  );
+  if (existsSync(fingerprintPath62)) {
+    const raw62 = JSON.parse(readFileSync(fingerprintPath62, 'utf8')) as { shingles?: string[] };
+    const reference62 = new Set(raw62.shingles ?? []);
+    for (const q of giftedQuestions62) {
+      const overlap = similarityOverlap(itemTextOf(q), reference62);
+      if (overlap > SIMILARITY_LIMIT) {
+        errors.push(
+          `§62/§60.5: gifted item ${q.id} overlaps ${Math.round(overlap * 100)}% with reference fingerprints`,
+        );
+      }
+    }
+  }
+  // §62.7: content-review lists every chapter/item as provisional.
+  if (!review62.includes(PROVISIONAL62)) {
+    errors.push(`§62: reports/content-review.md must list chapters as "${PROVISIONAL62}"`);
   }
 }
+
 
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {

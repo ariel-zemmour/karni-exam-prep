@@ -16,10 +16,15 @@ function SheetCard({ quiz }: { quiz: Quiz }) {
   const progress = getQuizProgress(quiz.id);
   const levelShort =
     examConfig.levels.find((l) => l.value === quiz.level)?.short ?? '';
+  const provisionalLabel =
+    quiz.contentTrack === 'gifted' ? 'זמני, ממתין לאישור מהמכון' : null;
   return (
     <div className="card quiz-card">
       <h3>{quiz.title}</h3>
       <p>{quiz.description}</p>
+      {provisionalLabel ? (
+        <p className="chapter-provisional-label">{provisionalLabel}</p>
+      ) : null}
       <div className="chip-row">
         {quiz.level ? <span className="chip">{levelShort}</span> : null}
         <span className="chip">
@@ -74,17 +79,6 @@ export default function ReviewListPage() {
       return true;
     });
   }, [sheets, level, status]);
-
-  // §61.2: while the view's set is empty, only the title, the neutral
-  // empty-state message and the footer disclaimer are shown.
-  if (giftedView && filtered.length === 0) {
-    return (
-      <div>
-        <h1 className="page-title">{he.review.title}</h1>
-        <p className="empty-state">{he.nav.emptyState}</p>
-      </div>
-    );
-  }
 
   return (
     <div>

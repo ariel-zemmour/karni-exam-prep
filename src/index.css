@@ -864,6 +864,14 @@ select {
   padding: 22px 12px;
 }
 
+/* §62.2: provisional chapter label in the Gifted library. */
+.chapter-provisional-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.8;
+  margin: 2px 0 8px;
+}
+
 .feedback-box {
   /* §53.2: the explanation sits inside its own question card, after
      that question's options — the top border anchors it visually. */

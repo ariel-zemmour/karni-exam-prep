@@ -32,6 +32,9 @@ function ExamCard({ quiz }: { quiz: Quiz }) {
           he.exams.notTried
         )}
       </p>
+      {quiz.contentTrack === 'gifted' ? (
+        <p className="chapter-provisional-label">{'זמני, ממתין לאישור מהמכון'}</p>
+      ) : null}
       <Link className="button primary" to={`/exams/${quiz.id}`}>
         {he.exams.start}
       </Link>
@@ -56,17 +59,6 @@ export default function ExamsListPage() {
       ),
     [track, giftedView, viewSet],
   );
-
-  // §61.2: while the view's set is empty, only the title, the neutral
-  // empty-state message and the footer disclaimer are shown.
-  if (giftedView && exams.length === 0) {
-    return (
-      <div>
-        <h1 className="page-title">{he.exams.title}</h1>
-        <p className="empty-state">{he.nav.emptyState}</p>
-      </div>
-    );
-  }
 
   return (
     <div>

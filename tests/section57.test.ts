@@ -120,10 +120,17 @@ describe('§57.5 item-type probes — checks provisional map (capability only, n
   });
 });
 
-describe('§57.4/§57.5 the Gifted set stays empty until confirmation', () => {
-  it('no gifted quiz, question or video exists in the built set', () => {
-    expect(quizzes.filter((q) => q.contentTrack === 'gifted')).toEqual([]);
-    expect(questions.filter((q) => q.contentTrack === 'gifted')).toEqual([]);
-    expect(videos.filter((v) => v.contentTrack === 'gifted')).toEqual([]);
+// §62 supersedes §57.4's pre-confirmation ban: the set is built now,
+// every item solver-valid and labeled provisional (see section62.test.ts).
+describe('§57.4/§57.5 (superseded by §62: set built, labeled provisional)', () => {
+  it('gifted items exist and are all solver-valid 4-option items', () => {
+    const giftedQs = questions.filter((q) => q.contentTrack === 'gifted');
+    expect(giftedQs.length).toBeGreaterThan(0);
+    expect(quizzes.filter((q) => q.contentTrack === 'gifted').length).toBeGreaterThan(0);
+    expect(videos.filter((v) => v.contentTrack === 'gifted').length).toBeGreaterThanOrEqual(6);
+    for (const q of giftedQs) {
+      expect(q.options.length).toBe(4);
+      expect(auditQuestion(q).verdict).toBe('VALID');
+    }
   });
 });

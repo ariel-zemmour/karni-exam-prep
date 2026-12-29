@@ -14,7 +14,7 @@ import { makeRng } from '../lib/rng';
 import { generateReadingPassage, generateSentence } from '../lib/textGenerators';
 import { captionDurationMs } from '../lib/videoTimeline';
 import type { Difficulty, FigureSpec, Question } from '../types';
-import { questions } from './content';
+import { questions, quizzes as allQuizzesForVideos } from './content';
 import { VIDEO_OUTLINE, VIDEO_SERIES } from './videosOutline';
 import type { VideoOutlineEntry, VideoSeriesDef } from './videosOutline';
 import type { ContentSet, TopicId } from '../config/exam';
@@ -574,6 +574,161 @@ function buildBuiltinEntry(entry: VideoOutlineEntry): VideoEntry {
 
 const builtinVideos: VideoEntry[] = VIDEO_OUTLINE.map(buildBuiltinEntry);
 
+// ---- §62.3 Gifted presenter videos (one per chapter family) ----
+// Original worked examples from the Gifted bank (not the reference
+// samples); each teaches one chapter with a worked example and a
+// think-pause ("שאלה לחשיבה"). Built from the generated gifted items.
+const GIFTED_VIDEO_DEFS: { id: string; chapterId: string; title: string; quizTopic: TopicId }[] = [
+  { id: 'gifted-analogy', chapterId: 'analogy-relation', title: 'אנלוגיות עם קשר מוגדר', quizTopic: 'verbal' },
+  { id: 'gifted-number-series', chapterId: 'number-series', title: 'סדרות מספרים', quizTopic: 'series' },
+  { id: 'gifted-percentages', chapterId: 'percentages', title: 'אחוזים: הנחה ועלייה', quizTopic: 'arithmetic' },
+  { id: 'gifted-equation', chapterId: 'one-unknown-equation', title: 'משוואה בנעלם אחד', quizTopic: 'wordproblems' },
+  { id: 'gifted-matrix', chapterId: 'matrix-3x3', title: 'מטריצת 3×3', quizTopic: 'figures' },
+  { id: 'gifted-defined-operation', chapterId: 'defined-operation', title: 'פעולה מוגדרת על מספרים', quizTopic: 'arithmetic' },
+];
+
+const giftedVideos: VideoEntry[] = GIFTED_VIDEO_DEFS.map((def) => {
+  const sheet = questions.find(
+    (q) => q.contentTrack === 'gifted',
+  );
+  void sheet;
+  const giftedSheet = allQuizzesForVideos.find(
+    (q) => q.contentTrack === 'gifted' && q.chapterId === def.chapterId,
+  );
+  const firstId = giftedSheet?.questionIds[0];
+  const question = firstId
+    ? questions.find((q) => q.id === firstId)
+    : undefined;
+  const scenes: VideoScene[] = question
+    ? ((): VideoScene[] => {
+        const structured = buildStructuredExplanation(question);
+        const dur = (caption: string) => sceneDuration(caption, 'teens');
+        const out: VideoScene[] = [];
+        out.push({
+          kind: 'title',
+          text: def.title,
+          subtext: `${def.title} — ${'זמני, ממתין לאישור מהמכון'}`,
+          caption: structured.goal,
+          narration: structured.goal,
+          duration: dur(structured.goal),
+        });
+        const problemText = question.stem;
+        out.push({
+          kind: 'example',
+          lines: [problemText],
+          caption: structured.goal,
+          narration: structured.goal,
+          duration: dur(structured.goal),
+        });
+        out.push(
+          question.figure
+            ? {
+                kind: 'thinkPause',
+                figure: question.figure,
+                caption: he.presenter.thinkPrompt,
+                narration: he.presenter.thinkPrompt,
+                duration: 5,
+              }
+            : {
+                kind: 'thinkPause',
+                lines: [problemText],
+                caption: he.presenter.thinkPrompt,
+                narration: he.presenter.thinkPrompt,
+                duration: 5,
+              },
+        );
+        structured.steps.slice(0, 3).forEach((stepText, i) => {
+          out.push({
+            kind: 'workedExample',
+            problem: problemText,
+            figure: question.figure,
+            stepLabel: shortLabel(stepText),
+            stepIndex: i,
+            stepCount: Math.min(3, structured.steps.length),
+            caption: stepText,
+            narration: stepText,
+            duration: dur(stepText),
+          });
+        });
+        out.push({
+          kind: 'eliminate',
+          options: question.options,
+          correctIndex: question.correctIndex,
+          wrongIndex: structured.wrongIndex,
+          caption: structured.eliminate,
+          narration: structured.eliminate,
+          duration: dur(structured.eliminate),
+        });
+        const correctText = question.options[question.correctIndex]?.text;
+        out.push({
+          kind: 'example',
+          lines: [correctText ?? 'התשובה הנכונה'],
+          caption: structured.conclusion,
+          narration: structured.conclusion,
+          duration: dur(structured.conclusion),
+        });
+        out.push({
+          kind: 'recap',
+          items: [
+            `לומדים את נושא ${def.title}`,
+            'פותרים צעד אחד בכל פעם ומחשבים לאט',
+            'בודקים כל אפשרות מול החוק שמצאנו',
+          ],
+          caption: structured.conclusion,
+          narration: structured.conclusion,
+          duration: dur(structured.conclusion),
+        });
+        out.push({
+          kind: 'closing',
+          text: 'נסו עכשיו שאלה דומה בעצמכם.',
+          caption: 'נסו עכשיו שאלה דומה בעצמכם.',
+          narration: 'נסו עכשיו שאלה דומה בעצמכם.',
+          duration: dur('נסו עכשיו שאלה דומה בעצמכם.'),
+        });
+        return out;
+      })()
+    : [];
+  scenes.forEach((scene, index) => {
+    scene.id = `${def.id}-sc${String(index + 1).padStart(2, '0')}`;
+    if (!scene.narration) scene.narration = scene.caption;
+    scene.pose = POSE_BY_KIND[scene.kind] ?? 'explaining';
+  });
+  const durationSeconds = Math.round(scenes.reduce((s, sc) => s + sc.duration, 0));
+  return {
+    id: def.id,
+    title: `${def.title} — זמני, ממתין לאישור מהמכון`,
+    description: `הסבר מחוננים על ${def.title}. זמני, ממתין לאישור מהמכון.`,
+    seriesId: 's5',
+    audience: 'teens',
+    track: 'stage-b',
+    contentTrack: 'gifted',
+    icon: '🎓',
+    durationSeconds,
+    takeaways: [
+      `לומדים את נושא ${def.title}`,
+      'פותרים צעד אחד בכל פעם ומחשבים לאט',
+      'בודקים כל אפשרות מול החוק שמצאנו',
+    ],
+    bullets: [
+      `הנושא של הסרטון הוא ${def.title}`,
+      'פותרים דוגמה אחת צעד אחר צעד',
+      'עוצרים לחשוב לפני הפתרון',
+    ],
+    transcript:
+      scenes.map((s) => s.caption).join('\n') +
+      '\nנסו עכשיו שאלה דומה בעצמכם כדי לתרגל את הנושא.',
+    practiceQuizIds: giftedSheet ? [giftedSheet.id] : [],
+    quizQuestionIds: giftedSheet
+      ? giftedSheet.questionIds.slice(0, 3)
+      : question
+        ? [question.id]
+        : [],
+    source: { type: 'builtin' },
+    scenes,
+    format: 'presenter',
+  };
+});
+
 // External entries ship empty (see src/content/videos/external.ts).
 // They are mapped here only so that verified future entries appear
 // in the catalog with the same shape as built-in entries.
@@ -597,7 +752,7 @@ const externalEntries: VideoEntry[] = externalVideos.map((ext) => ({
   format: 'animated',
 }));
 
-export const videos: VideoEntry[] = [...builtinVideos, ...externalEntries];
+export const videos: VideoEntry[] = [...builtinVideos, ...externalEntries, ...giftedVideos];
 
 export const videoById = new Map(videos.map((v) => [v.id, v]));
 

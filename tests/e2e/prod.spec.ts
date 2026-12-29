@@ -318,6 +318,48 @@ test('prod §53: only=1 shows one question with its own explanation and video bu
   await expect(card.locator('.step-player')).toBeVisible();
 });
 
+test('prod §62: Gifted view shows real exams, sheets, videos and games, no placeholder', async ({
+  page,
+}) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/');
+  await page.locator('.track-switch-box button').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
+
+  for (const route of ['exams', 'review', 'games', 'videos'] as const) {
+    await page.goto(`https://karni5.vercel.app/#/${route}`);
+    const body = await page.locator('body').innerText();
+    expect(body).not.toContain('התוכן יתווסף בקרוב');
+    expect(body).not.toContain('בקרוב');
+  }
+  await page.goto('https://karni5.vercel.app/#/exams');
+  await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
+  await expect(page.locator('body')).toContainText('זמני, ממתין לאישור מהמכון');
+  await page.goto('https://karni5.vercel.app/#/videos');
+  await expect(page.locator('.video-card').first()).toBeVisible();
+  await page.goto('https://karni5.vercel.app/#/exams/exam-gifted-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.locator('.question-card').first().locator('.option-card').first().click();
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.navigator button')].find(
+      (b) => b.textContent?.trim() === '100',
+    );
+    (btn as HTMLButtonElement | undefined)?.click();
+  });
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: /בדיקה/ }).last().click();
+  const confirmBtn = page.getByRole('button', { name: /בכל זאת/ });
+  if (await confirmBtn.isVisible().catch(() => false)) {
+    await confirmBtn.click();
+  }
+  await expect(page.locator('.results-card')).toBeVisible();
+  await expect(page.locator('.results-percent')).toContainText('%');
+});
+
 test('prod §55: home switch box toggles Gifted/Karni and the choice survives reload', async ({
   page,
 }) => {

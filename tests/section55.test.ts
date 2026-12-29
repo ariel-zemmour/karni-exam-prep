@@ -112,8 +112,9 @@ describe('§55 home switch box', () => {
     expect(process?.querySelector('h2')?.textContent).toBe('איך מתקבלים?');
     expect(process?.querySelectorAll('ol li').length).toBe(3);
     expect(process?.textContent).toContain('הכנה לא מבטיחה קבלה. זה תרגול בלבד.');
-    // §56: the Gifted set is empty, so the home also shows the empty state.
-    expect(container.textContent).toContain('התוכן יתווסף בקרוב.');
+    // §62: the Gifted set has real content; no placeholder anywhere.
+    expect(container.textContent).not.toContain('התוכן יתווסף בקרוב');
+    expect(container.textContent).not.toContain('בקרוב');
   });
 
   it('pressing the box button in the Gifted view returns to the Karni view', () => {

@@ -42,6 +42,12 @@ describe('content bundle', () => {
         expect(sheet.questionIds.length).toBeGreaterThanOrEqual(1);
         continue;
       }
+      // §62: Gifted sheets are single-chapter (15 questions each).
+      if (sheet.contentTrack === 'gifted') {
+        expect(sheet.questionIds.length).toBeGreaterThanOrEqual(15);
+        expect(sheet.questionIds.length).toBeLessThanOrEqual(20);
+        continue;
+      }
       expect(sheet.questionIds.length).toBeGreaterThanOrEqual(12);
       expect(sheet.questionIds.length).toBeLessThanOrEqual(15);
       const domains = new Set(sheet.topicIds.map((t) => domainOfTopic(t)));

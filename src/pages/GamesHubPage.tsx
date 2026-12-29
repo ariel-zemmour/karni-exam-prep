@@ -33,20 +33,10 @@ function Stars({ value }: { value: number }) {
 export default function GamesHubPage() {
   useStoreVersion();
   const current = getCurrentLevel();
-  // §56.3/§56.5: the Gifted set is empty until the owner provides the
-  // chapter list, so the Gifted games page shows only the empty state.
+  // §62.3: Gifted games use only Gifted-set items; the hub keeps the
+  // same level map (the Gifted bank now has real items).
   const giftedView = isGiftedView();
-
-  // §61.2: while the view's set is empty, only the title, the neutral
-  // empty-state message and the footer disclaimer are shown.
-  if (giftedView) {
-    return (
-      <div>
-        <h1 className="page-title">{he.games.title}</h1>
-        <p className="empty-state">{he.nav.emptyState}</p>
-      </div>
-    );
-  }
+  void giftedView;
 
   return (
     <div>

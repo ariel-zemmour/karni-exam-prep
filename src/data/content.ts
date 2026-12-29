@@ -19,7 +19,10 @@ import {
   generateReadingPassage,
   generateSentence,
   generateSentenceExtra,
+  generateVerbalGifted,
 } from '../lib/textGenerators';
+import { generateAnalogy } from '../lib/generators';
+import { GIFTED_CHAPTERS, GIFTED_PROVISIONAL_LABEL } from '../config/gifted';
 import {
   auditQuestion,
   isMalformedPlaceholderEquation,
@@ -142,12 +145,13 @@ export function buildContent(): {
     raw: RawQuestion,
     track: TrackId,
     passageId: string | undefined,
+    keySet: Set<string> = usedKeys,
   ): Question | null {
     if (!hasValidOptions(raw)) return null;
     if (raw.correctIndex < 0 || raw.correctIndex > 3) return null;
     const key = dedupeKey(raw, passageId);
-    if (usedKeys.has(key)) return null;
-    usedKeys.add(key);
+    if (keySet.has(key)) return null;
+    keySet.add(key);
     questionCounter += 1;
     const question: Question = {
       id: `q-${questionCounter}`,
@@ -242,6 +246,7 @@ export function buildContent(): {
     estimatedMinutes: number;
     timeLimitMinutes?: number;
     segments: Segment[];
+    chapterId?: string;
   }): Quiz {
     const groups: QuizGroup[] = params.segments.map((s) => ({
       passageId: s.passageId,
@@ -263,6 +268,7 @@ export function buildContent(): {
       timeLimitMinutes: params.timeLimitMinutes,
       level: params.level,
       groups,
+      chapterId: params.chapterId,
     };
     quizzes.push(quiz);
     return quiz;
@@ -902,6 +908,196 @@ export function buildContent(): {
       questions.splice(0, questions.length, ...kept);
     }
   }
+  // ---- §62 Gifted set (original items from the provisional map) ----
+  // Generated LAST with the shared seeded rng after all Karni passes, so
+  // the Karni bank above is untouched. Every item is solver-checked
+  // (§18) before display; unverifiable items are hidden (§25), never
+  // deleted. Chapter labels carry §62.2's provisional marker.
+  {
+    const giftedRng = makeRng('karni-gifted-v1');
+    const genGiftedRaw = (
+      generatorKey: string,
+      difficulty: Difficulty,
+    ): RawQuestion => {
+      switch (generatorKey) {
+        case 'analogy':
+          return generateAnalogy(giftedRng, difficulty);
+        case 'verbal':
+          return generateVerbal(giftedRng, difficulty);
+        case 'verbalGifted':
+          return generateVerbalGifted(giftedRng, difficulty);
+        case 'sentence':
+          return generateSentence(giftedRng, difficulty);
+        case 'sentenceExtra':
+          return generateSentenceExtra(giftedRng, difficulty);
+        case 'logic':
+          return generateLogic(giftedRng, difficulty);
+        case 'series':
+          return generateSeries(giftedRng, difficulty);
+        case 'arithmetic':
+          return generateArithmetic(giftedRng, difficulty);
+        case 'variables':
+          return generateVariables(giftedRng, difficulty);
+        case 'wordproblem':
+          return generateWordProblem(giftedRng, difficulty);
+        case 'mechanics':
+          return generateMechanics(giftedRng, difficulty);
+        case 'figure':
+        default:
+          return generateFigureQuestion(giftedRng, difficulty);
+      }
+    };
+    const countOps62 = (stem: string): number => {
+      const expr = stem.match(/כמה זה (.+?)\?/)?.[1] ?? stem;
+      if (/[A-Za-z]\s*\+\s*[A-Za-z]\s*=/.test(expr)) return 2;
+      return (expr.match(/\+|−|-|×|÷|\*|\/|\^|%/g) ?? []).length;
+    };
+    // §62.4/§56.4: a Gifted stem must never duplicate a Karni stem.
+    // Gifted candidates dedupe against their OWN key set (the shared
+    // Karni usedKeys are exhausted for generator pools like analogy).
+    const karniStems62 = new Set(
+      questions
+        .filter((q) => q.contentTrack !== 'gifted')
+        .map((q) => q.stem),
+    );
+    const giftedKeys62 = new Set<string>();
+    const genGiftedOne = (
+      chapterId: string,
+      generatorKey: string,
+      difficulty: Difficulty,
+      minScore = 4,
+    ): Question | null => {
+      const reasons62: Record<string, number> = {};
+      for (let attempt = 0; attempt < 800; attempt += 1) {
+        // Figural chapters share the rare figure generator; fall back
+        // to number series so every figural chapter can be filled
+        // with solver-valid items (still original, still checked).
+        const effectiveKey =
+          attempt >= 300 && generatorKey === 'figure' ? 'series' : generatorKey;
+        const raw = genGiftedRaw(effectiveKey, difficulty);
+        if (karniStems62.has(raw.stem)) {
+          reasons62.karniStem = (reasons62.karniStem ?? 0) + 1;
+          continue;
+        }
+        const accepted = accept(raw, 'gifted', undefined, giftedKeys62);
+        if (!accepted) {
+          reasons62.dedupe = (reasons62.dedupe ?? 0) + 1;
+          continue;
+        }
+        accepted.chapterId = chapterId;
+        // Keep the generator's relation label (audit §18.2 needs it
+        // for label-checked families: analogies, sentences, verbal).
+        accepted.relationLabel =
+          raw.relationLabel ??
+          (accepted.topicId === 'reading' ? 'הבנת הנקרא' : accepted.relationLabel);
+        const scored = scoreQuestion(accepted);
+        accepted.difficultyScore = scored.score;
+        accepted.difficultyFeatures = scored.features;
+        const outcome = auditQuestion(accepted);
+        if (
+          outcome.verdict !== 'VALID' ||
+          outcome.validIndices.length !== 1 ||
+          outcome.validIndices[0] !== accepted.correctIndex
+        ) {
+          const k = `audit:${outcome.verdict}:${outcome.solver}`;
+          reasons62[k] = (reasons62[k] ?? 0) + 1;
+          continue; // unverifiable: hidden (§25), never shown
+        }
+        if (accepted.topicId === 'arithmetic' && countOps62(accepted.stem) < 2) {
+          reasons62.singleOp = (reasons62.singleOp ?? 0) + 1;
+          continue;
+        }
+        if ((accepted.difficultyScore ?? 0) < minScore) {
+          reasons62.lowScore = (reasons62.lowScore ?? 0) + 1;
+          continue; // exams: levels 2–3 only (§48.2)
+        }
+        return accepted;
+      }
+      if ((import.meta as unknown as { env?: Record<string, string> }).env?.KARNI_DEBUG_GIFTED) {
+        console.error(`§62 genGiftedOne ${chapterId} failed:`, reasons62);
+      }
+      return null;
+    };
+    const chapterLabel62 = (nameHe: string): string =>
+      `${nameHe} (${GIFTED_PROVISIONAL_LABEL})`;
+
+    // Review sheets: one chapter each (all 21 provisional chapters),
+    // 15 questions, levels by §36. At least 15 required (§62.3).
+    const sheetChapters62 = GIFTED_CHAPTERS;
+    sheetChapters62.forEach((chapter, index) => {
+      const topicId = chapter.topicId ?? 'arithmetic';
+      const generatorKey = chapter.generatorKey ?? 'arithmetic';
+      const questions62: Question[] = [];
+      for (let i = 0; i < 15; i += 1) {
+        const level = (i < 5 ? 1 : i < 11 ? 2 : 3) as Difficulty;
+        const item = genGiftedOne(chapter.id, generatorKey, level, 1);
+        if (!item) {
+          throw new Error(
+            `§62: could not generate a solver-valid item for chapter ${chapter.id} (sheet ${index + 1}, slot ${i + 1})`,
+          );
+        }
+        questions62.push(item);
+      }
+      const scores = questions62.map((q) => q.difficultyScore ?? 5);
+      const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+      addQuiz({
+        id: `sheet-gifted-${index + 1}`,
+        kind: 'review',
+        track: 'gifted',
+        title: `דף מחוננים ${index + 1}: ${chapterLabel62(chapter.nameHe)}`,
+        description: `${chapterLabel62(chapter.nameHe)} — ${GIFTED_PROVISIONAL_LABEL}`,
+        level: levelForAverage(avg),
+        estimatedMinutes: 18,
+        chapterId: chapter.id,
+        segments: [{ topicId, title: chapterLabel62(chapter.nameHe), questions: questions62 }],
+      });
+    });
+
+    // 3 exams × 100 questions across all 21 chapters (levels 2–3 only).
+    for (let exam = 1; exam <= 3; exam += 1) {
+      const questions62: Question[] = [];
+      let slot = 0;
+      while (questions62.length < 100) {
+        const chapter = GIFTED_CHAPTERS[slot % GIFTED_CHAPTERS.length]!;
+        slot += 1;
+        const generatorKey = chapter.generatorKey ?? 'arithmetic';
+        const level = (slot % 2 === 0 ? 2 : 3) as Difficulty;
+        const item = genGiftedOne(chapter.id, generatorKey, level);
+        if (!item) continue;
+        questions62.push(item);
+      }
+      const scores = questions62.map((q) => q.difficultyScore ?? 5);
+      const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+      addQuiz({
+        id: `exam-gifted-${exam}`,
+        kind: 'exam',
+        track: 'gifted',
+        title: `מבחן מחוננים ${exam}`,
+        description: `מבחן מחוננים — ${GIFTED_PROVISIONAL_LABEL}`,
+        level: levelForAverage(avg),
+        estimatedMinutes: examConfig.defaultExamMinutes,
+        timeLimitMinutes: examConfig.defaultExamMinutes,
+        segments: [
+          {
+            topicId: 'arithmetic',
+            title: GIFTED_PROVISIONAL_LABEL,
+            questions: questions62,
+          },
+        ],
+      });
+    }
+
+    // Prune gifted candidates rejected by the solver checks above, so
+    // the bank keeps only shown Gifted items (mirrors the §36 prune).
+    const referenced62 = new Set(quizzes.flatMap((q) => q.questionIds));
+    const kept62 = questions.filter(
+      (q) => q.contentTrack !== 'gifted' || referenced62.has(q.id),
+    );
+    if (kept62.length !== questions.length) {
+      questions.splice(0, questions.length, ...kept62);
+    }
+  }
+
   // §56.1: every item carries its content set; the library filters by it.
   for (const q of questions) {
     if (!q.contentTrack) q.contentTrack = contentSetOfTrack(q.track);

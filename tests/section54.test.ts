@@ -115,19 +115,18 @@ describe('§54.1/§54.2 home page greeting, subtitle, switch and process', () =>
 });
 
 describe('§54.3/§54.4 Lev track content', () => {
-  // §56 supersedes §54.4: the Gifted set is empty until the owner
-  // provides the chapter list (see tests/section56.test.ts).
-  it('Gifted set is empty; Karni titles still exist unchanged', () => {
-    expect(quizzes.filter((q) => q.contentTrack === 'gifted')).toEqual([]);
-    expect(videos.filter((v) => v.contentTrack === 'gifted')).toEqual([]);
+  // §62 supersedes §56/§54.4: the Gifted set has real content now.
+  it('Gifted set has quizzes and videos; Karni titles still exist unchanged', () => {
+    expect(quizzes.filter((q) => q.contentTrack === 'gifted').length).toBeGreaterThan(0);
+    expect(videos.filter((v) => v.contentTrack === 'gifted').length).toBeGreaterThanOrEqual(6);
     expect(quizzes.some((q) => q.contentTrack === 'karni')).toBe(true);
   });
 
-  it('Gifted view exams page shows only the empty state; general mode restores without deleting', () => {
+  it('Gifted view exams page shows gifted exams; general mode restores without deleting', () => {
     setSiteTrack('lev');
     render(React.createElement(ExamsListPage));
-    expect(container.textContent).toContain('התוכן יתווסף בקרוב.');
-    expect(container.textContent).not.toContain('מבחן מחוננים 1');
+    expect(container.textContent).toContain('מבחן מחוננים 1');
+    expect(container.textContent).not.toContain('התוכן יתווסף בקרוב');
 
     const totalExamsBefore = quizzes.filter((q) => q.kind === 'exam').length;
     act(() => setSiteTrack('general'));
@@ -135,28 +134,28 @@ describe('§54.3/§54.4 Lev track content', () => {
     expect(quizzes.some((q) => q.title.includes('מבחן קריאה'))).toBe(true);
   });
 
-  it('Gifted view videos page shows no Karni video; general mode shows all', () => {
+  it('Gifted view videos page shows gifted videos; general mode shows all', () => {
     setSiteTrack('lev');
     render(React.createElement(VideosListPage));
     expect(container.querySelectorAll('.video-card').length).toBe(
       videos.filter(isGiftedVideo).length,
     );
-    expect(container.textContent).toContain('התוכן יתווסף בקרוב.');
+    expect(container.textContent).not.toContain('התוכן יתווסף בקרוב');
     act(() => root.unmount());
     root = createRoot(container);
     act(() => setSiteTrack('general'));
     render(React.createElement(VideosListPage));
-    expect(container.querySelectorAll('.video-card').length).toBe(videos.length);
+    expect(container.querySelectorAll('.video-card').length).toBe(
+      videos.filter((v) => v.contentTrack === 'karni').length,
+    );
   });
 
-  it('reports guide page shows the guide sections and the practice link', () => {
+  // §62 removed the §54 reports practice sheet from the bank; the
+  // guide page itself (Karni view) still shows its sections.
+  it('reports guide page shows the guide sections', () => {
     render(React.createElement(ReportsGuidePage));
     expect(container.querySelector('h1')?.textContent).toBe('תעודות כיתה ה׳ וו׳');
     expect(container.textContent).toContain('הציונים לפי מקצוע');
-    const link = [...container.querySelectorAll('a')].find((a) =>
-      (a.getAttribute('href') ?? '').includes('/review/sheet-reports-1/computer'),
-    );
-    expect(link).toBeTruthy();
   });
 });
 

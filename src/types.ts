@@ -68,6 +68,8 @@ export interface Question {
   track: TrackId;
   /** §56.1: content set ('karni' | 'gifted') — the library filter field. */
   contentTrack?: ContentSet;
+  /** §62.2: provisional Gifted chapter id (Gifted set only). */
+  chapterId?: string;
   difficulty: Difficulty;
   stem: string;
   passageId?: string;
@@ -97,6 +99,8 @@ export interface Quiz {
   track: TrackId;
   /** §56.1: content set ('karni' | 'gifted') — the library filter field. */
   contentTrack?: ContentSet;
+  /** §62.2: provisional Gifted chapter id (Gifted sheets are single-chapter). */
+  chapterId?: string;
   title: string;
   description: string;
   topicIds: TopicId[];

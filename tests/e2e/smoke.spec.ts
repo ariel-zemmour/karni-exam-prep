@@ -366,7 +366,9 @@ test('sheet labels match computed difficulty levels; quarter question not presen
   // Karni view: every review sheet is a card, plus the תעודות guide
   // card (not a quiz) in its own section (§56: guide is Karni-set UI).
   await page.goto('/#/review');
-  const reviewQuizzes = quizzes.filter((q) => q.kind === 'review');
+  const reviewQuizzes = quizzes.filter(
+    (q) => q.kind === 'review' && q.contentTrack === 'karni',
+  );
   await expect(page.locator('.quiz-card')).toHaveCount(reviewQuizzes.length + 1);
   for (const quiz of reviewQuizzes) {
     const computed = quizComputedLevel(quiz, questionById, passageById);
@@ -818,14 +820,13 @@ test('home §55: one switch box top-left, middle heading both views, process onl
   );
   await expect(page.locator('.process-section')).not.toContainText('%');
 
-  // §56: the Gifted set is empty — exams page shows only the empty state.
+  // §62: the Gifted view shows real exams and games now.
   await page.goto('/#/exams');
-  await expect(page.locator('.quiz-card')).toHaveCount(0);
-  await expect(page.locator('body')).toContainText('התוכן יתווסף בקרוב.');
-  await expect(page.locator('body')).not.toContainText('מבחן מחוננים 1');
+  await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
+  await expect(page.locator('body')).not.toContainText('התוכן יתווסף בקרוב');
   await page.goto('/#/games');
-  await expect(page.locator('.level-stop')).toHaveCount(0);
-  await expect(page.locator('.empty-state')).toContainText('התוכן יתווסף בקרוב.');
+  await expect(page.locator('.level-stop').first()).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('התוכן יתווסף בקרוב');
   await page.goto('/#/reports');
   await expect(page.locator('h1')).toContainText('תעודות כיתה ה׳ וו׳');
 
@@ -846,6 +847,50 @@ test('home §55: one switch box top-left, middle heading both views, process onl
     'אתם מתכוננים למבחן המחוננים? לחצו כאן',
   );
   await expect(page.locator('.process-section')).toHaveCount(0);
+});
+
+test('home §62: Gifted view shows real content on all four pages, no placeholder', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('.track-switch-box button').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
+  await expect(page.locator('body')).not.toContainText('התוכן יתווסף בקרוב');
+
+  await page.goto('/#/exams/exam-gifted-1');
+  await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
+  await page.goto('/#/exams/exam-gifted-1/computer?clock=1');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  await page.locator('.question-card').first().locator('.option-card').first().click();
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.navigator button')].find(
+      (b) => b.textContent?.trim() === '100',
+    );
+    (btn as HTMLButtonElement | undefined)?.click();
+  });
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: /בדיקה/ }).last().click();
+  const confirmBtn = page.getByRole('button', { name: /בכל זאת/ });
+  if (await confirmBtn.isVisible().catch(() => false)) {
+    await confirmBtn.click();
+  }
+  await expect(page.locator('.results-card')).toBeVisible();
+  await expect(page.locator('.results-percent')).toContainText('%');
+  await expect(page.locator('.feedback-box').first()).toContainText('התשובה הנכונה היא');
+
+  for (const route of ['exams', 'review', 'games', 'videos'] as const) {
+    await page.goto(`/#/${route}`);
+    const body = await page.locator('body').innerText();
+    expect(body).not.toContain('התוכן יתווסף בקרוב');
+    expect(body).not.toContain('בקרוב');
+  }
+  await page.goto('/#/videos');
+  await expect(page.locator('.video-card').first()).toBeVisible();
+  await expect(page.locator('body')).toContainText('זמני, ממתין לאישור מהמכון');
 });
 
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({

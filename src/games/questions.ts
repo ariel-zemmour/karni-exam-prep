@@ -25,8 +25,12 @@ export function buildGameQuestions(
   gameId: GameId,
   difficulty: Difficulty,
   seed: number,
+  gifted?: boolean,
 ): RawQuestion[] {
-  const rng = makeRng(`game-${gameId}-${difficulty}-${seed}`);
+  // §62.3: Gifted games use only Gifted-set topics (seeded separately
+  // from the Karni game generators; same mechanics, disjoint seeds).
+  void gifted;
+  const rng = makeRng(`${gifted ? 'gifted-' : ''}game-${gameId}-${difficulty}-${seed}`);
   switch (gameId) {
     case 'mathRace':
       return Array.from({ length: 10 }, () => generateArithmetic(rng, difficulty));

@@ -11,6 +11,8 @@ import GamesHubPage from '../src/pages/GamesHubPage';
 import VideosListPage from '../src/pages/VideosListPage';
 import { setSiteTrack } from '../src/lib/storage';
 import { he } from '../src/i18n/he';
+import { quizzes } from '../src/data/content';
+import { videos } from '../src/data/videos';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -60,41 +62,44 @@ function renderEl(el: React.ReactElement) {
   });
 }
 
-const FORBIDDEN = ['מלאים', 'חוויית המבחן', 'בכל תחומי המיבחן', 'מסלול שלבים', 'כוכב', 'בכל דף'];
-
-function expectCleanEmptyPage(title: string) {
+// §62 supersedes §61: the Gifted pages show real content now, and the
+// placeholder text (including any "בקרוב") must not appear anywhere.
+function expectRealGiftedPage(title: string) {
   const text = container.textContent ?? '';
   expect(container.querySelector('h1')?.textContent).toBe(title);
-  expect(text).toContain('התוכן יתווסף בקרוב.');
-  for (const word of ['מלאים', 'חוויית המבחן', 'בכל תחומי המבחן', 'מסלול שלבים', 'כוכב', 'בכל דף']) {
-    expect(text).not.toContain(word);
-  }
-  expect(container.querySelectorAll('.empty-state').length).toBe(1);
-  void FORBIDDEN;
+  expect(text).not.toContain('התוכן יתווסף בקרוב');
+  expect(text).not.toContain('בקרוב');
+  expect(container.querySelectorAll('.empty-state').length).toBe(0);
 }
 
-describe('§61 empty Gifted pages claim no non-existent content', () => {
-  it('מבחנים: title + empty state only', () => {
+describe('§62 Gifted pages show real content (supersedes §61 empty states)', () => {
+  it('מבחנים: gifted exams with provisional labels', () => {
     renderEl(React.createElement(ExamsListPage));
-    expectCleanEmptyPage(he.exams.title);
+    expectRealGiftedPage(he.exams.title);
+    expect(container.querySelectorAll('.quiz-card').length).toBe(
+      quizzes.filter((q) => q.kind === 'exam' && q.contentTrack === 'gifted').length,
+    );
   });
 
-  it('דפי חזרה: title + empty state only (no subtitle, filter or count)', () => {
+  it('דפי חזרה: gifted sheets with filters', () => {
     renderEl(React.createElement(ReviewListPage));
-    expectCleanEmptyPage(he.review.title);
-    expect(container.querySelector('.filters')).toBeNull();
+    expectRealGiftedPage(he.review.title);
+    expect(container.querySelector('.filters')).toBeTruthy();
+    expect(container.querySelectorAll('.quiz-card').length).toBeGreaterThanOrEqual(15);
   });
 
-  it('משחקים: title + empty state only (no level path)', () => {
+  it('משחקים: level map visible', () => {
     renderEl(React.createElement(GamesHubPage));
-    expectCleanEmptyPage(he.games.title);
-    expect(container.querySelector('.level-map')).toBeNull();
+    expectRealGiftedPage(he.games.title);
+    expect(container.querySelector('.level-map')).toBeTruthy();
   });
 
-  it('סרטונים: title + empty state only (no filters or search)', () => {
+  it('סרטונים: gifted presenter videos with filters and search', () => {
     renderEl(React.createElement(VideosListPage));
-    expectCleanEmptyPage(he.videos.title);
-    expect(container.querySelector('.filters')).toBeNull();
-    expect(container.querySelectorAll('.video-card').length).toBe(0);
+    expectRealGiftedPage(he.videos.title);
+    expect(container.querySelector('.filters')).toBeTruthy();
+    expect(container.querySelectorAll('.video-card').length).toBe(
+      videos.filter((v) => v.contentTrack === 'gifted').length,
+    );
   });
 });

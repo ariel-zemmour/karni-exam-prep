@@ -540,14 +540,17 @@ Run `npm run validate` after any content change.
     recorded in `reports/content-review.md` as "reference only"
     (neither is Lev; both are all-rights-reserved, so no question,
     figure, option or explanation is copied or paraphrased). The map
-    is marked זמני, ממתין לאישור מהמכון and authorizes no items: §60
-    allows only original items modeled on the samples' STRUCTURE
-    (chapter types, counts, difficulty, 4-option format) — no copied
-    wording/options/figures/keys; no publisher permission is recorded
-    for either sample, the 100-question length decision stays open
-    ("נדרש החלטת הבעלים"), and a similarity guard
-    (`src/lib/similarity.ts`, hashed 8-word shingles, >30% overlap
-    fails) runs with fingerprints kept outside the product. Until the
+    is marked זמני, ממתין לאישור מהמכון: §60 allows only original
+    items modeled on the samples' STRUCTURE (§62 now builds them
+    without waiting for confirmation, all labeled provisional);
+    no publisher permission is recorded for either sample, the
+    100-question length decision stays open ("נדרש החלטת הבעלים"),
+    and a similarity guard (`src/lib/similarity.ts`, hashed 8-word
+    shingles, >30% overlap fails) runs with fingerprints kept
+    outside the product. The Gifted set (§62) has 3×100 exams, 21
+    single-chapter sheets, 6 presenter videos and gifted-seeded
+    games — all solver-checked, none sharing a stem/id with Karni.
+    Until the
     owner confirms the institute, chapter names, per-chapter counts,
     time limit and answer format (§57.4), the Gifted set stays empty.
     No Karni item is

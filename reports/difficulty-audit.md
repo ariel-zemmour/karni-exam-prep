@@ -68,6 +68,27 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-g79-d3-13: computed level 2 (average 4.29), label 2, score ≥7: 21%
 - sheet-g79-d3-14: computed level 2 (average 4.64), label 2, score ≥7: 29%
 - sheet-g79-d3-15: computed level 2 (average 4.93), label 2, score ≥7: 43%
+- sheet-gifted-1: computed level 1 (average 3.00), label 1, score ≥7: 0%
+- sheet-gifted-2: computed level 1 (average 1.00), label 1, score ≥7: 0%
+- sheet-gifted-3: computed level 1 (average 3.00), label 1, score ≥7: 0%
+- sheet-gifted-4: computed level 1 (average 1.07), label 1, score ≥7: 0%
+- sheet-gifted-5: computed level 1 (average 1.07), label 1, score ≥7: 0%
+- sheet-gifted-6: computed level 1 (average 1.00), label 1, score ≥7: 0%
+- sheet-gifted-7: computed level 1 (average 1.00), label 1, score ≥7: 0%
+- sheet-gifted-8: computed level 2 (average 3.93), label 2, score ≥7: 0%
+- sheet-gifted-9: computed level 2 (average 3.33), label 2, score ≥7: 7%
+- sheet-gifted-10: computed level 2 (average 4.80), label 2, score ≥7: 20%
+- sheet-gifted-11: computed level 2 (average 5.33), label 2, score ≥7: 20%
+- sheet-gifted-12: computed level 2 (average 4.73), label 2, score ≥7: 0%
+- sheet-gifted-13: computed level 2 (average 4.73), label 2, score ≥7: 0%
+- sheet-gifted-14: computed level 2 (average 3.93), label 2, score ≥7: 20%
+- sheet-gifted-15: computed level 2 (average 4.13), label 2, score ≥7: 27%
+- sheet-gifted-16: computed level 2 (average 3.73), label 2, score ≥7: 0%
+- sheet-gifted-17: computed level 2 (average 4.00), label 2, score ≥7: 0%
+- sheet-gifted-18: computed level 2 (average 4.27), label 2, score ≥7: 0%
+- sheet-gifted-19: computed level 2 (average 3.87), label 2, score ≥7: 0%
+- sheet-gifted-20: computed level 2 (average 3.67), label 2, score ≥7: 0%
+- sheet-gifted-21: computed level 2 (average 4.07), label 2, score ≥7: 0%
 
 ## Questions whose score band does not match their sheet level
 
@@ -623,6 +644,92 @@ Bands: level 1 = score 1–3, level 2 = score 4–6, level 3 = score 7–10. She
 - sheet-g79-d3-15 / q-6014: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
 - sheet-g79-d3-15 / q-6018: score 8 (level 3) in sheet level 2 — "הצורה אותה בכל המשבצות. מהו המילוי שחסר במשבצת המסומנת?"
 - sheet-g79-d3-15 / q-6023: score 8 (level 3) in sheet level 2 — "התבוננו באנלוגיה הצורנית. איזו צורה משלימה את המשבצת המסומנת"
+- sheet-gifted-8 / q-6130: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 36, 41, 46, 51, □"
+- sheet-gifted-8 / q-6132: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 108, 103, 98, 93, □"
+- sheet-gifted-8 / q-6138: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 114, 121, 128, 135, □"
+- sheet-gifted-8 / q-6139: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 125, 114, 103, 92, □"
+- sheet-gifted-8 / q-6142: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 5, 4, 9, 13, □"
+- sheet-gifted-9 / q-6157: score 2 (level 1) in sheet level 2 — "כמה זה 9 × 6 − 9?"
+- sheet-gifted-9 / q-6188: score 2 (level 1) in sheet level 2 — "כמה זה 5 × 3 − 5?"
+- sheet-gifted-9 / q-6189: score 2 (level 1) in sheet level 2 — "כמה זה 3 × 9 − 3?"
+- sheet-gifted-9 / q-6191: score 3 (level 1) in sheet level 2 — "כמה זה 7/12 − 2/12?"
+- sheet-gifted-9 / q-6196: score 3 (level 1) in sheet level 2 — "כמה זה 8/20 − 3/20?"
+- sheet-gifted-9 / q-6211: score 3 (level 1) in sheet level 2 — "כמה זה 4/8 − 3/8?"
+- sheet-gifted-9 / q-6219: score 2 (level 1) in sheet level 2 — "הגדרנו פעולה חדשה: □⊕△ = 2 × □ + △. מהו הערך של 8⊕4?"
+- sheet-gifted-9 / q-6226: score 2 (level 1) in sheet level 2 — "מהו המספר החסר? 4 × □ + 24 = 52"
+- sheet-gifted-9 / q-6256: score 3 (level 1) in sheet level 2 — "כמה זה 14 × 9 − 14?"
+- sheet-gifted-9 / q-6260: score 3 (level 1) in sheet level 2 — "כמה זה 5 × 15 − 5?"
+- sheet-gifted-9 / q-6261: score 8 (level 3) in sheet level 2 — "כמה זה (38 + 36) × 4?"
+- sheet-gifted-10 / q-6264: score 7 (level 3) in sheet level 2 — "במחסן היו 200 כדורים. בשיעור הספורט השתמשו ב־4/8 מהכדורים. כ"
+- sheet-gifted-10 / q-6265: score 3 (level 1) in sheet level 2 — "בכל קופסה יש 5 בלונים. כמה בלונים יש ב־3 קופסאות?"
+- sheet-gifted-10 / q-6268: score 7 (level 3) in sheet level 2 — "מחלקים 15 תפוחים שווה בשווה בין 3 ילדים. כמה תפוחים יקבל כל "
+- sheet-gifted-10 / q-6270: score 3 (level 1) in sheet level 2 — "בכל קופסה יש 6 בלונים. כמה בלונים יש ב־2 קופסאות?"
+- sheet-gifted-10 / q-6271: score 3 (level 1) in sheet level 2 — "כל תפוח עולה 6 שקלים. כמה עולים 5 תפוחים?"
+- sheet-gifted-10 / q-6274: score 7 (level 3) in sheet level 2 — "מחלקים 130 שקלים בין שני אחים ביחס של 3 ל־7. כמה שקלים מקבל "
+- sheet-gifted-10 / q-6275: score 3 (level 1) in sheet level 2 — "כל תפוח עולה 7 שקלים. כמה עולים 8 תפוחים?"
+- sheet-gifted-11 / q-6278: score 3 (level 1) in sheet level 2 — "על הצלחת היו 6 עוגיות. אכלו 2 עוגיות. כמה עוגיות נשארו?"
+- sheet-gifted-11 / q-6280: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 89, 97, 86, 71. מה הציון הד"
+- sheet-gifted-11 / q-6282: score 10 (level 3) in sheet level 2 — "ציוניו של תלמיד בארבעה מבחנים הם 87, 95, 88, 61. מה הציון הד"
+- sheet-gifted-11 / q-6284: score 3 (level 1) in sheet level 2 — "בכל שורה בכיתה יש 7 כיסאות. יש 5 שורות. כמה כיסאות יש בכיתה?"
+- sheet-gifted-11 / q-6288: score 3 (level 1) in sheet level 2 — "בכל קופסה יש 5 בלונים. כמה בלונים יש ב־7 קופסאות?"
+- sheet-gifted-11 / q-6290: score 7 (level 3) in sheet level 2 — "מחלקים 195 שקלים בין שני אחים ביחס של 5 ל־8. כמה שקלים מקבל "
+- sheet-gifted-14 / q-6322: score 2 (level 1) in sheet level 2 — "כמה זה 8 × 8 − 8?"
+- sheet-gifted-14 / q-6325: score 2 (level 1) in sheet level 2 — "כמה זה 9 × 3 − 9?"
+- sheet-gifted-14 / q-6329: score 2 (level 1) in sheet level 2 — "כמה זה 8 × 5 − 8?"
+- sheet-gifted-14 / q-6342: score 2 (level 1) in sheet level 2 — "כמה זה 2 × 2 − 2?"
+- sheet-gifted-14 / q-6353: score 2 (level 1) in sheet level 2 — "כמה זה 4 × 9 − 4?"
+- sheet-gifted-14 / q-6370: score 3 (level 1) in sheet level 2 — "מחיר חולצה ירד ב־50% ולאחר מכן עלה ב־100%. מה קרה למחיר בסוף"
+- sheet-gifted-14 / q-6372: score 8 (level 3) in sheet level 2 — "כמה זה (45 + 29) × 12?"
+- sheet-gifted-14 / q-6373: score 8 (level 3) in sheet level 2 — "כמה זה (21 + 22) × 6?"
+- sheet-gifted-14 / q-6374: score 8 (level 3) in sheet level 2 — "כמה זה (22 + 26) × 5?"
+- sheet-gifted-14 / q-6375: score 3 (level 1) in sheet level 2 — "כמה זה 8 × 11 − 8?"
+- sheet-gifted-14 / q-6385: score 3 (level 1) in sheet level 2 — "הגדרנו פעולה חדשה: □⊕△ = □ × △ + □. מהו הערך של 3⊕8?"
+- sheet-gifted-14 / q-6399: score 3 (level 1) in sheet level 2 — "כמה זה 2/8 − 1/8?"
+- sheet-gifted-15 / q-6401: score 2 (level 1) in sheet level 2 — "כמה זה 5 × 2 − 5?"
+- sheet-gifted-15 / q-6404: score 2 (level 1) in sheet level 2 — "כמה זה 4 × 8 − 4?"
+- sheet-gifted-15 / q-6436: score 2 (level 1) in sheet level 2 — "כמה זה 4 × 6 − 4?"
+- sheet-gifted-15 / q-6437: score 2 (level 1) in sheet level 2 — "כמה זה 7 × 8 − 7?"
+- sheet-gifted-15 / q-6458: score 3 (level 1) in sheet level 2 — "כמה זה 11 × 15 − 11?"
+- sheet-gifted-15 / q-6459: score 8 (level 3) in sheet level 2 — "כמה זה (20 + 13) × 4?"
+- sheet-gifted-15 / q-6465: score 3 (level 1) in sheet level 2 — "נתון: □ + △ = 21, וגם □ − △ = 3. מהו הערך של □ × △?"
+- sheet-gifted-15 / q-6466: score 8 (level 3) in sheet level 2 — "כמה זה (35 + 28) × 11?"
+- sheet-gifted-15 / q-6473: score 3 (level 1) in sheet level 2 — "כמה זה 13 × 15 − 13?"
+- sheet-gifted-15 / q-6477: score 3 (level 1) in sheet level 2 — "כמה זה 3 × 14 − 3?"
+- sheet-gifted-15 / q-6485: score 8 (level 3) in sheet level 2 — "כמה זה (27 + 16) × 11?"
+- sheet-gifted-15 / q-6489: score 3 (level 1) in sheet level 2 — "מהו המספר החסר? (□ + 28) × 3 = 135"
+- sheet-gifted-15 / q-6490: score 8 (level 3) in sheet level 2 — "כמה זה (35 + 31) × 12?"
+- sheet-gifted-15 / q-6498: score 3 (level 1) in sheet level 2 — "כמה זה 12 × 2 + 18?"
+- sheet-gifted-16 / q-6500: score 2 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 43, 47, 51, 55, □"
+- sheet-gifted-16 / q-6502: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 82, 86, 90, 94, □"
+- sheet-gifted-16 / q-6505: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 145, 132, 119, 106, □"
+- sheet-gifted-16 / q-6507: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 135, 141, 147, 153, □"
+- sheet-gifted-16 / q-6508: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 205, 196, 187, 178, □"
+- sheet-gifted-17 / q-6516: score 2 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 65, 71, 77, 83, □"
+- sheet-gifted-17 / q-6517: score 2 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 63, 59, 55, 51, □"
+- sheet-gifted-17 / q-6522: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 97, 103, 109, 115, □"
+- sheet-gifted-17 / q-6526: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 11, 13, 17, 19, □"
+- sheet-gifted-18 / q-6529: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 111, 104, 97, 90, □"
+- sheet-gifted-18 / q-6537: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 1, 2, 3, 5, □"
+- sheet-gifted-18 / q-6539: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 117, 124, 131, 138, □"
+- sheet-gifted-19 / q-6544: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 154, 142, 130, 118, □"
+- sheet-gifted-19 / q-6545: score 2 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 44, 47, 50, 53, □"
+- sheet-gifted-19 / q-6546: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 54, 58, 62, 66, □"
+- sheet-gifted-19 / q-6548: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 48, 58, 68, 78, □"
+- sheet-gifted-19 / q-6549: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 257, 248, 239, 230, □"
+- sheet-gifted-19 / q-6554: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 1, 3, 4, 7, □"
+- sheet-gifted-19 / q-6558: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 7, 11, 16, 22, □"
+- sheet-gifted-20 / q-6559: score 2 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 20, 27, 34, 41, □"
+- sheet-gifted-20 / q-6560: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 155, 146, 137, 128, □"
+- sheet-gifted-20 / q-6561: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 144, 133, 122, 111, □"
+- sheet-gifted-20 / q-6562: score 2 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 76, 67, 58, 49, □"
+- sheet-gifted-20 / q-6563: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 75, 77, 79, 81, □"
+- sheet-gifted-20 / q-6568: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 253, 243, 233, 223, □"
+- sheet-gifted-20 / q-6573: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 9, 14, 21, 30, □"
+- sheet-gifted-21 / q-6574: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 62, 64, 66, 68, □"
+- sheet-gifted-21 / q-6576: score 2 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 55, 61, 67, 73, □"
+- sheet-gifted-21 / q-6577: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 15, 17, 19, 21, □"
+- sheet-gifted-21 / q-6582: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 136, 149, 162, 175, □"
+- sheet-gifted-21 / q-6583: score 3 (level 1) in sheet level 2 — "מהו המספר החסר בסדרה? 96, 103, 110, 117, □"
 
 ## Relabeled sheets
 

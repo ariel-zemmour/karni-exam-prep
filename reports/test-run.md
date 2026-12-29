@@ -5,7 +5,7 @@ Suites are reported separately — never combined into one number.
 
 | Suite | Tests | Passed | Skipped | Reads from |
 | --- | --- | --- | --- | --- |
-| Unit (`npm test`) | 247 | 247 | 0 | shared (+ Karni items; Gifted set contributes 0 items) |
+| Unit (`npm test`) | 256 | 256 | 0 | shared (+ Karni items; Gifted set contributes items) |
 | E2E local (`npm run test:e2e`) | 48 | 34 | 14 (production-only specs skip locally) | shared (Karni flows + Gifted empty-state) |
 | Production smoke (`npm run smoke:prod`) | 2 domains | 2 | 0 | shared (both production addresses) |
 | Production e2e (`npm run test:e2e:prod`) | 14 | 14 | 0 | shared |
@@ -23,6 +23,9 @@ added in §60 (similarity guard ×2, unverifiable-key ×1, records ×3);
 no test was removed.
 Count change 243 → 247: four `tests/section61.test.ts` tests were
 added in §61 (one per empty Gifted page); no test was removed.
+Count change 247 → 256: nine `tests/section62.test.ts` tests were
+added in §62 (content minimums, view filtering, answer-and-check);
+the §54–§57/§61 tests were updated in place, none removed.
 
 ## Unit suite by file and set (§58.1)
 
@@ -30,7 +33,7 @@ Set key: **Karni** = reads only the Karni content set; **Shared** =
 shared code with no set-specific content; **Empty-gifted** = asserts
 the Gifted set is empty / filters by view (reads zero Gifted items
 by design). Counts from `npx vitest list` at the §57 run (232);
-+4 from §58, +1 from §59, +6 from §60, +4 from §61 = 247.
++4 from §58, +1 from §59, +6 from §60, +4 from §61, +9 from §62 = 256.
 
 | File | Tests | Reads from |
 | --- | --- | --- |
@@ -63,14 +66,15 @@ by design). Counts from `npx vitest list` at the §57 run (232);
 | tests/section57.test.ts | 7 | Empty-gifted + Shared probes (see below) |
 | tests/section58.test.ts | 5 | Shared (verification artifacts) |
 | tests/section60.test.ts | 6 | Shared (similarity guard + solver verdicts; probes only) |
-| tests/section61.test.ts | 4 | Empty-gifted (empty-state pages, no false claims) |
+| tests/section61.test.ts | 4 | Gifted (real-content pages, no placeholder) |
+| tests/section62.test.ts | 9 | Gifted (minimums, filtering, answer-and-check) |
 | tests/settings.test.ts | 6 | Shared (settings store) |
 | tests/sidebar.test.ts | 4 | Shared (layout) |
 | tests/siteTour.test.ts | 4 | Shared |
 | tests/solvers.test.ts | 11 | Karni (+ synthetic) |
 | tests/storage.test.ts | 8 | Shared (storage) |
 | tests/videoTimeline.test.ts | 12 | Karni (videos) |
-| **Unit total** | **247** | |
+| **Unit total** | **256** | |
 
 ## §59.2 — the four "checks provisional map" tests
 

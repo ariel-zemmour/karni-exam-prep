@@ -16,8 +16,9 @@ export type ContentSet = 'karni' | 'gifted';
  * 'gifted' here (and only after institute confirmation, §56.2).
  */
 export function contentSetOfTrack(track: TrackId): ContentSet {
-  void track;
-  return 'karni';
+  // §62: the Gifted set is now built (track 'gifted'); 'reports' was a
+  // §54 authoring pool only and no longer generates items.
+  return track === 'gifted' ? 'gifted' : 'karni';
 }
 
 export interface TopicConfig {
