@@ -101,6 +101,17 @@ export default function VideosListPage() {
     });
   }, [audience, track, search, viewSet]);
 
+  // §61.2: while the view's set is empty, only the title, the neutral
+  // empty-state message and the footer disclaimer are shown.
+  if (giftedView && filtered.length === 0) {
+    return (
+      <div>
+        <h1 className="page-title">{he.videos.title}</h1>
+        <p className="empty-state">{he.nav.emptyState}</p>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="videos-head">
@@ -154,11 +165,7 @@ export default function VideosListPage() {
         </label>
       </div>
 
-      {giftedView && filtered.length === 0 ? (
-        <p className="empty-state">{he.nav.emptyState}</p>
-      ) : filtered.length === 0 ? (
-        <p>{he.videos.noResults}</p>
-      ) : null}
+      {filtered.length === 0 ? <p>{he.videos.noResults}</p> : null}
 
       {VIDEO_SERIES.map((series) => {
         const list = filtered.filter((v) => v.seriesId === series.id);

@@ -37,6 +37,17 @@ export default function GamesHubPage() {
   // chapter list, so the Gifted games page shows only the empty state.
   const giftedView = isGiftedView();
 
+  // §61.2: while the view's set is empty, only the title, the neutral
+  // empty-state message and the footer disclaimer are shown.
+  if (giftedView) {
+    return (
+      <div>
+        <h1 className="page-title">{he.games.title}</h1>
+        <p className="empty-state">{he.nav.emptyState}</p>
+      </div>
+    );
+  }
+
   return (
     <div>
       <div className="videos-head">
@@ -49,11 +60,6 @@ export default function GamesHubPage() {
         </div>
       </div>
 
-      {giftedView ? (
-        <p className="empty-state">{he.nav.emptyState}</p>
-      ) : null}
-
-      {!giftedView ? (
       <div className="level-map">
         {GAME_WORLDS.map((world) => (
           <section key={world.id} className="world-section" aria-label={he.games.worlds[world.id]}>
@@ -127,7 +133,6 @@ export default function GamesHubPage() {
           </section>
         ))}
       </div>
-      ) : null}
     </div>
   );
 }

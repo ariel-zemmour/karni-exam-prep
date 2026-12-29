@@ -75,6 +75,17 @@ export default function ReviewListPage() {
     });
   }, [sheets, level, status]);
 
+  // §61.2: while the view's set is empty, only the title, the neutral
+  // empty-state message and the footer disclaimer are shown.
+  if (giftedView && filtered.length === 0) {
+    return (
+      <div>
+        <h1 className="page-title">{he.review.title}</h1>
+        <p className="empty-state">{he.nav.emptyState}</p>
+      </div>
+    );
+  }
+
   return (
     <div>
       <h1 className="page-title">{he.review.title}</h1>
@@ -112,9 +123,7 @@ export default function ReviewListPage() {
         <strong>{format(he.review.sheetCount, { n: filtered.length })}</strong>
       </p>
 
-      {giftedView && filtered.length === 0 ? (
-        <p className="empty-state">{he.nav.emptyState}</p>
-      ) : filtered.length === 0 ? (
+      {filtered.length === 0 ? (
         <p>{he.review.noResults}</p>
       ) : (
         <div className="grid-cards">

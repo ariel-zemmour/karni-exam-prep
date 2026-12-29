@@ -28,6 +28,20 @@ chapter names):
 - `reports/screenshots/dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC-gifted-games.png`
 - `reports/screenshots/dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC-gifted-videos-search.png`
 
+## §61.4 verification (2026-12-29 ~14:11 local)
+
+Clean-browser Playwright run against `https://karni5.vercel.app`
+(deployment `dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC`): switched to the
+Gifted view and checked all four pages. Each shows only its title,
+"התוכן יתווסף בקרוב." and the footer disclaimer — none of
+"מלאים", "חוויית המבחן", "בכל תחומי המבחן", "מסלול שלבים", "כוכב",
+"בכל דף" appears:
+
+- `reports/screenshots/dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC-gifted61-exams.png`
+- `reports/screenshots/dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC-gifted61-games.png`
+- `reports/screenshots/dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC-gifted61-review.png`
+- `reports/screenshots/dpl_2xHewNHVHjmtVzk7oM3Mu29j2ToC-gifted61-videos.png`
+
 ## Addresses
 
 - Short address: https://karni5.vercel.app/ — assigned to the

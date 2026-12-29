@@ -2057,6 +2057,80 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §61 empty states must not claim content that does not exist ---
+{
+  const giftedSetEmpty61 =
+    quizzes.every((q) => q.contentTrack !== 'gifted') &&
+    questions.every((q) => q.contentTrack !== 'gifted') &&
+    videos.every((v) => v.contentTrack !== 'gifted');
+  const emptyPages61: { file: string; title: string }[] = [
+    { file: join(process.cwd(), 'src', 'pages', 'ExamsListPage.tsx'), title: 'he.exams.title' },
+    { file: join(process.cwd(), 'src', 'pages', 'ReviewListPage.tsx'), title: 'he.review.title' },
+    { file: join(process.cwd(), 'src', 'pages', 'GamesHubPage.tsx'), title: 'he.games.title' },
+    { file: join(process.cwd(), 'src', 'pages', 'VideosListPage.tsx'), title: 'he.videos.title' },
+  ];
+  const he61 = readFileSync(join(process.cwd(), 'src', 'i18n', 'he.ts'), 'utf8');
+  const forbidden61 = [
+    'מלאים',
+    'חוויית המבחן',
+    'בכל תחומי המבחן',
+    'מסלול שלבים',
+    'כוכב',
+    'בכל דף',
+  ];
+  for (const page of emptyPages61) {
+    const text = readFileSync(page.file, 'utf8');
+    // The early-return empty branch must exist before any descriptive
+    // subtitle of that page, and reference the empty-state message.
+    const emptyIdx = text.indexOf('emptyState');
+    if (emptyIdx < 0) {
+      errors.push(`§61: ${page.file.replace(process.cwd(), '')} has no empty-state branch`);
+      continue;
+    }
+    if (!text.includes(page.title)) {
+      errors.push(`§61: ${page.file.replace(process.cwd(), '')} lost its page title`);
+    }
+    if (giftedSetEmpty61) {
+      // No descriptive subtitle may render in the empty branch: the
+      // subtitle render must come AFTER the early return, and the
+      // forbidden words must not appear in the page's rendered copy
+      // while empty (checked via the i18n strings the page shows).
+      const subtitleKeys61: Record<string, string> = {
+        'ExamsListPage.tsx': 'he.exams.subtitle',
+        'ReviewListPage.tsx': 'he.review.subtitle',
+        'GamesHubPage.tsx': 'he.games.mapSubtitle',
+        'VideosListPage.tsx': 'he.videos.intro',
+      };
+      const base61 = page.file.split(/[\\/]/).pop() ?? '';
+      const subtitleKey = subtitleKeys61[base61];
+      if (subtitleKey) {
+        const m61 = he61.match(new RegExp(`${subtitleKey.replace('.', '\\.')}:\\s*'([^']*)'`));
+        const subtitleText61 = m61?.[1] ?? '';
+        for (const word of forbidden61) {
+          if (subtitleText61.includes(word)) {
+            errors.push(
+              `§61: subtitle ${subtitleKey} ("${subtitleText61}") contains forbidden claim "${word}" while the set is empty`,
+            );
+          }
+        }
+        // The empty branch must precede the subtitle render.
+        const subtitleRenderIdx = text.indexOf(subtitleKey);
+        if (subtitleRenderIdx >= 0 && emptyIdx > subtitleRenderIdx) {
+          errors.push(`§61: ${base61} renders its subtitle before the empty-state branch`);
+        }
+      }
+    }
+  }
+  if (!he61.includes("emptyState: 'התוכן יתווסף בקרוב.'")) {
+    errors.push('§61: empty-state message must be exactly "התוכן יתווסף בקרוב."');
+  }
+  // The footer disclaimer (§54.5) is the only other text allowed beside it.
+  const layout61 = readFileSync(join(process.cwd(), 'src', 'components', 'Layout.tsx'), 'utf8');
+  if (!layout61.includes('he.parents.disclaimer')) {
+    errors.push('§61: footer disclaimer (he.parents.disclaimer) must remain beside empty states');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));

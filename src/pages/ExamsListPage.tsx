@@ -57,6 +57,17 @@ export default function ExamsListPage() {
     [track, giftedView, viewSet],
   );
 
+  // §61.2: while the view's set is empty, only the title, the neutral
+  // empty-state message and the footer disclaimer are shown.
+  if (giftedView && exams.length === 0) {
+    return (
+      <div>
+        <h1 className="page-title">{he.exams.title}</h1>
+        <p className="empty-state">{he.nav.emptyState}</p>
+      </div>
+    );
+  }
+
   return (
     <div>
       <h1 className="page-title">{he.exams.title}</h1>
@@ -67,7 +78,6 @@ export default function ExamsListPage() {
         </p>
       ) : null}
 
-      {!giftedView ? (
       <div className="filters" role="group" aria-label={he.exams.stageA}>
         <button
           type="button"
@@ -94,17 +104,12 @@ export default function ExamsListPage() {
           {he.exams.stageB}
         </button>
       </div>
-      ) : null}
 
-      {giftedView && exams.length === 0 ? (
-        <p className="empty-state">{he.nav.emptyState}</p>
-      ) : (
-        <div className="grid-cards">
-          {exams.map((quiz) => (
-            <ExamCard key={quiz.id} quiz={quiz} />
-          ))}
-        </div>
-      )}
+      <div className="grid-cards">
+        {exams.map((quiz) => (
+          <ExamCard key={quiz.id} quiz={quiz} />
+        ))}
+      </div>
     </div>
   );
 }
