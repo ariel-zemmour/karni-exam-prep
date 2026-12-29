@@ -27,6 +27,7 @@ import { levelForAverage, levelForScore } from '../src/config/difficulty';
 import { quizAverageScore, scoreQuestion } from '../src/lib/difficulty';
 import { containsDisallowedLatin } from '../src/lib/latinText';
 import { buildStructuredExplanation, buildWalkthroughSteps } from '../src/lib/explanation';
+import { similarityOverlap, itemTextOf, SIMILARITY_LIMIT } from '../src/lib/similarity';
 import { AGE_GROUPS, AGE_MAPPINGS } from '../src/config/ages';
 import { flaggedQuestionIds, removedEnglishQuestionIds, section51HiddenItems } from '../src/data/content';
 import { buildTimeline } from '../src/lib/videoTimeline';
@@ -2003,6 +2004,55 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     const text = readFileSync(file, 'utf8');
     if (/from\s+['"][^'"]*config\/gifted['"]/.test(text) || /GIFTED_CHAPTER/.test(text)) {
       errors.push(`§58: provisional chapter map must not be rendered by app code (${file.replace(process.cwd(), '')})`);
+    }
+  }
+}
+
+// --- §60 original gifted items: permission record, open length decision, similarity guard ---
+{
+  const review60 = existsSync(join(process.cwd(), 'reports', 'content-review.md'))
+    ? readFileSync(join(process.cwd(), 'reports', 'content-review.md'), 'utf8')
+    : '';
+  const ownerConfirmed60 =
+    review60.includes('אושר על ידי הבעלים') || review60.includes('אישור בעלים התקבל');
+  const permission60 =
+    review60.includes('הרשאה רשומה') && review60.includes('מדוגמת גאונצ׳יק') && review60.includes('מדוגמת נועם');
+  const giftedItems60 = questions.filter((q) => q.contentTrack === 'gifted');
+  if (!permission60) {
+    // No permission recorded: no gifted item may exist at all (items
+    // could only be originals modeled on structure — none are built yet).
+    if (giftedItems60.length > 0) {
+      errors.push(
+        `§60: ${giftedItems60.length} gifted items exist without a recorded publisher permission`,
+      );
+    }
+  }
+  if (!ownerConfirmed60 && giftedItems60.length > 0) {
+    errors.push('§60: gifted items exist before owner confirmation of the chapter list (§57.4)');
+  }
+  if (!review60.includes('נדרש החלטת הבעלים')) {
+    errors.push('§60: exam-length decision must be recorded as "נדרש החלטת הבעלים"');
+  }
+  if (!review60.includes('אין הרשאה רשומה')) {
+    errors.push('§60: permission status per reference must be recorded in reports/content-review.md');
+  }
+  // §60.5 similarity guard: fingerprint lives outside the product
+  // (agent workspace). When present, any gifted item overlapping
+  // >30% of its shingles fails the build.
+  const fingerprintPath60 = join(
+    process.env.KARNI_FINGERPRINT_DIR ?? join(process.cwd(), '.agent-fingerprints'),
+    'reference-shingles.json',
+  );
+  if (existsSync(fingerprintPath60) && giftedItems60.length > 0) {
+    const raw60 = JSON.parse(readFileSync(fingerprintPath60, 'utf8')) as { shingles?: string[] };
+    const reference60 = new Set(raw60.shingles ?? []);
+    for (const q of giftedItems60) {
+      const overlap = similarityOverlap(itemTextOf(q), reference60);
+      if (overlap > SIMILARITY_LIMIT) {
+        errors.push(
+          `§60.5: gifted item ${q.id} overlaps ${Math.round(overlap * 100)}% with reference fingerprints (limit ${SIMILARITY_LIMIT * 100}%)`,
+        );
+      }
     }
   }
 }
