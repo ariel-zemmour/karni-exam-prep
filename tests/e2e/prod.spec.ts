@@ -338,7 +338,9 @@ test('prod §62: Gifted view shows real exams, sheets, videos and games, no plac
   }
   await page.goto('https://karni5.vercel.app/#/exams');
   await expect(page.locator('body')).toContainText('מבחן מחוננים 1');
-  await expect(page.locator('body')).toContainText('זמני, ממתין לאישור מהמכון');
+  // §65: no provisional text in the UI.
+  await expect(page.locator('body')).not.toContainText('זמני, ממתין לאישור מהמכון');
+  await expect(page.locator('body')).not.toContainText('ממתין לאישור');
   await page.goto('https://karni5.vercel.app/#/videos');
   await expect(page.locator('.video-card').first()).toBeVisible();
   await page.goto('https://karni5.vercel.app/#/exams/exam-gifted-1/computer?clock=1');

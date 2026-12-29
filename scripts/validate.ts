@@ -134,10 +134,9 @@ for (const quiz of quizzes) {
       errors.push(`Sheet ${quiz.id} has no questions`);
     }
   } else if (quiz.contentTrack === 'gifted') {
-    // §62.3: Gifted sheets are single-chapter (15 questions each);
-    // exempt from the three-domain band, still size-checked.
-    if (quiz.questionIds.length < 15 || quiz.questionIds.length > 20) {
-      errors.push(`Sheet ${quiz.id} has ${quiz.questionIds.length} questions, expected 15-20`);
+    // §65: Gifted sheets are mixed, exactly 20 questions (see §65 block).
+    if (quiz.questionIds.length !== 20) {
+      errors.push(`Sheet ${quiz.id} has ${quiz.questionIds.length} questions, expected exactly 20`);
     }
   } else {
     if (quiz.questionIds.length < 12 || quiz.questionIds.length > 15) {
@@ -2040,6 +2039,8 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   const review62 = existsSync(join(process.cwd(), 'reports', 'content-review.md'))
     ? readFileSync(join(process.cwd(), 'reports', 'content-review.md'), 'utf8')
     : '';
+  // §65 supersedes §62 docs-only provisional text in UI data, but the
+  // internal reports/code comments keep it (checked in §58/§65 blocks).
   const PROVISIONAL62 = 'זמני, ממתין לאישור מהמכון';
   // §62.1: no "בקרוב" text anywhere in the Gifted view surfaces.
   const pages62 = [
@@ -2076,8 +2077,9 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     if (!exam.title.startsWith('מבחן מחוננים')) {
       errors.push(`§62: gifted exam title must be "מבחן מחוננים N": ${exam.title}`);
     }
-    if (!exam.description.includes(PROVISIONAL62)) {
-      errors.push(`§62: gifted exam ${exam.id} description lacks the provisional label`);
+    // §65.1: exam descriptions must NOT carry provisional text in UI data.
+    if (exam.description.includes(PROVISIONAL62) || exam.title.includes('זמני')) {
+      errors.push(`§65: gifted exam ${exam.id} shows provisional text in UI data`);
     }
   }
   if (giftedSheets62.length < 15) {
@@ -2112,8 +2114,8 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     if (!v.scenes.some((s) => s.kind === 'thinkPause')) {
       errors.push(`§62: gifted video ${v.id} lacks a think-pause scene`);
     }
-    if (!v.title.includes(PROVISIONAL62) && !v.description.includes(PROVISIONAL62)) {
-      errors.push(`§62: gifted video ${v.id} lacks the provisional label`);
+    if (v.title.includes(PROVISIONAL62) || v.description.includes(PROVISIONAL62) || v.title.includes('זמני')) {
+      errors.push(`§65: gifted video ${v.id} shows provisional text in UI data`);
     }
   }
   // §62.6/§60.5: similarity guard over shown gifted items.
@@ -2235,6 +2237,77 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   const site64 = readFileSync(join(process.cwd(), 'src', 'config', 'site.ts'), 'utf8');
   if (!site64.includes("SITE_BASE_URL = 'https://karni5.vercel.app'")) {
     errors.push('§64: SITE_BASE_URL must stay the single canonical address (https://karni5.vercel.app)');
+  }
+}
+
+// --- §65 no provisional text in UI; gifted sheets mixed, exactly 20 ---
+{
+  const FORBIDDEN65 = ['זמני, ממתין לאישור מהמכון', 'ממתין לאישור'];
+  const checkUi65 = (value: string | undefined, where: string): void => {
+    if (!value) return;
+    for (const phrase of FORBIDDEN65) {
+      if (value.includes(phrase)) {
+        errors.push(`§65: provisional text "${phrase}" in user-facing data (${where}): ${value.slice(0, 60)}`);
+      }
+    }
+    if (value.includes('זמני')) {
+      errors.push(`§65: word "זמני" in user-facing data (${where}): ${value.slice(0, 60)}`);
+    }
+  };
+  for (const quiz of quizzes) {
+    checkUi65(quiz.title, `quiz ${quiz.id} title`);
+    checkUi65(quiz.description, `quiz ${quiz.id} description`);
+    for (const g of quiz.groups ?? []) checkUi65(g.title, `quiz ${quiz.id} group`);
+  }
+  for (const v of videos) {
+    checkUi65(v.title, `video ${v.id} title`);
+    checkUi65(v.description, `video ${v.id} description`);
+    for (const s of v.scenes) {
+      const text = 'text' in s ? (s as { text?: string }).text : undefined;
+      const subtext = 'subtext' in s ? (s as { subtext?: string }).subtext : undefined;
+      checkUi65(text, `video ${v.id} scene text`);
+      checkUi65(subtext, `video ${v.id} scene subtext`);
+    }
+  }
+  for (const q of questions) {
+    if (q.contentTrack === 'gifted') {
+      checkUi65(q.stem, `gifted question ${q.id} stem`);
+    }
+  }
+  // Page sources must not render the provisional label anymore.
+  for (const rel of [
+    'src/pages/ExamsListPage.tsx',
+    'src/pages/ReviewListPage.tsx',
+    'src/pages/VideosListPage.tsx',
+    'src/pages/HomePage.tsx',
+  ]) {
+    const text = readFileSync(join(process.cwd(), rel), 'utf8');
+    if (text.includes('זמני, ממתין') || text.includes('chapter-provisional-label')) {
+      errors.push(`§65: provisional label still rendered in ${rel}`);
+    }
+  }
+  // §65.2/§65.3: every gifted sheet is mixed with exactly 20 questions.
+  const domainOf65 = (topic: string): string => {
+    if (['arithmetic', 'wordproblems', 'series'].includes(topic)) return 'quantitative';
+    if (['verbal', 'sentences', 'reading'].includes(topic)) return 'verbal';
+    return 'figural';
+  };
+  for (const quiz of quizzes.filter((x) => x.contentTrack === 'gifted' && x.kind === 'review')) {
+    if (quiz.questionIds.length !== 20) {
+      errors.push(`§65: gifted sheet ${quiz.id} must have exactly 20 questions (has ${quiz.questionIds.length})`);
+    }
+    const domains65 = new Set<string>(
+      quiz.questionIds
+        .map((id) => questionById.get(id)?.topicId)
+        .filter((t): t is NonNullable<typeof t> => Boolean(t))
+        .map((t) => domainOf65(t as string)),
+    );
+    if (domains65.size < 3) {
+      errors.push(`§65: gifted sheet ${quiz.id} is not mixed (domains: ${[...domains65].join(', ')})`);
+    }
+    if (!quiz.title.includes('תרגול משולב')) {
+      errors.push(`§65: gifted sheet ${quiz.id} title must say "תרגול משולב"`);
+    }
   }
 }
 

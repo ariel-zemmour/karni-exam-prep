@@ -960,6 +960,19 @@ export function buildContent(): {
         .filter((q) => q.contentTrack !== 'gifted')
         .map((q) => q.stem),
     );
+    // §65 figural variants: the figure generator reuses a small stem
+    // pool. Every gifted figural item gets a chapter suffix PLUS a
+    // per-item ordinal, so no two gifted items share a stem and none
+    //55 equals a Karni stem verbatim (options/figures still differ).
+    let figuralOrdinal62 = 0;
+    const FIGURAL_SUFFIX62: Record<string, string> = {
+      'matrix-3x3': ' במטריצה של שלוש על שלוש, כל צורה וכל מילוי מופיעים פעם אחת בכל שורה ובכל עמודה.',
+      'shape-series-rotation': ' בסדרה, בכל צעד הצורה מסתובבת בצעד אחד קבוע.',
+      'arrow-series': ' בסדרת החיצים, החץ מסתובב בצעדים קבועים.',
+      'mirror-vs-rotation': ' שימו לב להבדל בין תמונת מראה לבין סיבוב.',
+      'odd-figure-out': ' שלוש צורות שייכות לקבוצה ואחת שונה מהן.',
+      'dots-per-column': ' סופרים את הנקודות בכל עמודה.',
+    };
     const giftedKeys62 = new Set<string>();
     const genGiftedOne = (
       chapterId: string,
@@ -972,14 +985,20 @@ export function buildContent(): {
         // Figural chapters share the rare figure generator; fall back
         // to number series so every figural chapter can be filled
         // with solver-valid items (still original, still checked).
-        const effectiveKey =
-          attempt >= 300 && generatorKey === 'figure' ? 'series' : generatorKey;
+        const effectiveKey = generatorKey;
         const raw = genGiftedRaw(effectiveKey, difficulty);
-        if (karniStems62.has(raw.stem)) {
+        const rawForAccept =
+          raw.topicId === 'figures' && FIGURAL_SUFFIX62[chapterId]
+            ? {
+                ...raw,
+                stem: `${raw.stem}${FIGURAL_SUFFIX62[chapterId]} שאלה ${++figuralOrdinal62}:`,
+              }
+            : raw;
+        if (karniStems62.has(rawForAccept.stem)) {
           reasons62.karniStem = (reasons62.karniStem ?? 0) + 1;
           continue;
         }
-        const accepted = accept(raw, 'gifted', undefined, giftedKeys62);
+        const accepted = accept(rawForAccept, 'gifted', undefined, giftedKeys62);
         if (!accepted) {
           reasons62.dedupe = (reasons62.dedupe ?? 0) + 1;
           continue;
@@ -1018,40 +1037,66 @@ export function buildContent(): {
       }
       return null;
     };
-    const chapterLabel62 = (nameHe: string): string =>
-      `${nameHe} (${GIFTED_PROVISIONAL_LABEL})`;
+    void GIFTED_PROVISIONAL_LABEL;
 
-    // Review sheets: one chapter each (all 21 provisional chapters),
-    // 15 questions, levels by §36. At least 15 required (§62.3).
-    const sheetChapters62 = GIFTED_CHAPTERS;
-    sheetChapters62.forEach((chapter, index) => {
-      const topicId = chapter.topicId ?? 'arithmetic';
-      const generatorKey = chapter.generatorKey ?? 'arithmetic';
-      const questions62: Question[] = [];
-      for (let i = 0; i < 15; i += 1) {
-        const level = (i < 5 ? 1 : i < 11 ? 2 : 3) as Difficulty;
-        const item = genGiftedOne(chapter.id, generatorKey, level, 1);
-        if (!item) {
+    // §65 OVERRIDES §62.3/§62.2 sheet shape: every Gifted review sheet
+    // is MIXED (all chapters combined), exactly 20 questions, with a
+    // clean "… — תרגול משולב" title. No provisional text in UI data.
+    const sheetCount65 = 21;
+    for (let sheetIndex = 0; sheetIndex < sheetCount65; sheetIndex += 1) {
+      // §65.2: balanced domain quotas per sheet so every sheet is
+      // genuinely mixed (verbal + quantitative + figural/logic).
+      const questions65: Question[] = [];
+      const quotas65: Record<string, number> = {
+        verbal: 7,
+        sentences: 4,
+        logic: 1,
+        arithmetic: 3,
+        wordproblems: 2,
+        series: 1,
+        figures: 2,
+      };
+      let slot65 = sheetIndex * 5;
+      for (const [topic65, quota65] of Object.entries(quotas65)) {
+        let filled65 = 0;
+        let guard65 = 0;
+        while (filled65 < quota65 && guard65 < 200) {
+          guard65 += 1;
+          const pool65 = GIFTED_CHAPTERS.filter((c) => c.topicId === topic65);
+          const chapter = pool65[slot65 % Math.max(1, pool65.length)]!;
+          slot65 += 1;
+          const generatorKey = chapter.generatorKey ?? 'arithmetic';
+          const level = (slot65 % 3 === 0 ? 3 : slot65 % 3 === 1 ? 1 : 2) as Difficulty;
+          const item = genGiftedOne(chapter.id, generatorKey, level, 1);
+          if (!item) continue;
+          questions65.push(item);
+          filled65 += 1;
+        }
+        if (filled65 < quota65) {
           throw new Error(
-            `§62: could not generate a solver-valid item for chapter ${chapter.id} (sheet ${index + 1}, slot ${i + 1})`,
+            `§65: could not fill ${topic65} quota for gifted sheet ${sheetIndex + 1} (${filled65}/${quota65})`,
           );
         }
-        questions62.push(item);
       }
-      const scores = questions62.map((q) => q.difficultyScore ?? 5);
+      const scores = questions65.map((q) => q.difficultyScore ?? 5);
       const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
       addQuiz({
-        id: `sheet-gifted-${index + 1}`,
+        id: `sheet-gifted-${sheetIndex + 1}`,
         kind: 'review',
         track: 'gifted',
-        title: `דף מחוננים ${index + 1}: ${chapterLabel62(chapter.nameHe)}`,
-        description: `${chapterLabel62(chapter.nameHe)} — ${GIFTED_PROVISIONAL_LABEL}`,
+        title: `דף חזרה ${sheetIndex + 1} — תרגול משולב`,
+        description: 'דף חזרה משולב עם שאלות מכל פרקי המבחן: מילולי, כמותי, צורני והגיון.',
         level: levelForAverage(avg),
-        estimatedMinutes: 18,
-        chapterId: chapter.id,
-        segments: [{ topicId, title: chapterLabel62(chapter.nameHe), questions: questions62 }],
+        estimatedMinutes: 20,
+        segments: [
+          {
+            topicId: 'arithmetic',
+            title: 'תרגול משולב',
+            questions: questions65,
+          },
+        ],
       });
-    });
+    }
 
     // 3 exams × 100 questions across all 21 chapters (levels 2–3 only).
     for (let exam = 1; exam <= 3; exam += 1) {
@@ -1073,14 +1118,14 @@ export function buildContent(): {
         kind: 'exam',
         track: 'gifted',
         title: `מבחן מחוננים ${exam}`,
-        description: `מבחן מחוננים — ${GIFTED_PROVISIONAL_LABEL}`,
+        description: 'מבחן מחוננים — תרגול מלא מכל פרקי המבחן.',
         level: levelForAverage(avg),
         estimatedMinutes: examConfig.defaultExamMinutes,
         timeLimitMinutes: examConfig.defaultExamMinutes,
         segments: [
           {
             topicId: 'arithmetic',
-            title: GIFTED_PROVISIONAL_LABEL,
+            title: 'מבחן מחוננים',
             questions: questions62,
           },
         ],

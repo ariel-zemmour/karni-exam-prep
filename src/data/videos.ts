@@ -595,7 +595,10 @@ const giftedVideos: VideoEntry[] = GIFTED_VIDEO_DEFS.map((def) => {
   const giftedSheet = allQuizzesForVideos.find(
     (q) => q.contentTrack === 'gifted' && q.chapterId === def.chapterId,
   );
-  const firstId = giftedSheet?.questionIds[0];
+  const chapterQuestions = questions.filter(
+    (q) => q.contentTrack === 'gifted' && q.chapterId === def.chapterId,
+  );
+  const firstId = chapterQuestions[0]?.id ?? giftedSheet?.questionIds[0];
   const question = firstId
     ? questions.find((q) => q.id === firstId)
     : undefined;
@@ -607,7 +610,7 @@ const giftedVideos: VideoEntry[] = GIFTED_VIDEO_DEFS.map((def) => {
         out.push({
           kind: 'title',
           text: def.title,
-          subtext: `${def.title} — ${'זמני, ממתין לאישור מהמכון'}`,
+          subtext: def.title,
           caption: structured.goal,
           narration: structured.goal,
           duration: dur(structured.goal),
@@ -696,8 +699,8 @@ const giftedVideos: VideoEntry[] = GIFTED_VIDEO_DEFS.map((def) => {
   const durationSeconds = Math.round(scenes.reduce((s, sc) => s + sc.duration, 0));
   return {
     id: def.id,
-    title: `${def.title} — זמני, ממתין לאישור מהמכון`,
-    description: `הסבר מחוננים על ${def.title}. זמני, ממתין לאישור מהמכון.`,
+    title: def.title,
+    description: `הסבר מחוננים על ${def.title}.`,
     seriesId: 's5',
     audience: 'teens',
     track: 'stage-b',
@@ -718,11 +721,14 @@ const giftedVideos: VideoEntry[] = GIFTED_VIDEO_DEFS.map((def) => {
       scenes.map((s) => s.caption).join('\n') +
       '\nנסו עכשיו שאלה דומה בעצמכם כדי לתרגל את הנושא.',
     practiceQuizIds: giftedSheet ? [giftedSheet.id] : [],
-    quizQuestionIds: giftedSheet
-      ? giftedSheet.questionIds.slice(0, 3)
-      : question
-        ? [question.id]
-        : [],
+    quizQuestionIds:
+      chapterQuestions.length >= 2
+        ? chapterQuestions.slice(0, 3).map((q) => q.id)
+        : giftedSheet
+          ? giftedSheet.questionIds.slice(0, 3)
+          : question
+            ? [question.id]
+            : [],
     source: { type: 'builtin' },
     scenes,
     format: 'presenter',

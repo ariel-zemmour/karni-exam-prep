@@ -103,7 +103,7 @@ describe('§62.3 minimum Gifted content', () => {
       expect(outcome.verdict).toBe('VALID');
       expect(outcome.validIndices).toEqual([q.correctIndex]);
     }
-    expect(GIFTED_PROVISIONAL_LABEL).toBe('זמני, ממתין לאישור מהמכון');
+    expect(GIFTED_PROVISIONAL_LABEL).toBe('זמני, ממתין לאישור מהמכון'); // internal only (§65)
     void questionById;
   });
 
@@ -127,7 +127,9 @@ describe('§62.1 Gifted view shows real content, no placeholder', () => {
     renderEl(React.createElement(ExamsListPage));
     const text = container.textContent ?? '';
     expect(text).toContain('מבחן מחוננים 1');
-    expect(text).toContain(GIFTED_PROVISIONAL_LABEL);
+    // §65: provisional text must never appear in the UI.
+    expect(text).not.toContain(GIFTED_PROVISIONAL_LABEL);
+    expect(text).not.toContain('זמני');
     expect(text).not.toContain('התוכן יתווסף בקרוב');
     expect(text).not.toContain('בקרוב');
     const karniExam = quizzes.find(
@@ -143,10 +145,11 @@ describe('§62.1 Gifted view shows real content, no placeholder', () => {
     const text = container.textContent ?? '';
     expect(text).not.toContain('התוכן יתווסף בקרוב');
     expect(container.querySelectorAll('.quiz-card').length).toBeGreaterThanOrEqual(15);
-    const karniSheet = quizzes.find(
-      (q) => q.contentTrack === 'karni' && q.kind === 'review',
-    )!;
-    expect(text).not.toContain(karniSheet.title);
+    // §65: gifted sheets share the clean "דף חזרה N — תרגול משולב"
+    // title shape with Karni sheets, so title text alone cannot
+    // distinguish them; assert the gifted count label instead.
+    expect(text).toContain('20 שאלות משולבות');
+    expect(container.querySelectorAll('.chapter-provisional-label').length).toBe(0);
   });
 
   it('videos page shows gifted presenter videos only', () => {

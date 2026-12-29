@@ -882,6 +882,12 @@ test('home §62: Gifted view shows real content on all four pages, no placeholde
   await expect(page.locator('.results-percent')).toContainText('%');
   await expect(page.locator('.feedback-box').first()).toContainText('התשובה הנכונה היא');
 
+  // §65: gifted review cards show the clean mixed-sheet badge.
+  await page.goto('/#/review');
+  await expect(page.locator('body')).toContainText('20 שאלות משולבות');
+  await expect(page.locator('body')).toContainText('תרגול משולב');
+  await expect(page.locator('body')).not.toContainText('זמני');
+
   for (const route of ['exams', 'review', 'games', 'videos'] as const) {
     await page.goto(`/#/${route}`);
     const body = await page.locator('body').innerText();
@@ -890,7 +896,9 @@ test('home §62: Gifted view shows real content on all four pages, no placeholde
   }
   await page.goto('/#/videos');
   await expect(page.locator('.video-card').first()).toBeVisible();
-  await expect(page.locator('body')).toContainText('זמני, ממתין לאישור מהמכון');
+  // §65: no provisional text is visible anywhere in the UI.
+  await expect(page.locator('body')).not.toContainText('זמני, ממתין לאישור מהמכון');
+  await expect(page.locator('body')).not.toContainText('ממתין לאישור');
 });
 
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({

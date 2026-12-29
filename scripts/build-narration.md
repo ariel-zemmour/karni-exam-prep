@@ -617,7 +617,7 @@ npm run narration:manifest
 - `public/audio/parents-weekly-routine/parents-weekly-routine-sc13.mp3` — בואו נסכם במילים אחרות את מה שלמדנו היום. תרגול קצר וקבוע עדיף על לחץ מתמשך
 - `public/audio/parents-weekly-routine/parents-weekly-routine-sc14.mp3` — תודה שהקשבתם עד הסוף. כדאי לצפות שוב יחד עם ילדכם ולתרגל בקצב נעים.
 
-## אנלוגיות עם קשר מוגדר — זמני, ממתין לאישור מהמכון (gifted-analogy)
+## אנלוגיות עם קשר מוגדר (gifted-analogy)
 
 - `public/audio/gifted-analogy/gifted-analogy-sc01.mp3` — מחפשים את הקשר בין המילים ומוצאים זוג המקיים בדיוק את אותו קשר.
 - `public/audio/gifted-analogy/gifted-analogy-sc02.mp3` — מחפשים את הקשר בין המילים ומוצאים זוג המקיים בדיוק את אותו קשר.
@@ -629,64 +629,64 @@ npm run narration:manifest
 - `public/audio/gifted-analogy/gifted-analogy-sc08.mp3` — התשובה הנכונה היא ד: עץ.
 - `public/audio/gifted-analogy/gifted-analogy-sc09.mp3` — נסו עכשיו שאלה דומה בעצמכם.
 
-## סדרות מספרים — זמני, ממתין לאישור מהמכון (gifted-number-series)
+## סדרות מספרים (gifted-number-series)
 
 - `public/audio/gifted-number-series/gifted-number-series-sc01.mp3` — מחפשים את הכלל שלפיו המספרים משתנים מצעד לצעד.
 - `public/audio/gifted-number-series/gifted-number-series-sc02.mp3` — מחפשים את הכלל שלפיו המספרים משתנים מצעד לצעד.
 - `public/audio/gifted-number-series/gifted-number-series-sc03.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/gifted-number-series/gifted-number-series-sc04.mp3` — משווים כל איבר לקודם לו ומחפשים מה השתנה בכל צעד.
-- `public/audio/gifted-number-series/gifted-number-series-sc05.mp3` — הסדרה עולה ב־7 בכל צעד.
-- `public/audio/gifted-number-series/gifted-number-series-sc06.mp3` — מחילים את הכלל על המקום החסר ומקבלים 88.
-- `public/audio/gifted-number-series/gifted-number-series-sc07.mp3` — ב (98) לא מתאימה, כי החישוב הנכון נותן 88. ג (91) לא מתאימה, כי החישוב הנכון נותן 88. ד (90) לא מתאימה, כי החישוב הנכון נותן 88.
-- `public/audio/gifted-number-series/gifted-number-series-sc08.mp3` — התשובה הנכונה היא א: 88.
-- `public/audio/gifted-number-series/gifted-number-series-sc09.mp3` — התשובה הנכונה היא א: 88.
+- `public/audio/gifted-number-series/gifted-number-series-sc05.mp3` — הסדרה עולה ב־13 ואז יורדת ב־11, וחוזר חלילה.
+- `public/audio/gifted-number-series/gifted-number-series-sc06.mp3` — מחילים את הכלל על המקום החסר ומקבלים 55.
+- `public/audio/gifted-number-series/gifted-number-series-sc07.mp3` — א (155) לא מתאימה, כי החישוב הנכון נותן 55. ג (41) לא מתאימה, כי החישוב הנכון נותן 55. ד (54) לא מתאימה, כי החישוב הנכון נותן 55.
+- `public/audio/gifted-number-series/gifted-number-series-sc08.mp3` — התשובה הנכונה היא ב: 55.
+- `public/audio/gifted-number-series/gifted-number-series-sc09.mp3` — התשובה הנכונה היא ב: 55.
 - `public/audio/gifted-number-series/gifted-number-series-sc10.mp3` — נסו עכשיו שאלה דומה בעצמכם.
 
-## אחוזים: הנחה ועלייה — זמני, ממתין לאישור מהמכון (gifted-percentages)
+## אחוזים: הנחה ועלייה (gifted-percentages)
 
 - `public/audio/gifted-percentages/gifted-percentages-sc01.mp3` — מחפשים את התוצאה החשבונית הנכונה של השאלה.
 - `public/audio/gifted-percentages/gifted-percentages-sc02.mp3` — מחפשים את התוצאה החשבונית הנכונה של השאלה.
 - `public/audio/gifted-percentages/gifted-percentages-sc03.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/gifted-percentages/gifted-percentages-sc04.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
-- `public/audio/gifted-percentages/gifted-percentages-sc05.mp3` — 9 × 6 = 54, ופחות 9 שווה 45.
-- `public/audio/gifted-percentages/gifted-percentages-sc06.mp3` — ב (46) לא מתאימה, כי החישוב הנכון נותן 45. ג (54) לא מתאימה, כי החישוב הנכון נותן 45. ד (63) לא מתאימה, כי החישוב הנכון נותן 45.
-- `public/audio/gifted-percentages/gifted-percentages-sc07.mp3` — התשובה הנכונה היא א: 45.
-- `public/audio/gifted-percentages/gifted-percentages-sc08.mp3` — התשובה הנכונה היא א: 45.
+- `public/audio/gifted-percentages/gifted-percentages-sc05.mp3` — 4 × 6 = 24, ופחות 4 שווה 20.
+- `public/audio/gifted-percentages/gifted-percentages-sc06.mp3` — ב (28) לא מתאימה, כי החישוב הנכון נותן 20. ג (24) לא מתאימה, כי החישוב הנכון נותן 20. ד (21) לא מתאימה, כי החישוב הנכון נותן 20.
+- `public/audio/gifted-percentages/gifted-percentages-sc07.mp3` — התשובה הנכונה היא א: 20.
+- `public/audio/gifted-percentages/gifted-percentages-sc08.mp3` — התשובה הנכונה היא א: 20.
 - `public/audio/gifted-percentages/gifted-percentages-sc09.mp3` — נסו עכשיו שאלה דומה בעצמכם.
 
-## משוואה בנעלם אחד — זמני, ממתין לאישור מהמכון (gifted-equation)
+## משוואה בנעלם אחד (gifted-equation)
 
 - `public/audio/gifted-equation/gifted-equation-sc01.mp3` — מחפשים את התוצאה החשבונית הנכונה של השאלה.
 - `public/audio/gifted-equation/gifted-equation-sc02.mp3` — מחפשים את התוצאה החשבונית הנכונה של השאלה.
 - `public/audio/gifted-equation/gifted-equation-sc03.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/gifted-equation/gifted-equation-sc04.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
-- `public/audio/gifted-equation/gifted-equation-sc05.mp3` — מחסירים את הילדים שיצאו: 19 − 18 = 1.
-- `public/audio/gifted-equation/gifted-equation-sc06.mp3` — א (37) לא מתאימה, כי החישוב הנכון נותן 1. ב (3) לא מתאימה, כי החישוב הנכון נותן 1. ג (2) לא מתאימה, כי החישוב הנכון נותן 1.
-- `public/audio/gifted-equation/gifted-equation-sc07.mp3` — התשובה הנכונה היא ד: 1.
-- `public/audio/gifted-equation/gifted-equation-sc08.mp3` — התשובה הנכונה היא ד: 1.
+- `public/audio/gifted-equation/gifted-equation-sc05.mp3` — מחסירים את מה שנמכר: 29 − 27 = 2.
+- `public/audio/gifted-equation/gifted-equation-sc06.mp3` — א (3) לא מתאימה, כי החישוב הנכון נותן 2. ב (56) לא מתאימה, כי החישוב הנכון נותן 2. ד (1) לא מתאימה, כי החישוב הנכון נותן 2.
+- `public/audio/gifted-equation/gifted-equation-sc07.mp3` — התשובה הנכונה היא ג: 2.
+- `public/audio/gifted-equation/gifted-equation-sc08.mp3` — התשובה הנכונה היא ג: 2.
 - `public/audio/gifted-equation/gifted-equation-sc09.mp3` — נסו עכשיו שאלה דומה בעצמכם.
 
-## מטריצת 3×3 — זמני, ממתין לאישור מהמכון (gifted-matrix)
+## מטריצת 3×3 (gifted-matrix)
 
-- `public/audio/gifted-matrix/gifted-matrix-sc01.mp3` — מחפשים את הכלל שלפיו המספרים משתנים מצעד לצעד.
-- `public/audio/gifted-matrix/gifted-matrix-sc02.mp3` — מחפשים את הכלל שלפיו המספרים משתנים מצעד לצעד.
+- `public/audio/gifted-matrix/gifted-matrix-sc01.mp3` — מחפשים מה משתנה בכל צעד: צורה, צבע, גודל, כיוון או כמות.
+- `public/audio/gifted-matrix/gifted-matrix-sc02.mp3` — מחפשים מה משתנה בכל צעד: צורה, צבע, גודל, כיוון או כמות.
 - `public/audio/gifted-matrix/gifted-matrix-sc03.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
-- `public/audio/gifted-matrix/gifted-matrix-sc04.mp3` — משווים כל איבר לקודם לו ומחפשים מה השתנה בכל צעד.
-- `public/audio/gifted-matrix/gifted-matrix-sc05.mp3` — הסדרה עולה ב־2 בכל צעד.
-- `public/audio/gifted-matrix/gifted-matrix-sc06.mp3` — מחילים את הכלל על המקום החסר ומקבלים 96.
-- `public/audio/gifted-matrix/gifted-matrix-sc07.mp3` — א (120) לא מתאימה, כי החישוב הנכון נותן 96. ג (100) לא מתאימה, כי החישוב הנכון נותן 96. ד (99) לא מתאימה, כי החישוב הנכון נותן 96.
-- `public/audio/gifted-matrix/gifted-matrix-sc08.mp3` — התשובה הנכונה היא ב: 96.
-- `public/audio/gifted-matrix/gifted-matrix-sc09.mp3` — התשובה הנכונה היא ב: 96.
+- `public/audio/gifted-matrix/gifted-matrix-sc04.mp3` — משווים צורה לצורה ובודקים מה מתחלף: צבע או מילוי, גודל, כיוון, מספר צלעות או מיקום הנקודה.
+- `public/audio/gifted-matrix/gifted-matrix-sc05.mp3` — שלוש צורות זהות, וצורה אחת שונה מהן.
+- `public/audio/gifted-matrix/gifted-matrix-sc06.mp3` — היא זאת שאינה מתאימה.
+- `public/audio/gifted-matrix/gifted-matrix-sc07.mp3` — אפשר לפסול צורות אחרות כי הן אינן ממשיכות את החוקיות שמופיעה בכל הצעדים, כמו שמופיע בהסבר.
+- `public/audio/gifted-matrix/gifted-matrix-sc08.mp3` — התשובה הנכונה היא ד: משולש.
+- `public/audio/gifted-matrix/gifted-matrix-sc09.mp3` — התשובה הנכונה היא ד: משולש.
 - `public/audio/gifted-matrix/gifted-matrix-sc10.mp3` — נסו עכשיו שאלה דומה בעצמכם.
 
-## פעולה מוגדרת על מספרים — זמני, ממתין לאישור מהמכון (gifted-defined-operation)
+## פעולה מוגדרת על מספרים (gifted-defined-operation)
 
 - `public/audio/gifted-defined-operation/gifted-defined-operation-sc01.mp3` — מחפשים את התוצאה החשבונית הנכונה של השאלה.
 - `public/audio/gifted-defined-operation/gifted-defined-operation-sc02.mp3` — מחפשים את התוצאה החשבונית הנכונה של השאלה.
 - `public/audio/gifted-defined-operation/gifted-defined-operation-sc03.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/gifted-defined-operation/gifted-defined-operation-sc04.mp3` — כותבים את התרגיל מן הנתונים שבשאלה ומחשבים לאט, שלב אחר שלב.
-- `public/audio/gifted-defined-operation/gifted-defined-operation-sc05.mp3` — 5 × 2 = 10, ופחות 5 שווה 5.
-- `public/audio/gifted-defined-operation/gifted-defined-operation-sc06.mp3` — ב (15) לא מתאימה, כי החישוב הנכון נותן 5. ג (6) לא מתאימה, כי החישוב הנכון נותן 5. ד (10) לא מתאימה, כי החישוב הנכון נותן 5.
-- `public/audio/gifted-defined-operation/gifted-defined-operation-sc07.mp3` — התשובה הנכונה היא א: 5.
-- `public/audio/gifted-defined-operation/gifted-defined-operation-sc08.mp3` — התשובה הנכונה היא א: 5.
+- `public/audio/gifted-defined-operation/gifted-defined-operation-sc05.mp3` — מציבים את המספרים: 2 × 11 + 9 = 22 + 9 = 31.
+- `public/audio/gifted-defined-operation/gifted-defined-operation-sc06.mp3` — ב (51) לא מתאימה, כי החישוב הנכון נותן 31. ג (30) לא מתאימה, כי החישוב הנכון נותן 31. ד (35) לא מתאימה, כי החישוב הנכון נותן 31.
+- `public/audio/gifted-defined-operation/gifted-defined-operation-sc07.mp3` — התשובה הנכונה היא א: 31.
+- `public/audio/gifted-defined-operation/gifted-defined-operation-sc08.mp3` — התשובה הנכונה היא א: 31.
 - `public/audio/gifted-defined-operation/gifted-defined-operation-sc09.mp3` — נסו עכשיו שאלה דומה בעצמכם.

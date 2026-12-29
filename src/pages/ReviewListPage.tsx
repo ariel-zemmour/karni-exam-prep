@@ -16,15 +16,12 @@ function SheetCard({ quiz }: { quiz: Quiz }) {
   const progress = getQuizProgress(quiz.id);
   const levelShort =
     examConfig.levels.find((l) => l.value === quiz.level)?.short ?? '';
-  const provisionalLabel =
-    quiz.contentTrack === 'gifted' ? 'זמני, ממתין לאישור מהמכון' : null;
+  const label65: string | null = null;
   return (
     <div className="card quiz-card">
       <h3>{quiz.title}</h3>
       <p>{quiz.description}</p>
-      {provisionalLabel ? (
-        <p className="chapter-provisional-label">{provisionalLabel}</p>
-      ) : null}
+      {label65 ? <p>{label65}</p> : null}
       <div className="chip-row">
         {quiz.level ? <span className="chip">{levelShort}</span> : null}
         <span className="chip">

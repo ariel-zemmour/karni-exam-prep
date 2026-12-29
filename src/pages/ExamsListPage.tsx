@@ -32,9 +32,6 @@ function ExamCard({ quiz }: { quiz: Quiz }) {
           he.exams.notTried
         )}
       </p>
-      {quiz.contentTrack === 'gifted' ? (
-        <p className="chapter-provisional-label">{'זמני, ממתין לאישור מהמכון'}</p>
-      ) : null}
       <Link className="button primary" to={`/exams/${quiz.id}`}>
         {he.exams.start}
       </Link>
