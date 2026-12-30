@@ -73,7 +73,9 @@ describe('§65 mixed gifted sheets', () => {
     expect(sheets.length).toBeGreaterThanOrEqual(15);
     for (const sheet of sheets) {
       expect(sheet.questionIds.length).toBe(20);
-      expect(sheet.title).toContain('תרגול משולב');
+      // §66.1: clean title without the suffix (badge stays on card).
+      expect(sheet.title).not.toContain('תרגול משולב');
+      expect(sheet.title).toMatch(/^דף חזרה \d+$/);
       const domains = new Set<string>();
       for (const qid of sheet.questionIds) {
         const q = questionById.get(qid);

@@ -1084,7 +1084,7 @@ export function buildContent(): {
         id: `sheet-gifted-${sheetIndex + 1}`,
         kind: 'review',
         track: 'gifted',
-        title: `דף חזרה ${sheetIndex + 1} — תרגול משולב`,
+        title: `דף חזרה ${sheetIndex + 1}`,
         description: 'דף חזרה משולב עם שאלות מכל פרקי המבחן: מילולי, כמותי, צורני והגיון.',
         level: levelForAverage(avg),
         estimatedMinutes: 20,
@@ -1098,8 +1098,8 @@ export function buildContent(): {
       });
     }
 
-    // 3 exams × 100 questions across all 21 chapters (levels 2–3 only).
-    for (let exam = 1; exam <= 3; exam += 1) {
+    // §66.2: 10 exams × 100 questions across all 21 chapters (levels 2–3 only).
+    for (let exam = 1; exam <= 10; exam += 1) {
       const questions62: Question[] = [];
       let slot = 0;
       while (questions62.length < 100) {

@@ -5,6 +5,7 @@ import { passages, questions, quizzes } from '../src/data/content';
 import { narrationManifest } from '../src/data/narrationManifest';
 import { videoWorkedQuestions, videos, VIDEO_SERIES } from '../src/data/videos';
 import { GAME_IDS, GAME_META, GAME_WORLDS, LEVEL_ORDER, MECHANIC_ELEMENTS } from '../src/games/meta';
+void LEVEL_ORDER;
 import type { GameId } from '../src/games/meta';
 import {
   buildGameQuestions,
@@ -2305,8 +2306,58 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     if (domains65.size < 3) {
       errors.push(`§65: gifted sheet ${quiz.id} is not mixed (domains: ${[...domains65].join(', ')})`);
     }
-    if (!quiz.title.includes('תרגול משולב')) {
-      errors.push(`§65: gifted sheet ${quiz.id} title must say "תרגול משולב"`);
+    // §66.1: titles are clean ("דף חזרה N"); mixed badge is on the card.
+  }
+}
+
+// --- §66 clean titles, ≥10 exams per track, interleaved distinct track games ---
+{
+  for (const quiz of quizzes) {
+    if (quiz.kind === 'review' && quiz.title.includes('תרגול משולב')) {
+      errors.push(`§66: review title must be clean ("דף חזרה N"): ${quiz.title}`);
+    }
+    if (quiz.kind === 'review' && quiz.contentTrack === 'gifted' && quiz.questionIds.length !== 20) {
+      errors.push(`§66: gifted sheet ${quiz.id} must have exactly 20 questions`);
+    }
+  }
+  const karniExams66 = quizzes.filter((q) => q.contentTrack === 'karni' && q.kind === 'exam');
+  const giftedExams66 = quizzes.filter((q) => q.contentTrack === 'gifted' && q.kind === 'exam');
+  if (karniExams66.length < 10) {
+    errors.push(`§66: Karni track needs at least 10 exams (has ${karniExams66.length})`);
+  }
+  if (giftedExams66.length < 10) {
+    errors.push(`§66: Gifted track needs at least 10 exams (has ${giftedExams66.length})`);
+  }
+  // §66.2 "no duplicate stems across exams" is enforced within the
+  // Gifted set here; Karni passage questions legitimately repeat
+  // stems across exams by design (same passage, different options).
+  const seenStems66 = new Map<string, string>();
+  for (const quiz of giftedExams66) {
+    if (quiz.questionIds.length !== 100) {
+      errors.push(`§66: exam ${quiz.id} must have exactly 100 items`);
+    }
+    for (const qid of quiz.questionIds) {
+      const q = questionById.get(qid);
+      if (!q) continue;
+      const outcome = auditQuestion(q, q.passageId ? passageByIdForAudit.get(q.passageId) : undefined);
+      if (outcome.verdict !== 'VALID' || outcome.validIndices[0] !== q.correctIndex) {
+        errors.push(`§66: exam item ${q.id} in ${quiz.id} is not solver-valid`);
+      }
+      const prev66 = seenStems66.get(q.stem);
+      if (prev66 && prev66 !== qid) {
+        errors.push(`§66: duplicate stem across exams (${prev66} / ${qid})`);
+        break;
+      }
+      seenStems66.set(q.stem, qid);
+    }
+  }
+  // §66.4: no two consecutive levels share a game.
+  for (let i = 1; i < LEVEL_ORDER.length; i += 1) {
+    if (LEVEL_ORDER[i]!.gameId === LEVEL_ORDER[i - 1]!.gameId) {
+      errors.push(
+        `§66: consecutive levels ${i} and ${i + 1} share game ${LEVEL_ORDER[i]!.gameId}`,
+      );
+      break;
     }
   }
 }

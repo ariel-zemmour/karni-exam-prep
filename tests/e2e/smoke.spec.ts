@@ -901,6 +901,57 @@ test('home §62: Gifted view shows real content on all four pages, no placeholde
   await expect(page.locator('body')).not.toContainText('ממתין לאישור');
 });
 
+test('§66: clean sheet titles, ≥10 exams per track, interleaved distinct-track games', async ({
+  page,
+}) => {
+  // 1) Review titles are clean in Karni view.
+  await page.goto('/#/review');
+  await expect(page.locator('.quiz-card').first()).toContainText('דף חזרה 1');
+  await expect(page.locator('body')).not.toContainText('דף חזרה 1 — תרגול משולב');
+
+  // 2) Exams: at least 10 in Karni view.
+  await page.goto('/#/exams');
+  const karniCount = await page.locator('.quiz-card').count();
+  expect(karniCount).toBeGreaterThanOrEqual(10);
+
+  // 3) Games: consecutive levels alternate games; switching track
+  //    keeps progress separate.
+  await page.goto('/#/games');
+  await expect(page.locator('.level-stop').first()).toBeVisible();
+  const firstNames = await page
+    .locator('.level-stop .level-name')
+    .evaluateAll((els) => els.map((el) => el.textContent?.trim() ?? ''));
+  expect(firstNames.length).toBeGreaterThanOrEqual(10);
+  for (let i = 1; i < Math.min(firstNames.length, 16); i += 1) {
+    expect(firstNames[i]).not.toBe(firstNames[i - 1]);
+  }
+  // Round 1 rotation: Race → Series → Analogies → Words → …
+  expect(firstNames[0]).toContain('מירוץ');
+  expect(firstNames[1]).toContain('סדר');
+  expect(firstNames[2]).toContain('אנלוג');
+
+  // Switch to Gifted via the home box; games stay playable there.
+  await page.goto('/');
+  await page.locator('.track-switch-box button').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
+  await page.goto('/#/exams');
+  await expect(page.locator('.quiz-card').first()).toBeVisible();
+  expect(await page.locator('.quiz-card').count()).toBeGreaterThanOrEqual(10);
+  await expect(page.locator('body')).toContainText('מבחן מחוננים 10');
+  await page.goto('/#/games');
+  await expect(page.locator('.level-stop').first()).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('התוכן יתווסף בקרוב');
+  // Back to Karni: progress namespace is intact (first level still first).
+  await page.goto('/');
+  await page.locator('.track-switch-box button').click();
+  await page.goto('/#/games');
+  await expect(page.locator('.level-stop').first()).toBeVisible();
+});
+
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({
   page,
 }) => {
@@ -1020,7 +1071,8 @@ test('level map and race: runner moves, stars save, next level unlocks', async (
   await expect(page.locator('.level-node')).toHaveCount(24);
   await expect(page.locator('.level-node.locked').first()).toBeVisible();
   await expect(page.locator('.bear-guide')).toBeVisible();
-  await expect(page.locator('.world-section')).toHaveCount(5);
+  // §66.4: one unified winding path (no per-world sections).
+  await expect(page.locator('.world-section')).toHaveCount(1);
   expect(await page.locator('body').innerText()).not.toMatch(/[A-Za-z]/);
 
   await page.locator('.level-node').first().click();

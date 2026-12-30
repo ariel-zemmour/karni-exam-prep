@@ -251,15 +251,53 @@ export interface GameLevelRecord {
   plays: number;
 }
 
+function trackKeyPrefix(): string {
+  // §66.3: progress is stored separately per track (karni.v1.games.*).
+  try {
+    return getJSON<string>('settings.track', 'general') === 'lev'
+      ? 'gifted.'
+      : 'karni.';
+  } catch {
+    return 'karni.';
+  }
+}
+
 function allGameLevels(): Record<string, GameLevelRecord> {
   return getJSON<Record<string, GameLevelRecord>>('gameLevels', {});
+}
+
+function allGameLevelsForTrack(
+  prefix: string,
+): Record<string, GameLevelRecord> {
+  const all = allGameLevels();
+  const out: Record<string, GameLevelRecord> = {};
+  for (const [k, v] of Object.entries(all)) {
+    if (k.startsWith(prefix)) out[k.slice(prefix.length)] = v;
+  }
+  return out;
+}
+
+function writeGameLevelsForTrack(
+  prefix: string,
+  records: Record<string, GameLevelRecord>,
+): void {
+  const all = allGameLevels();
+  for (const k of Object.keys(all)) {
+    if (k.startsWith(prefix)) delete all[k];
+  }
+  for (const [k, v] of Object.entries(records)) {
+    all[`${prefix}${k}`] = v;
+  }
+  setJSON('gameLevels', all);
 }
 
 export function getGameLevelRecord(
   gameId: GameId,
   difficulty: Difficulty,
 ): GameLevelRecord {
-  const rec = allGameLevels()[levelKey(gameId, difficulty)];
+  const rec = allGameLevelsForTrack(trackKeyPrefix())[
+    levelKey(gameId, difficulty)
+  ];
   return {
     stars: rec?.stars ?? 0,
     best: rec?.best ?? 0,
@@ -268,7 +306,7 @@ export function getGameLevelRecord(
 }
 
 export function getAllGameLevels(): Record<string, GameLevelRecord> {
-  return allGameLevels();
+  return allGameLevelsForTrack(trackKeyPrefix());
 }
 
 /** Record a finished level attempt; stars/best only ever grow. */
@@ -278,7 +316,8 @@ export function recordGameLevel(
   stars: number,
   score: number,
 ): GameLevelRecord {
-  const all = allGameLevels();
+  const prefix = trackKeyPrefix();
+  const all = allGameLevelsForTrack(prefix);
   const key = levelKey(gameId, difficulty);
   const rec = all[key] ?? { stars: 0, best: 0, plays: 0 };
   const next: GameLevelRecord = {
@@ -287,7 +326,7 @@ export function recordGameLevel(
     plays: (rec.plays ?? 0) + 1,
   };
   all[key] = next;
-  setJSON('gameLevels', all);
+  writeGameLevelsForTrack(prefix, all);
   emit();
   return next;
 }

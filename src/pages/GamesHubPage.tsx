@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
 import Mascot from '../components/Mascot';
 import GameIcon from '../games/GameIcon';
-import { GAME_WORLDS, LEVEL_ORDER, levelIndex } from '../games/meta';
-import type { GameId } from '../games/meta';
+import { LEVEL_ORDER } from '../games/meta';
+import type { GameId as _GameIdUnused } from '../games/meta';
+void (null as unknown as _GameIdUnused);
 import { useStoreVersion } from '../hooks/useStoreVersion';
 import { format, he } from '../i18n/he';
 import {
@@ -50,17 +51,15 @@ export default function GamesHubPage() {
         </div>
       </div>
 
+      {/* §66.4: one unified winding path — rounds of difficulty with
+          mechanics alternating; no two consecutive levels share a game. */}
       <div className="level-map">
-        {GAME_WORLDS.map((world) => (
-          <section key={world.id} className="world-section" aria-label={he.games.worlds[world.id]}>
-            <h2 className="world-title">{he.games.worlds[world.id]}</h2>
-            <div className="level-path">
-              {world.gameIds.flatMap((gameId: GameId) =>
-                ([1, 2, 3] as Difficulty[]).map((difficulty) => {
+        <section className="world-section" aria-label={he.games.title}>
+          <div className="level-path">
+            {LEVEL_ORDER.map(({ gameId, difficulty, number }) => {
                   const unlocked = isGameLevelUnlocked(gameId, difficulty);
                   const record = getGameLevelRecord(gameId, difficulty);
                   const meta = he.games.list[gameId];
-                  const number = LEVEL_ORDER[levelIndex(gameId, difficulty)]?.number ?? 0;
                   const isCurrent =
                     current?.gameId === gameId && current?.difficulty === difficulty;
                   const nodeClass = [
@@ -117,11 +116,9 @@ export default function GamesHubPage() {
                       )}
                     </div>
                   );
-                }),
-              )}
-            </div>
-          </section>
-        ))}
+            })}
+          </div>
+        </section>
       </div>
     </div>
   );

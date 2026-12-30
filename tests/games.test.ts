@@ -202,13 +202,15 @@ describe('level stars and unlocks persist in storage', () => {
     expect(getCurrentLevel()).toEqual({ gameId: 'mathRace', difficulty: 1 });
   });
 
+  // §66.4: the map is interleaved (race → next mechanic at the same
+  // difficulty), so the next unlock after mathRace:1 is series:1.
   it('one star unlocks the next level; zero stars do not', () => {
     recordGameLevel('mathRace', 1, 0, 10);
-    expect(isGameLevelUnlocked('mathRace', 2)).toBe(false);
+    expect(isGameLevelUnlocked('series', 1)).toBe(false);
     recordGameLevel('mathRace', 1, 2, 80);
-    expect(isGameLevelUnlocked('mathRace', 2)).toBe(true);
+    expect(isGameLevelUnlocked('series', 1)).toBe(true);
     expect(getGameLevelRecord('mathRace', 1).stars).toBe(2);
-    expect(getCurrentLevel()).toEqual({ gameId: 'mathRace', difficulty: 2 });
+    expect(getCurrentLevel()).toEqual({ gameId: 'series', difficulty: 1 });
   });
 
   it('stars never decrease', () => {

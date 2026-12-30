@@ -87,15 +87,14 @@ export interface LevelRef {
   number: number;
 }
 
-/** The full level-map order: every game × difficulties 1..3, world by world. */
-export const LEVEL_ORDER: LevelRef[] = GAME_WORLDS.flatMap((world) =>
-  world.gameIds.flatMap((gameId) =>
-    ([1, 2, 3] as Difficulty[]).map((difficulty) => ({
-      gameId,
-      difficulty,
-      number: 0,
-    })),
-  ),
+/**
+ * §66.4 unified winding path: rounds of difficulty 1, then 2, then 3;
+ * within each round every game appears once in rotation, so no two
+ * consecutive levels share a mechanic.
+ */
+export const LEVEL_ORDER: LevelRef[] = ([1, 2, 3] as Difficulty[]).flatMap(
+  (difficulty) =>
+    GAME_IDS.map((gameId) => ({ gameId, difficulty, number: 0 })),
 ).map((level, index) => ({ ...level, number: index + 1 }));
 
 export function levelKey(gameId: GameId, difficulty: Difficulty): string {

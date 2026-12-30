@@ -395,6 +395,31 @@ test('prod §55: home switch box toggles Gifted/Karni and the choice survives re
     .toBe('"general"');
 });
 
+test('prod §66: clean titles, ≥10 exams per track, interleaved games', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/review');
+  await expect(page.locator('.quiz-card').first()).toContainText('דף חזרה 1');
+  await expect(page.locator('body')).not.toContainText('דף חזרה 1 — תרגול משולב');
+  await page.goto('https://karni5.vercel.app/#/exams');
+  expect(await page.locator('.quiz-card').count()).toBeGreaterThanOrEqual(10);
+  await page.goto('https://karni5.vercel.app/#/games');
+  await expect(page.locator('.level-stop').first()).toBeVisible();
+  const names = await page
+    .locator('.level-stop .level-name')
+    .evaluateAll((els) => els.map((el) => el.textContent?.trim() ?? ''));
+  for (let i = 1; i < Math.min(names.length, 16); i += 1) {
+    expect(names[i]).not.toBe(names[i - 1]);
+  }
+  await page.goto('https://karni5.vercel.app/');
+  await page.locator('.track-switch-box button').click();
+  await page.goto('https://karni5.vercel.app/#/exams');
+  expect(await page.locator('.quiz-card').count()).toBeGreaterThanOrEqual(10);
+  await expect(page.locator('body')).toContainText('מבחן מחוננים 10');
+  await page.goto('https://karni5.vercel.app/#/games');
+  await expect(page.locator('.level-stop').first()).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('התוכן יתווסף בקרוב');
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

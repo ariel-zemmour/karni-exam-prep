@@ -75,11 +75,9 @@ describe('§62.3 minimum Gifted content', () => {
   it('3 exams of 100, at least 15 sheets, 6 presenter videos', () => {
     const gifted = quizzes.filter((q) => q.contentTrack === 'gifted');
     const exams = gifted.filter((q) => q.kind === 'exam');
-    expect(exams.map((e) => e.title)).toEqual([
-      'מבחן מחוננים 1',
-      'מבחן מחוננים 2',
-      'מבחן מחוננים 3',
-    ]);
+    // §66.2 raised the Gifted exam count from 3 to 10.
+    expect(exams.length).toBeGreaterThanOrEqual(10);
+    expect(exams.map((e) => e.title)).toContain('מבחן מחוננים 10');
     for (const e of exams) expect(e.questionIds.length).toBe(100);
     expect(gifted.filter((q) => q.kind === 'review').length).toBeGreaterThanOrEqual(15);
     const gv = videos.filter((v) => v.contentTrack === 'gifted');
@@ -136,7 +134,10 @@ describe('§62.1 Gifted view shows real content, no placeholder', () => {
       (q) => q.contentTrack === 'karni' && q.kind === 'exam',
     )!;
     expect(text).not.toContain(karniExam.title);
-    expect(container.querySelectorAll('.quiz-card').length).toBe(3);
+    // §66.2: 10 gifted exams now.
+    expect(container.querySelectorAll('.quiz-card').length).toBe(
+      quizzes.filter((q) => q.contentTrack === 'gifted' && q.kind === 'exam').length,
+    );
   });
 
   it('review page shows gifted sheets and no Karni sheet', () => {
