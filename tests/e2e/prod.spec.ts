@@ -412,7 +412,13 @@ test('prod §66: clean titles, ≥10 exams per track, interleaved games', async 
   }
   await page.goto('https://karni5.vercel.app/');
   await page.locator('.track-switch-box button').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
   await page.goto('https://karni5.vercel.app/#/exams');
+  await expect(page.locator('.quiz-card').first()).toBeVisible();
   expect(await page.locator('.quiz-card').count()).toBeGreaterThanOrEqual(10);
   await expect(page.locator('body')).toContainText('מבחן מחוננים 10');
   await page.goto('https://karni5.vercel.app/#/games');
