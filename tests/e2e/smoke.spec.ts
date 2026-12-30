@@ -1032,7 +1032,7 @@ test('§69: bear bubble is clean and Gifted level 1 tag is "חשיבה כמות�
   );
   await expect(page.locator('body')).not.toContainText('השלב הנוכחי שלכם:');
   await expect(page.locator('.level-stop').first().locator('.level-topic-tag')).toContainText(
-    'חשבון',
+    'חשבון ומשוואות',
   );
   await page.goto('/');
   await page.locator('.track-switch-box button').click();
@@ -1046,11 +1046,43 @@ test('§69: bear bubble is clean and Gifted level 1 tag is "חשיבה כמות�
     'מוכנים לאתגר? לחצו על שלב 1 והתחילו לשחק!',
   );
   await expect(page.locator('body')).not.toContainText('השלב הנוכחי שלכם:');
+  // §70: Gifted level-1 tag is the defined-operation chapter label.
   await expect(page.locator('.level-stop').first().locator('.level-topic-tag')).toContainText(
-    'חשיבה כמותית',
+    'פעולה מוגדרת וקלט-פלט',
   );
   const tags = await page.locator('.level-topic-tag').allInnerTexts();
-  for (const t of tags) expect(t.trim()).not.toBe('חשבון');
+  for (const t of tags) expect(t.trim()).not.toBe('חשבון ומשוואות');
+});
+
+test('§70: games maps are completely separate per track with distinct titles', async ({
+  page,
+}) => {
+  await page.goto('/#/games');
+  await expect(page.locator('body')).toContainText('מירוץ החשבון והמשוואות');
+  await expect(page.locator('body')).toContainText('חשיבה מכנית: מנופים וכלים');
+  await expect(page.locator('body')).not.toContainText('מירוץ הפעולה המוגדרת');
+  const karniFirst = await page.locator('.level-stop .level-name').first().innerText();
+
+  await page.goto('/');
+  await page.locator('.track-switch-box button').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
+  await page.goto('/#/games');
+  await expect(page.locator('body')).toContainText('מירוץ הפעולה המוגדרת');
+  await expect(page.locator('body')).toContainText('סולם ההיגיון והטענות');
+  await expect(page.locator('body')).not.toContainText('מירוץ החשבון והמשוואות');
+  const giftedFirst = await page.locator('.level-stop .level-name').first().innerText();
+  expect(giftedFirst).not.toBe(karniFirst);
+  // Consecutive levels alternate mechanics in the Gifted map too.
+  const names = await page
+    .locator('.level-stop .level-name')
+    .evaluateAll((els) => els.map((el) => el.textContent?.trim() ?? ''));
+  for (let i = 1; i < Math.min(names.length, 16); i += 1) {
+    expect(names[i]).not.toBe(names[i - 1]);
+  }
 });
 
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({

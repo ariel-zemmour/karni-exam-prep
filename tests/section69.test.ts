@@ -81,26 +81,24 @@ describe('§69 bear guide bubble', () => {
   });
 });
 
-describe('§69.3 per-track topic tags', () => {
-  it('Karni view: level 1 shows "חשבון"', () => {
+// §70 supersedes §69.3's tag helpers: tags come from the per-track maps.
+describe('§69.3 per-track topic tags (via §70 maps)', () => {
+  it('Karni view: level 1 shows "חשבון ומשוואות"', () => {
     setSiteTrack('general');
     renderHub();
     const firstTag = container.querySelector('.level-stop .level-topic-tag');
-    expect(firstTag?.textContent).toBe('חשבון');
+    expect(firstTag?.textContent).toBe('חשבון ומשוואות');
   });
 
-  it('Gifted view: level 1 shows "חשיבה כמותית" and no node shows "חשבון"', () => {
+  it('Gifted view: level 1 shows "פעולה מוגדרת וקלט-פלט" and no Karni tag appears', () => {
     setSiteTrack('lev');
     renderHub();
     const firstTag = container.querySelector('.level-stop .level-topic-tag');
-    expect(firstTag?.textContent).toBe('חשיבה כמותית');
-    for (const tag of container.querySelectorAll('.level-topic-tag')) {
-      expect(tag.textContent).not.toBe('חשבון');
-    }
-    // Gifted-specific labels appear.
+    expect(firstTag?.textContent).toBe('פעולה מוגדרת וקלט-פלט');
     const tags = [...container.querySelectorAll('.level-topic-tag')].map((t) => t.textContent);
-    expect(tags).toContain('אנלוגיות');
-    expect(tags).toContain('חשיבה צורנית');
-    expect(tags).toContain('חשיבה מילולית');
+    expect(tags).not.toContain('חשבון ומשוואות');
+    expect(tags).toContain('אנלוגיות וקשרים לוגיים');
+    expect(tags).toContain('מטריצות רב-ממדיות וסדרות חצים');
+    expect(tags).toContain('השלמת משפטים כפולה');
   });
 });

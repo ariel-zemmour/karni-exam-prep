@@ -2446,19 +2446,63 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
       errors.push(`§69: he.ts missing bear greeting: ${required69}`);
     }
   }
-  if (!gamesHub69.includes('giftedTopicTag') || !gamesHub69.includes('karniTopicTag')) {
-    errors.push('§69: level topic tags must branch per active track');
+  // §70 supersedes §69.3's tag helpers: tags now come from the
+  // per-track level maps in src/content/games/levels.ts.
+  if (!gamesHub69.includes('levelsForTrack')) {
+    errors.push('§69/§70: games hub must render the per-track level map');
   }
-  if (!gamesHub69.includes("'חשיבה כמותית'")) {
-    errors.push('§69: gifted mathRace tag must be "חשיבה כמותית"');
+  const levelsTs69 = readFileSync(join(process.cwd(), 'src', 'content', 'games', 'levels.ts'), 'utf8');
+  if (!levelsTs69.includes("'פעולה מוגדרת וקלט-פלט'")) {
+    errors.push('§69/§70: gifted defined-operation tag missing from the gifted map');
   }
-  // The gifted branch must never fall back to the Karni "חשבון" tag.
-  const giftedFn69 = gamesHub69.slice(
-    gamesHub69.indexOf('function giftedTopicTag'),
-    gamesHub69.indexOf('function Stars'),
-  );
-  if (giftedFn69.includes("'חשבון'")) {
-    errors.push('§69: gifted topic tags must not use the Karni "חשבון" label');
+  if (!levelsTs69.includes('karniLevels') || !levelsTs69.includes('giftedLevels')) {
+    errors.push('§70: separate karniLevels/giftedLevels maps must exist');
+  }
+}
+
+// --- §70 separate Karni/Gifted game maps: no shared ids/titles, interleaved ---
+{
+  const { karniLevels, giftedLevels } = await import('../src/content/games/levels');
+  const karniIds70 = new Set(karniLevels.map((l) => l.id));
+  const karniTitles70 = new Set(karniLevels.map((l) => l.title));
+  for (const level of giftedLevels) {
+    if (karniIds70.has(level.id)) {
+      errors.push(`§70: level id shared between tracks: ${level.id}`);
+    }
+    if (karniTitles70.has(level.title)) {
+      errors.push(`§70: level title shared between tracks: ${level.title}`);
+    }
+  }
+  for (const [name70, levels70] of [
+    ['karni', karniLevels],
+    ['gifted', giftedLevels],
+  ] as const) {
+    for (let i = 1; i < levels70.length; i += 1) {
+      if (levels70[i]!.gameId === levels70[i - 1]!.gameId) {
+        errors.push(
+          `§70: ${name70} map has consecutive same-mechanic levels at ${i} and ${i + 1}`,
+        );
+        break;
+      }
+    }
+    for (const level of levels70) {
+      if (/[A-Za-z]/.test(level.title) || /[A-Za-z]/.test(level.topicTag)) {
+        errors.push(`§70: Latin letters in ${name70} level title/tag: ${level.title} / ${level.topicTag}`);
+      }
+    }
+  }
+  // Topic purity: gifted map carries no Karni-only tags, and vice versa.
+  const giftedTags70 = new Set(giftedLevels.map((l) => l.topicTag));
+  for (const forbidden of ['חשבון ומשוואות', 'חשיבה מכנית', 'הבנת הנקרא']) {
+    if (giftedTags70.has(forbidden)) {
+      errors.push(`§70: gifted map contains Karni-only topic "${forbidden}"`);
+    }
+  }
+  const karniTags70 = new Set(karniLevels.map((l) => l.topicTag));
+  for (const forbidden of ['פעולה מוגדרת וקלט-פלט', 'השלמת משפטים כפולה', 'הסקת מסקנות וטענות']) {
+    if (karniTags70.has(forbidden)) {
+      errors.push(`§70: karni map contains Gifted-only topic "${forbidden}"`);
+    }
   }
 }
 

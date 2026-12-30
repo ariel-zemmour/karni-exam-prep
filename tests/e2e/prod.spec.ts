@@ -467,7 +467,7 @@ test('prod §68: sheet-gifted-1 stems have no rule leaks or internal numbering',
   }
 });
 
-test('prod §69: clean bear bubble and Gifted "חשיבה כמותית" level-1 tag', async ({ page }) => {
+test('prod §69/§70: clean bear bubble and Gifted defined-operation level-1 tag', async ({ page }) => {
   test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
   await page.goto('https://karni5.vercel.app/');
   await page.locator('.track-switch-box button').click();
@@ -479,8 +479,26 @@ test('prod §69: clean bear bubble and Gifted "חשיבה כמותית" level-1 
   await page.goto('https://karni5.vercel.app/#/games');
   await expect(page.locator('.bear-guide-bubble')).not.toContainText('השלב הנוכחי שלכם:');
   await expect(page.locator('.level-stop').first().locator('.level-topic-tag')).toContainText(
-    'חשיבה כמותית',
+    'פעולה מוגדרת וקלט-פלט',
   );
+});
+
+test('prod §70: Karni and Gifted game maps are completely distinct', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/games');
+  await expect(page.locator('body')).toContainText('מירוץ החשבון והמשוואות');
+  await expect(page.locator('body')).not.toContainText('מירוץ הפעולה המוגדרת');
+  await page.goto('https://karni5.vercel.app/');
+  await page.locator('.track-switch-box button').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
+  await page.goto('https://karni5.vercel.app/#/games');
+  await expect(page.locator('body')).toContainText('מירוץ הפעולה המוגדרת');
+  await expect(page.locator('body')).toContainText('סולם ההיגיון והטענות');
+  await expect(page.locator('body')).not.toContainText('מירוץ החשבון והמשוואות');
 });
 
 for (const base of BASES) {

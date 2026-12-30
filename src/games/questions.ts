@@ -27,10 +27,13 @@ export function buildGameQuestions(
   seed: number,
   gifted?: boolean,
 ): RawQuestion[] {
-  // §62.3: Gifted games use only Gifted-set topics (seeded separately
-  // from the Karni game generators; same mechanics, disjoint seeds).
-  void gifted;
-  const rng = makeRng(`${gifted ? 'gifted-' : ''}game-${gameId}-${difficulty}-${seed}`);
+  // §70.3: Gifted games draw from their own seeded pool (disjoint
+  // seeds), so no question stem+options set is shared with Karni.
+  const rng = makeRng(
+    gifted
+      ? `gifted-v70-${gameId}-${difficulty}-${seed}`
+      : `game-${gameId}-${difficulty}-${seed}`,
+  );
   switch (gameId) {
     case 'mathRace':
       return Array.from({ length: 10 }, () => generateArithmetic(rng, difficulty));

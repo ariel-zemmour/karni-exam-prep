@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom';
 import Mascot from '../components/Mascot';
 import GameIcon from '../games/GameIcon';
-import { LEVEL_ORDER } from '../games/meta';
-import type { GameId as _GameIdUnused } from '../games/meta';
-void (null as unknown as _GameIdUnused);
+import { levelsForTrack } from '../content/games/levels';
 import { useStoreVersion } from '../hooks/useStoreVersion';
 import { format, he } from '../i18n/he';
 import {
@@ -22,46 +20,6 @@ function buildDifficultyLabels(): Record<Difficulty, string> {
   };
 }
 
-// §69.3: topic tags strictly per active track.
-function karniTopicTag(gameId: string): string {
-  switch (gameId) {
-    case 'series':
-      return 'סדרות';
-    case 'analogies':
-    case 'words':
-      return 'מילים';
-    case 'memory':
-    case 'oddOne':
-    case 'shapes':
-      return 'צורות';
-    case 'ladder':
-      return 'משולב';
-    case 'mathRace':
-    default:
-      return 'חשבון';
-  }
-}
-
-function giftedTopicTag(gameId: string): string {
-  switch (gameId) {
-    case 'mathRace':
-      return 'חשיבה כמותית';
-    case 'series':
-      return 'סדרות';
-    case 'analogies':
-      return 'אנלוגיות';
-    case 'words':
-      return 'חשיבה מילולית';
-    case 'memory':
-    case 'oddOne':
-    case 'shapes':
-      return 'חשיבה צורנית';
-    case 'ladder':
-    default:
-      return 'חשיבה כמותית';
-  }
-}
-
 function Stars({ value }: { value: number }) {
   return (
     <span className="level-stars" aria-label={format(he.games.starsLabel, { n: value })}>
@@ -74,10 +32,9 @@ function Stars({ value }: { value: number }) {
 export default function GamesHubPage() {
   useStoreVersion();
   const current = getCurrentLevel();
-  // §62.3: Gifted games use only Gifted-set items; the hub keeps the
-  // same level map (the Gifted bank now has real items).
+  // §70.2: completely separate maps per track (no shared level array).
   const giftedView = isGiftedView();
-  void giftedView;
+  const levels = levelsForTrack(giftedView ? 'gifted' : 'karni');
 
   return (
     <div>
@@ -91,15 +48,14 @@ export default function GamesHubPage() {
         </div>
       </div>
 
-      {/* §66.4: one unified winding path — rounds of difficulty with
-          mechanics alternating; no two consecutive levels share a game. */}
+      {/* §66.4/§70.3: one winding path per track; mechanics alternate. */}
       <div className="level-map">
         <section className="world-section" aria-label={he.games.title}>
           <div className="level-path">
-            {LEVEL_ORDER.map(({ gameId, difficulty, number }) => {
+            {levels.map(({ id, gameId, difficulty, number, title, topicTag }) => {
                   const unlocked = isGameLevelUnlocked(gameId, difficulty);
                   const record = getGameLevelRecord(gameId, difficulty);
-                  const meta = he.games.list[gameId];
+                  const meta = { name: title };
                   const isCurrent =
                     current?.gameId === gameId && current?.difficulty === difficulty;
                   const nodeClass = [
@@ -118,10 +74,8 @@ export default function GamesHubPage() {
                       <span className="level-difficulty">
                         {he.games.levelWord} {number} · {buildDifficultyLabels()[difficulty]}
                       </span>
-                      {/* §69.3: topic tag follows the active track. */}
-                      <span className="level-topic-tag">
-                        {giftedView ? giftedTopicTag(gameId) : karniTopicTag(gameId)}
-                      </span>
+                      {/* §70.2: topic tag belongs strictly to this track's map. */}
+                      <span className="level-topic-tag">{topicTag}</span>
                       {unlocked ? (
                         <Stars value={record.stars} />
                       ) : (
@@ -132,7 +86,7 @@ export default function GamesHubPage() {
                     </>
                   );
                   return (
-                    <div key={`${gameId}-${difficulty}`} className="level-stop">
+                    <div key={`${id}-${difficulty}`} className="level-stop">
                       {isCurrent ? (
                         <div className="bear-guide">
                           <Mascot className="bear-guide-mascot" mood="explaining" />
