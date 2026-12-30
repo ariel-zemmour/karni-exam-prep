@@ -140,24 +140,47 @@ function emit(): void {
   });
 }
 
-// ---- bear outfit (§72): karni.v1.bearOutfit ----
+// ---- bear outfit (§72/§74): karni.v1.bearOutfit (single global key) ----
 export interface BearOutfit {
   fur: string;
   hat: string;
-  glasses: string;
-  outfit: string;
+  /** §74: glasses/accessory slot (was `glasses` in §72). */
+  accessory: string;
+  /** §74: shirt slot (was the combined `outfit`). */
+  shirt: string;
+  /** §74: pants slot (new). */
+  pants: string;
+  /** Legacy *_only_* fields kept for back-compat reads/migration. */
+  glasses?: string;
+  outfit?: string;
 }
 
 export const DEFAULT_BEAR_OUTFIT: BearOutfit = {
   fur: 'brown',
   hat: 'none',
-  glasses: 'none',
-  outfit: 'none',
+  accessory: 'none',
+  shirt: 'classic',
+  pants: 'classic',
+};
+
+const OLD_OUTFIT_TO_SHIRT: Record<string, string> = {
+  none: 'classic',
+  lab: 'lab',
+  space: 'space',
+  race: 'royal-kit',
+  explorer: 'explorer',
 };
 
 export function getBearOutfit(): BearOutfit {
   const saved = getJSON<Partial<BearOutfit>>('bearOutfit', {});
-  return { ...DEFAULT_BEAR_OUTFIT, ...saved };
+  const merged: BearOutfit = { ...DEFAULT_BEAR_OUTFIT, ...saved };
+  // §74.5 migration: old `glasses` → `accessory`, old `outfit` → `shirt`.
+  if (!saved.accessory && saved.glasses) merged.accessory = saved.glasses;
+  if (!saved.shirt && saved.outfit) {
+    merged.shirt = OLD_OUTFIT_TO_SHIRT[saved.outfit] ?? 'classic';
+  }
+  if (!saved.pants && saved.outfit === 'race') merged.pants = 'royal-kit';
+  return merged;
 }
 
 export function setBearOutfit(outfit: BearOutfit): void {

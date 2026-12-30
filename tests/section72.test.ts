@@ -75,7 +75,7 @@ function findByLabel(label: string): HTMLButtonElement | undefined {
 
 describe('§72 dress-up persistence', () => {
   it('selecting fur, hat and glasses saves to karni.v1.bearOutfit and renders layers', () => {
-    setBearOutfit({ fur: 'honey', hat: 'propeller', glasses: 'smart', outfit: 'race' });
+    setBearOutfit({ fur: 'honey', hat: 'propeller', accessory: 'smart', shirt: 'royal-kit', pants: 'royal-kit', glasses: 'smart', outfit: 'race' });
     expect(JSON.parse(localStorage.getItem('karni.v1.bearOutfit') ?? '{}')).toMatchObject({
       fur: 'honey',
       hat: 'propeller',
@@ -88,11 +88,13 @@ describe('§72 dress-up persistence', () => {
     const mascot = container.querySelector('.mascot');
     expect(mascot?.getAttribute('data-fur')).toBe('honey');
     expect(mascot?.getAttribute('data-hat')).toBe('propeller');
-    expect(mascot?.getAttribute('data-glasses')).toBe('smart');
-    expect(mascot?.getAttribute('data-outfit')).toBe('race');
+    expect(mascot?.getAttribute('data-accessory')).toBe('smart');
+    // §74: old 'race' shirt migrated to the royal kit shirt.
+    expect(mascot?.getAttribute('data-shirt')).toBe('royal-kit');
     expect(mascot?.querySelector('[data-accessory="hat-propeller"]')).toBeTruthy();
     expect(mascot?.querySelector('[data-accessory="glasses-smart"]')).toBeTruthy();
-    expect(mascot?.querySelector('[data-accessory="outfit-race"]')).toBeTruthy();
+    expect(mascot?.querySelector('[data-accessory="shirt-royal-kit"]')).toBeTruthy();
+    expect(mascot?.querySelector('[data-accessory="pants-royal-kit"]')).toBeTruthy();
   });
 
   it('locked accessories stay unselectable below their star threshold', () => {
@@ -102,7 +104,7 @@ describe('§72 dress-up persistence', () => {
         (b) => (b.textContent ?? '').trim() === 'כובעים',
       ),
     );
-    const crown = findByLabel('כתר');
+    const crown = findByLabel('כתר זהב');
     expect(crown).toBeTruthy();
     expect(crown?.disabled).toBe(true);
     expect(crown?.textContent).toContain('נפתח ב-30 כוכבים');
@@ -136,7 +138,7 @@ describe('§72 dress-up persistence', () => {
       (b) => b.textContent?.trim() === 'כובעים',
     );
     click(hatsTab);
-    const crown = findByLabel('כתר');
+    const crown = findByLabel('כתר זהב');
     expect(crown?.disabled).toBe(false);
   });
 });

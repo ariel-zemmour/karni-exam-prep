@@ -521,7 +521,7 @@ test('prod §72: dress-up room saves outfit and the map bear updates', async ({ 
   await expect(page.locator('h1')).toContainText('הדמות שלי');
   await page.getByRole('button', { name: 'דבש זהוב' }).click();
   await page.getByRole('tab', { name: 'משקפיים ואביזרים' }).click();
-  await page.getByRole('button', { name: 'משקפי חכמים' }).click();
+  await page.getByRole('button', { name: 'משקפיים עגולים' }).click();
   await page.getByRole('button', { name: /שמירה/ }).click();
   await expect
     .poll(() =>
@@ -530,7 +530,7 @@ test('prod §72: dress-up room saves outfit and the map bear updates', async ({ 
     .toContain('"fur":"honey"');
   await page.goto('https://karni5.vercel.app/#/games');
   await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-fur', 'honey');
-  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-glasses', 'smart');
+  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-accessory', 'smart');
 });
 
 test('prod §73: character button by profile, same bear across tracks', async ({ page }) => {
@@ -559,6 +559,24 @@ test('prod §73: character button by profile, same bear across tracks', async ({
   await expect(page.locator('.character-edit-btn .mascot')).toHaveAttribute('data-fur', 'sky');
   await page.goto('https://karni5.vercel.app/#/games');
   await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-fur', 'sky');
+});
+
+test('prod §74: royal kit equips from thumbnails and shows on the bear', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/dressup');
+  await page.getByRole('tab', { name: 'חולצות' }).click();
+  await expect(page.locator('.dressup-thumb').first()).toBeVisible();
+  await page.getByRole('button', { name: 'חולצת כדורגל מלכותית' }).click();
+  await page.getByRole('tab', { name: 'מכנסיים' }).click();
+  await page.getByRole('button', { name: 'מכנסי כדורגל מלכותיים' }).click();
+  await page.getByRole('button', { name: /שמירה/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
+    )
+    .toContain('"shirt":"royal-kit"');
+  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-pants', 'royal-kit');
+  await expect(page.locator('body')).not.toContainText('ממתין לאישור');
 });
 
 for (const base of BASES) {

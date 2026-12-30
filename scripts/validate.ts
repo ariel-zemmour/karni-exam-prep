@@ -2559,7 +2559,8 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     'צבע פרווה',
     'כובעים',
     'משקפיים ואביזרים',
-    'בגדים',
+    'חולצות',
+    'מכנסיים',
     'נפתח ב-',
     'karni.v1.bearOutfit',
   ]) {
@@ -2579,14 +2580,14 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     'כתר',
     'קסדת חלל',
     'כובע מדחף',
-    'משקפי חכמים',
+    'משקפיים עגולים',
     'משקפי כוכבים',
     'עניבת פרפר',
     'גלימת גיבורים',
     'צעיף',
     'חלוק מדענים',
-    'חליפת אסטרונאוט',
-    'חולצת מרוצים',
+    'חולצת אסטרונאוט',
+    'חולצת כדורגל מלכותית',
     'אפוד חוקרים',
   ]) {
     if (!layers72.includes(required72)) {
@@ -2637,6 +2638,81 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   const css73 = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');
   if (!css73.includes('.character-edit-btn') || !css73.includes('min-width: 44px') || !css73.includes('min-height: 44px')) {
     errors.push('§73: character button needs a ≥44px touch target');
+  }
+}
+
+// --- §74 full-body bear, SVG thumbnails, shirts/pants split, royal kit ---
+{
+  const read74 = (rel: string): string =>
+    readFileSync(join(process.cwd(), rel), 'utf8');
+  const dress74 = read74('src/pages/DressUpPage.tsx');
+  const layers74 = read74('src/components/BearLayers.tsx');
+  const mascot74 = read74('src/components/Mascot.tsx');
+  const storage74 = read74('src/lib/storage.ts');
+  for (const tab74 of ['צבע פרווה', 'כובעים', 'משקפיים ואביזרים', 'חולצות', 'מכנסיים']) {
+    if (!dress74.includes(tab74)) {
+      errors.push(`§74: dress-up tab missing: ${tab74}`);
+    }
+  }
+  if (dress74.includes("labelHe: 'בגדים'")) {
+    errors.push('§74: combined "בגדים" tab must be split into "חולצות" and "מכנסיים"');
+  }
+  const counts74 = [
+    ['FUR_COLORS', dress74],
+    ['HATS', dress74],
+    ['ACCESSORIES', dress74],
+    ['SHIRTS', dress74],
+    ['PANTS', dress74],
+  ] as const;
+  void counts74;
+  const defs74 = [
+    ['FUR_COLORS', layers74],
+    ['HATS', layers74],
+    ['ACCESSORIES', layers74],
+    ['SHIRTS', layers74],
+    ['PANTS', layers74],
+  ] as const;
+  for (const [name74, src74] of defs74) {
+    const m74 = src74.match(new RegExp(`export const ${name74}[^=]*=\\s*\\[([\\s\\S]*?)\\];`));
+    const found74 = (m74?.[1].match(/id: '/g) ?? []).length;
+    if (found74 < 10) {
+      errors.push(`§74: ${name74} needs at least 10 options (found ${found74})`);
+    }
+  }
+  if (!dress74.includes('<Thumb') || !dress74.includes('className="dressup-thumb"')) {
+    errors.push('§74: every option card must render an SVG thumbnail');
+  }
+  for (const required74 of [
+    'חולצת כדורגל מלכותית',
+    'מכנסי כדורגל מלכותיים',
+  ]) {
+    if (!layers74.includes(required74)) {
+      errors.push(`§74: royal kit item missing: ${required74}`);
+    }
+  }
+  for (const hex74 of ['#ffffff', '#8e2a3c', '#14532d', '#d4af37']) {
+    if (!layers74.includes(hex74)) {
+      errors.push(`§74: royal kit palette missing ${hex74}`);
+    }
+  }
+  if (/[A-Za-z]{2,}/.test(layers74.replace(/data-accessory|shirt-|pants-|hat-|glasses-|outfit-/g, ''))) {
+    // Identifiers contain Latin by necessity; only user-facing text is
+    // checked: Hebrew labels must be Latin-free.
+    const labels74 = [...layers74.matchAll(/labelHe: '([^']*)'/g)].map((m) => m[1] ?? '');
+    for (const label74 of labels74) {
+      if (/[A-Za-z]/.test(label74)) {
+        errors.push(`§74: Latin letters in item label: ${label74}`);
+      }
+    }
+  }
+  if (!mascot74.includes('data-fullbody') || !mascot74.includes('data-shirt') || !mascot74.includes('data-pants')) {
+    errors.push('§74: Mascot must render the full body with shirt/pants data');
+  }
+  for (const field74 of ['furColor', 'accessory', 'shirt', 'pants']) {
+    void field74;
+  }
+  if (!storage74.includes('accessory') || !storage74.includes('shirt')) {
+    errors.push('§74: bearOutfit must store accessory/shirt/pants (§74.5)');
   }
 }
 

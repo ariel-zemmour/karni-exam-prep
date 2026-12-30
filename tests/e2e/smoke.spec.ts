@@ -1135,7 +1135,7 @@ test('§72: dress-up room changes fur + glasses, saves, and the map bear updates
   await expect(page.locator('h1')).toContainText('הדמות שלי');
   await page.getByRole('button', { name: 'דבש זהוב' }).click();
   await page.getByRole('tab', { name: 'משקפיים ואביזרים' }).click();
-  await page.getByRole('button', { name: 'משקפי חכמים' }).click();
+  await page.getByRole('button', { name: 'משקפיים עגולים' }).click();
   await page.getByRole('button', { name: /שמירה/ }).click();
   await expect
     .poll(() =>
@@ -1144,7 +1144,7 @@ test('§72: dress-up room changes fur + glasses, saves, and the map bear updates
     .toContain('"fur":"honey"');
   await page.goto('/#/games');
   await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-fur', 'honey');
-  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-glasses', 'smart');
+  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-accessory', 'smart');
   // Enter a game: the customized bear is the racer.
   await page.locator('.level-stop').first().locator('a.level-node').click();
   await page.getByRole('button', { name: /התחל/ }).first().click();
@@ -1220,6 +1220,35 @@ test('§73: character button by profile circle keeps the same bear across tracks
     btn360!.y < prof360!.y + prof360!.height &&
     prof360!.y < btn360!.y + btn360!.height;
   expect(overlaps360).toBe(false);
+});
+
+test('§74: dress-up has SVG thumbnails in all 5 tabs and the royal kit equips on the full-body bear', async ({
+  page,
+}) => {
+  await page.goto('/#/dressup');
+  await expect(page.locator('h1')).toContainText('הדמות שלי');
+  for (const tab of ['צבע פרווה', 'כובעים', 'משקפיים ואביזרים', 'חולצות', 'מכנסיים'] as const) {
+    await page.getByRole('tab', { name: tab }).click();
+    const thumbs = page.locator('.dressup-thumb');
+    expect(await thumbs.count()).toBeGreaterThanOrEqual(10);
+    await expect(thumbs.first()).toBeVisible();
+  }
+  await page.getByRole('tab', { name: 'חולצות' }).click();
+  await page.getByRole('button', { name: 'חולצת כדורגל מלכותית' }).click();
+  await page.getByRole('tab', { name: 'מכנסיים' }).click();
+  await page.getByRole('button', { name: 'מכנסי כדורגל מלכותיים' }).click();
+  await page.getByRole('button', { name: /שמירה/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
+    )
+    .toContain('"shirt":"royal-kit"');
+  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-fullbody', 'true');
+  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-shirt', 'royal-kit');
+  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-pants', 'royal-kit');
+  await page.goto('/#/games');
+  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-shirt', 'royal-kit');
+  await expect(page.locator('body')).not.toContainText('ממתין לאישור');
 });
 
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({

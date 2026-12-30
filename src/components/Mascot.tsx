@@ -41,16 +41,14 @@ export default function Mascot({
   void name;
   const active = outfit ?? getBearOutfit();
   const fur = furOf(active);
-  // §72.3: recolor the base bear art to the chosen fur, then layer
-  // outfit → glasses/scarf → hat above it (all original inline SVG).
-  const recolored = svg
+  const inner = svg
     .replaceAll('#8b5e3c', fur.dark)
     .replaceAll('#a06a42', fur.main)
     .replaceAll('#f3d9b8', fur.light)
     .replaceAll('#d9a066', fur.dark);
-  const inner = recolored.replace(
+  const body = inner.replace(
     '</svg>',
-    '<g class="bear-accessories"></g></svg>',
+    '<g class="bear-body-extra"><ellipse cx="78" cy="252" rx="17" ry="11" fill="#8b5e3c"/><ellipse cx="122" cy="252" rx="17" ry="11" fill="#8b5e3c"/><ellipse cx="78" cy="256" rx="10" ry="6" fill="#f3d9b8"/><ellipse cx="122" cy="256" rx="10" ry="6" fill="#f3d9b8"/></g></svg>',
   );
   return (
     <span
@@ -59,12 +57,14 @@ export default function Mascot({
       aria-label={he.common.mascotAlt}
       data-name={name}
       data-pose={mood}
+      data-fullbody="true"
       data-fur={active.fur}
       data-hat={active.hat}
-      data-glasses={active.glasses}
-      data-outfit={active.outfit}
+      data-accessory={active.accessory}
+      data-shirt={active.shirt}
+      data-pants={active.pants}
     >
-      <span dangerouslySetInnerHTML={{ __html: inner }} />
+      <span dangerouslySetInnerHTML={{ __html: body }} />
       <svg
         className="bear-overlay"
         viewBox="0 0 200 200"
