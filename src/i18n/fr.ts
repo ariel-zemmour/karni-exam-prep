@@ -1,4 +1,4 @@
-﻿/**
+/**
  * French interface strings (Â§22). Exam content stays in Hebrew in every
  * language; only the interface is translated here.
  * reviewed: false â€” a native speaker has not reviewed this translation yet.
@@ -330,7 +330,6 @@ export default {
     levelWord: 'Niveau',
     locked: 'VerrouillÃ©',
     lockedHint: 'Gagnez au moins une Ã©toile dans le niveau prÃ©cÃ©dent pour dÃ©bloquer',
-    currentLevel: 'Votre niveau actuel',
     worlds: {
       math: 'ArithmÃ©tique',
       series: 'Suites',

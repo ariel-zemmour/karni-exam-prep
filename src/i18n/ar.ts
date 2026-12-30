@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Arabic interface strings (Â§22). Exam content stays in Hebrew in every
  * language; only the interface is translated here.
  * reviewed: false â€” a native speaker has not reviewed this translation yet.
@@ -330,7 +330,6 @@ export default {
     levelWord: 'Ø§Ù„Ù…Ø³ØªÙˆÙ‰',
     locked: 'Ù…Ù‚ÙÙ„',
     lockedHint: 'Ø§ÙƒØ³Ø¨ÙˆØ§ Ù†Ø¬Ù…Ø© ÙˆØ§Ø­Ø¯Ø© Ø¹Ù„Ù‰ Ø§Ù„Ø£Ù‚Ù„ ÙÙŠ Ø§Ù„Ù…Ø³ØªÙˆÙ‰ Ø§Ù„Ø³Ø§Ø¨Ù‚ Ù„Ù„ÙØªØ­',
-    currentLevel: 'Ù…Ø³ØªÙˆØ§ÙƒÙ… Ø§Ù„Ø­Ø§Ù„ÙŠ',
     worlds: {
       math: 'Ø§Ù„Ø­Ø³Ø§Ø¨',
       series: 'Ø§Ù„Ø³Ù„Ø§Ø³Ù„',

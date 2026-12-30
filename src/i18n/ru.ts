@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Russian interface strings (Â§22). Exam content stays in Hebrew in every
  * language; only the interface is translated here.
  * reviewed: false â€” a native speaker has not reviewed this translation yet.
@@ -330,7 +330,6 @@ export default {
     levelWord: 'Ð£Ñ€Ð¾Ð²ÐµÐ½ÑŒ',
     locked: 'Ð—Ð°ÐºÑ€Ñ‹Ñ‚Ð¾',
     lockedHint: 'Ð—Ð°Ñ€Ð°Ð±Ð¾Ñ‚Ð°Ð¹Ñ‚Ðµ Ñ…Ð¾Ñ‚Ñ Ð±Ñ‹ Ð¾Ð´Ð½Ñƒ Ð·Ð²ÐµÐ·Ð´Ñƒ Ð½Ð° Ð¿Ñ€ÐµÐ´Ñ‹Ð´ÑƒÑ‰ÐµÐ¼ ÑƒÑ€Ð¾Ð²Ð½Ðµ, Ñ‡Ñ‚Ð¾Ð±Ñ‹ Ð¾Ñ‚ÐºÑ€Ñ‹Ñ‚ÑŒ',
-    currentLevel: 'Ð’Ð°Ñˆ Ñ‚ÐµÐºÑƒÑ‰Ð¸Ð¹ ÑƒÑ€Ð¾Ð²ÐµÐ½ÑŒ',
     worlds: {
       math: 'ÐÑ€Ð¸Ñ„Ð¼ÐµÑ‚Ð¸ÐºÐ°',
       series: 'ÐŸÐ¾ÑÐ»ÐµÐ´Ð¾Ð²Ð°Ñ‚ÐµÐ»ÑŒÐ½Ð¾ÑÑ‚Ð¸',

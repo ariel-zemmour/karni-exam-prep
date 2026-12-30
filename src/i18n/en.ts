@@ -1,4 +1,4 @@
-﻿/**
+/**
  * English interface strings (Â§22). Exam content stays in Hebrew in every
  * language; only the interface is translated here.
  * reviewed: false â€” a native speaker has not reviewed this translation yet.
@@ -330,7 +330,6 @@ export default {
     levelWord: 'Level',
     locked: 'Locked',
     lockedHint: 'Earn at least one star in the previous level to unlock',
-    currentLevel: 'Your current level',
     worlds: {
       math: 'Arithmetic',
       series: 'Series',

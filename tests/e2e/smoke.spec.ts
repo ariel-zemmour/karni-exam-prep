@@ -1025,6 +1025,34 @@ test('§68: sheet-gifted-1 Q19/Q20 stems are clean (no rule leak, no numbering, 
   }
 });
 
+test('§69: bear bubble is clean and Gifted level 1 tag is "חשיבה כמותית"', async ({ page }) => {
+  await page.goto('/#/games');
+  await expect(page.locator('.bear-guide-bubble')).toContainText(
+    'מוכנים לאתגר? לחצו על שלב 1 והתחילו לשחק!',
+  );
+  await expect(page.locator('body')).not.toContainText('השלב הנוכחי שלכם:');
+  await expect(page.locator('.level-stop').first().locator('.level-topic-tag')).toContainText(
+    'חשבון',
+  );
+  await page.goto('/');
+  await page.locator('.track-switch-box button').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
+  await page.goto('/#/games');
+  await expect(page.locator('.bear-guide-bubble')).toContainText(
+    'מוכנים לאתגר? לחצו על שלב 1 והתחילו לשחק!',
+  );
+  await expect(page.locator('body')).not.toContainText('השלב הנוכחי שלכם:');
+  await expect(page.locator('.level-stop').first().locator('.level-topic-tag')).toContainText(
+    'חשיבה כמותית',
+  );
+  const tags = await page.locator('.level-topic-tag').allInnerTexts();
+  for (const t of tags) expect(t.trim()).not.toBe('חשבון');
+});
+
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({
   page,
 }) => {

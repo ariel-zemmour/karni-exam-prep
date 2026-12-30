@@ -879,6 +879,13 @@ select {
   opacity: 0.75;
 }
 
+/* §69.3: per-track topic tag on each level node. */
+.level-topic-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
 /* §56.3/§56.5: empty Gifted set state (Hebrew message only). */
 .empty-state {
   text-align: center;

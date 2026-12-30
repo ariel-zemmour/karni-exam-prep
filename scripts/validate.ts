@@ -2431,6 +2431,37 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §69 bear bubble + per-track topic tags on the games map ---
+{
+  const gamesHub69 = readFileSync(join(process.cwd(), 'src', 'pages', 'GamesHubPage.tsx'), 'utf8');
+  const he69 = readFileSync(join(process.cwd(), 'src', 'i18n', 'he.ts'), 'utf8');
+  if (gamesHub69.includes('השלב הנוכחי שלכם:') || he69.includes("currentLevel: 'השלב הנוכחי שלכם'")) {
+    errors.push('§69: the awkward "השלב הנוכחי שלכם:" bubble must not appear');
+  }
+  for (const required69 of [
+    "bearWelcome: 'מוכנים לאתגר? לחצו על שלב 1 והתחילו לשחק!'",
+    "bearNext: 'כל הכבוד! השלב הבא מחכה לכם — לחצו על שלב {n}!'",
+  ]) {
+    if (!he69.includes(required69)) {
+      errors.push(`§69: he.ts missing bear greeting: ${required69}`);
+    }
+  }
+  if (!gamesHub69.includes('giftedTopicTag') || !gamesHub69.includes('karniTopicTag')) {
+    errors.push('§69: level topic tags must branch per active track');
+  }
+  if (!gamesHub69.includes("'חשיבה כמותית'")) {
+    errors.push('§69: gifted mathRace tag must be "חשיבה כמותית"');
+  }
+  // The gifted branch must never fall back to the Karni "חשבון" tag.
+  const giftedFn69 = gamesHub69.slice(
+    gamesHub69.indexOf('function giftedTopicTag'),
+    gamesHub69.indexOf('function Stars'),
+  );
+  if (giftedFn69.includes("'חשבון'")) {
+    errors.push('§69: gifted topic tags must not use the Karni "חשבון" label');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));

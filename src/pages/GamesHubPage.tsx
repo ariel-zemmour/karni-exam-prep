@@ -22,6 +22,46 @@ function buildDifficultyLabels(): Record<Difficulty, string> {
   };
 }
 
+// §69.3: topic tags strictly per active track.
+function karniTopicTag(gameId: string): string {
+  switch (gameId) {
+    case 'series':
+      return 'סדרות';
+    case 'analogies':
+    case 'words':
+      return 'מילים';
+    case 'memory':
+    case 'oddOne':
+    case 'shapes':
+      return 'צורות';
+    case 'ladder':
+      return 'משולב';
+    case 'mathRace':
+    default:
+      return 'חשבון';
+  }
+}
+
+function giftedTopicTag(gameId: string): string {
+  switch (gameId) {
+    case 'mathRace':
+      return 'חשיבה כמותית';
+    case 'series':
+      return 'סדרות';
+    case 'analogies':
+      return 'אנלוגיות';
+    case 'words':
+      return 'חשיבה מילולית';
+    case 'memory':
+    case 'oddOne':
+    case 'shapes':
+      return 'חשיבה צורנית';
+    case 'ladder':
+    default:
+      return 'חשיבה כמותית';
+  }
+}
+
 function Stars({ value }: { value: number }) {
   return (
     <span className="level-stars" aria-label={format(he.games.starsLabel, { n: value })}>
@@ -78,6 +118,10 @@ export default function GamesHubPage() {
                       <span className="level-difficulty">
                         {he.games.levelWord} {number} · {buildDifficultyLabels()[difficulty]}
                       </span>
+                      {/* §69.3: topic tag follows the active track. */}
+                      <span className="level-topic-tag">
+                        {giftedView ? giftedTopicTag(gameId) : karniTopicTag(gameId)}
+                      </span>
                       {unlocked ? (
                         <Stars value={record.stars} />
                       ) : (
@@ -93,7 +137,9 @@ export default function GamesHubPage() {
                         <div className="bear-guide">
                           <Mascot className="bear-guide-mascot" mood="explaining" />
                           <div className="speech-bubble bear-guide-bubble">
-                            {he.games.currentLevel}: {he.games.guideLines[gameId]}
+                            {number === 1
+                              ? he.games.bearWelcome
+                              : format(he.games.bearNext, { n: number })}
                           </div>
                         </div>
                       ) : null}

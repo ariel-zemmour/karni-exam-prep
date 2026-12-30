@@ -467,6 +467,22 @@ test('prod §68: sheet-gifted-1 stems have no rule leaks or internal numbering',
   }
 });
 
+test('prod §69: clean bear bubble and Gifted "חשיבה כמותית" level-1 tag', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/');
+  await page.locator('.track-switch-box button').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.settings.track')),
+    )
+    .toBe('"lev"');
+  await page.goto('https://karni5.vercel.app/#/games');
+  await expect(page.locator('.bear-guide-bubble')).not.toContainText('השלב הנוכחי שלכם:');
+  await expect(page.locator('.level-stop').first().locator('.level-topic-tag')).toContainText(
+    'חשיבה כמותית',
+  );
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
