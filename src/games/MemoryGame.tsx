@@ -152,6 +152,7 @@ export default function MemoryGame({ difficulty, seed, paused, onEnd }: MemoryGa
 
       <div
         className="memory-board"
+        data-game-stage="memory"
         style={{ gridTemplateColumns: `repeat(${columns}, minmax(72px, 96px))` }}
       >
         {deck.map((card, index) => {

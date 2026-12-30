@@ -501,6 +501,20 @@ test('prod §70: Karni and Gifted game maps are completely distinct', async ({ p
   await expect(page.locator('body')).not.toContainText('מירוץ החשבון והמשוואות');
 });
 
+test('prod §71: adventure map + race stage render on karni5', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/games');
+  await expect(page.locator('.adventure-map-svg')).toBeVisible();
+  await expect(page.locator('.bear-guide-bubble')).toBeVisible();
+  await expect(page.locator('body')).toContainText('בחירה חופשית');
+  await page.locator('.level-stop').first().locator('a.level-node').click();
+  await page.getByRole('button', { name: /התחל/ }).first().click();
+  await expect(page.locator('[data-game-stage="race"]')).toBeVisible();
+  await expect(page.locator('.race-track')).toBeVisible();
+  await expect(page.locator('.runner-child')).toBeVisible();
+  await expect(page.locator('.runner-computer')).toBeVisible();
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

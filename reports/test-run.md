@@ -46,7 +46,7 @@ and run under `npm run test:e2e:prod` with `KARNI_PROD_E2E=1`
 
 | Suite | Tests | Passed | Skipped | Reads from |
 | --- | --- | --- | --- | --- |
-| Unit (`npm test`) | 297 | 297 | 0 | shared (+ Karni items; Gifted set contributes items) |
+| Unit (`npm test`) | 301 | 301 | 0 | shared (+ Karni items; Gifted set contributes items) |
 | E2E local (`npm run test:e2e`) | 48 | 34 | 14 (production-only specs skip locally) | shared (Karni flows + Gifted empty-state) |
 | Production smoke (`npm run smoke:prod`) | 2 domains | 2 | 0 | shared (both production addresses) |
 | Production e2e (`npm run test:e2e:prod`) | 14 | 14 | 0 | shared |
@@ -88,6 +88,8 @@ added in §69 (bear bubble text, per-track topic tags).
 Count change 293 → 297: four `tests/section70.test.ts` tests were
 added in §70 (separate maps, disjoint pools, per-track rendering);
 §69 tag expectations were updated in place to the §70 map tags.
+Count change 297 → 301: four `tests/section71.test.ts` tests were
+added in §71 (adventure map, race progress, ladder rungs, stages).
 
 ## Unit suite by file and set (§58.1)
 
@@ -97,7 +99,7 @@ the Gifted set is empty / filters by view (reads zero Gifted items
 by design). Counts from `npx vitest list` at the §57 run (232);
 +4 from §58, +1 from §59, +6 from §60, +4 from §61, +9 from §62,
 +9 from §63, +4 from §64, +4 from §65, +8 from §66, +3 from §67,
-+5 from §68, +4 from §69, +4 from §70 = 297.
++5 from §68, +4 from §69, +4 from §70, +4 from §71 = 301.
 
 | File | Tests | Reads from |
 | --- | --- | --- |
@@ -140,13 +142,14 @@ by design). Counts from `npx vitest list` at the §57 run (232);
 | tests/section68.test.ts | 5 | Both sets (stem cleanliness) |
 | tests/section69.test.ts | 4 | Both sets (bear bubble, topic tags) |
 | tests/section70.test.ts | 4 | Both sets (separate maps, disjoint pools) |
+| tests/section71.test.ts | 4 | Both sets (interactive stages, adventure map) |
 | tests/settings.test.ts | 6 | Shared (settings store) |
 | tests/sidebar.test.ts | 4 | Shared (layout) |
 | tests/siteTour.test.ts | 4 | Shared |
 | tests/solvers.test.ts | 11 | Karni (+ synthetic) |
 | tests/storage.test.ts | 8 | Shared (storage) |
 | tests/videoTimeline.test.ts | 12 | Karni (videos) |
-| **Unit total** | **297** | |
+| **Unit total** | **301** | |
 
 ## §59.2 — the four "checks provisional map" tests
 

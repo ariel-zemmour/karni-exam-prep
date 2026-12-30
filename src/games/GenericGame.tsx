@@ -15,6 +15,7 @@ interface GenericGameProps {
   durationSeconds?: number;
   lives?: number;
   ladder?: boolean;
+  stage?: 'ladder' | 'factory' | 'scanner' | 'bubbles' | 'bridge';
   paused: boolean;
   onEnd: (result: GameEndResult) => void;
 }
@@ -41,9 +42,11 @@ export default function GenericGame({
   durationSeconds,
   lives,
   ladder = false,
+  stage,
   paused,
   onEnd,
 }: GenericGameProps) {
+  const stageKind = stage ?? (ladder ? 'ladder' : 'factory');
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<RecordedAnswer[]>([]);
   const [mark, setMark] = useState<MarkState | null>(null);
@@ -195,7 +198,13 @@ export default function GenericGame({
       </div>
 
       {ladder ? (
-        <div className="ladder-visual" dir="ltr" aria-label={he.games.level}>
+        <div
+          className="ladder-visual"
+          dir="ltr"
+          aria-label={he.games.level}
+          data-game-stage="ladder"
+          data-rung-index={correctCount}
+        >
           <div
             className="ladder-rails"
             style={{ height: `${questions.length * 36}px` }}
@@ -219,6 +228,56 @@ export default function GenericGame({
               <Mascot className="ladder-bear" mood="cheering" />
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {/* §71.1 interactive stage per mechanic (original SVG/CSS art). */}
+      {stageKind === 'factory' ? (
+        <div className="factory-stage" data-game-stage="series-tap" aria-hidden="true">
+          <svg viewBox="0 0 320 70" className="factory-svg">
+            <rect x="4" y="44" width="312" height="10" rx="5" fill="#8a93a6" />
+            <circle cx="40" cy="38" r="9" fill="#5b4bdb" />
+            <circle cx="120" cy="38" r="9" fill="#f5a623" />
+            <circle cx="200" cy="38" r="9" fill="#7bf1a8" />
+            <circle cx="280" cy="38" r="9" fill="#ff8fab" />
+            <rect x="24" y="12" width="18" height="18" rx="3" fill="#5b4bdb" />
+            <circle cx="128" cy="20" r="10" fill="#f5a623" />
+            <path d="M196 10 L212 28 L180 28 Z" fill="#7bf1a8" />
+            <rect x="268" y="12" width="22" height="22" rx="4" fill="#ff8fab" transform="rotate(20 279 23)" />
+          </svg>
+          <div className="factory-belt" />
+        </div>
+      ) : null}
+      {stageKind === 'scanner' ? (
+        <div className="scanner-stage" data-game-stage="timed-shape-match" aria-hidden="true">
+          <svg viewBox="0 0 240 90" className="scanner-svg">
+            <ellipse cx="120" cy="74" rx="86" ry="10" fill="#c9c2dd" />
+            <g className="scanner-spin">
+              <rect x="104" y="18" width="32" height="32" rx="6" fill="#5b4bdb" />
+              <circle cx="120" cy="34" r="9" fill="#ffd166" />
+            </g>
+            <path d="M30 20 L210 20" stroke="#5b4bdb" strokeWidth="3" strokeDasharray="6 6" />
+            <path d="M30 20 l10 -6 M30 20 l10 6" stroke="#5b4bdb" strokeWidth="3" fill="none" />
+            <path d="M210 20 l-10 -6 M210 20 l-10 6" stroke="#5b4bdb" strokeWidth="3" fill="none" />
+          </svg>
+        </div>
+      ) : null}
+      {stageKind === 'bubbles' ? (
+        <div className="bubbles-stage" data-game-stage="odd-one-out" aria-hidden="true">
+          <span className="bubble bubble-a">●</span>
+          <span className="bubble bubble-b">▲</span>
+          <span className="bubble bubble-c">■</span>
+          <span className="bubble bubble-d">◆</span>
+        </div>
+      ) : null}
+      {stageKind === 'bridge' ? (
+        <div className="bridge-stage" data-game-stage="analogy-fill" aria-hidden="true">
+          <svg viewBox="0 0 320 60" className="bridge-svg">
+            <path d="M10 50 Q160 6 310 50" fill="none" stroke="#8a6d3b" strokeWidth="7" strokeLinecap="round" />
+            <rect x="118" y="18" width="84" height="20" rx="6" fill="#ffffff" stroke="#5b4bdb" strokeWidth="3" strokeDasharray="6 4" />
+            <circle cx="60" cy="34" r="12" fill="#5b4bdb" />
+            <circle cx="260" cy="34" r="12" fill="#f5a623" />
+          </svg>
         </div>
       ) : null}
 

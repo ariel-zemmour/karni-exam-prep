@@ -48,6 +48,36 @@ export default function GamesHubPage() {
         </div>
       </div>
 
+      {/* §71.2: free-choice bar + illustrated adventure path. */}
+      <div className="quick-play-bar">
+        <a className="button" href="#/games">
+          🏃 בחירה חופשית / משחק מהיר
+        </a>
+      </div>
+      <svg
+        className="adventure-map-svg"
+        viewBox="0 0 800 220"
+        role="img"
+        aria-label={he.games.title}
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <path
+          d="M20 180 C160 90, 260 190, 400 110 C540 30, 640 130, 780 60"
+          fill="none"
+          stroke="#8a6d3b"
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray="2 14"
+        />
+        <circle cx="70" cy="44" r="18" fill="#ffd166" />
+        <ellipse cx="150" cy="36" rx="30" ry="9" fill="#ffffff" opacity="0.8" />
+        <ellipse cx="620" cy="30" rx="34" ry="10" fill="#ffffff" opacity="0.8" />
+        <path d="M30 200 L70 160 L110 200 Z" fill="#b8e6c9" />
+        <path d="M690 200 L730 158 L770 200 Z" fill="#b8e6c9" />
+        <rect x="16" y="166" width="14" height="22" fill="#8a6d3b" />
+        <path d="M770 44 l16 12 l-16 12 Z" fill="#ff8fab" />
+      </svg>
+
       {/* §66.4/§70.3: one winding path per track; mechanics alternate. */}
       <div className="level-map">
         <section className="world-section" aria-label={he.games.title}>
@@ -104,6 +134,9 @@ export default function GamesHubPage() {
                           aria-label={`${meta.name}, ${he.games.levelWord} ${number}`}
                         >
                           {node}
+                          {isCurrent ? (
+                            <span className="start-level-btn">{he.games.startLevel}</span>
+                          ) : null}
                         </Link>
                       ) : (
                         <div

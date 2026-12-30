@@ -355,6 +355,17 @@ export default function GamePage() {
               durationSeconds={durationByGame[id]}
               lives={id === 'oddOne' ? 3 : undefined}
               ladder={id === 'ladder'}
+              stage={
+                id === 'ladder'
+                  ? 'ladder'
+                  : id === 'shapes'
+                    ? 'scanner'
+                    : id === 'oddOne'
+                      ? 'bubbles'
+                      : id === 'analogies'
+                        ? 'bridge'
+                        : 'factory'
+              }
               paused={paused}
               onEnd={handleEnd}
             />

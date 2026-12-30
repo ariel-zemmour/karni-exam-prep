@@ -2506,6 +2506,46 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §71 interactive stages + adventure map ---
+{
+  const read71 = (rel: string): string =>
+    readFileSync(join(process.cwd(), rel), 'utf8');
+  const stageChecks71: [string, string][] = [
+    ['src/games/RaceGame.tsx', 'data-game-stage="race"'],
+    ['src/games/GenericGame.tsx', 'data-game-stage="ladder"'],
+    ['src/games/GenericGame.tsx', 'data-game-stage="series-tap"'],
+    ['src/games/GenericGame.tsx', 'data-game-stage="timed-shape-match"'],
+    ['src/games/GenericGame.tsx', 'data-game-stage="odd-one-out"'],
+    ['src/games/GenericGame.tsx', 'data-game-stage="analogy-fill"'],
+    ['src/games/MemoryGame.tsx', 'data-game-stage="memory"'],
+    ['src/games/WordsGame.tsx', 'data-game-stage="word-builder"'],
+  ];
+  for (const [file, marker] of stageChecks71) {
+    if (!read71(file).includes(marker)) {
+      errors.push(`§71: ${file} must render its stage container (${marker})`);
+    }
+  }
+  const hub71 = read71('src/pages/GamesHubPage.tsx');
+  for (const required71 of ['adventure-map-svg', 'בחירה חופשית', 'startLevel', 'bear-guide-bubble']) {
+    if (!hub71.includes(required71)) {
+      errors.push(`§71: games hub missing adventure-map element: ${required71}`);
+    }
+  }
+  const he71 = read71('src/i18n/he.ts');
+  if (!he71.includes("startLevel: 'התחל שלב'")) {
+    errors.push('§71: "התחל שלב" button label missing from he.ts');
+  }
+  const css71 = read71('src/index.css');
+  for (const requiredCss71 of ['.adventure-map-svg', '.factory-stage', '.scanner-spin', '.bubbles-stage', '.quick-play-bar', '@keyframes']) {
+    if (!css71.includes(requiredCss71)) {
+      errors.push(`§71: CSS missing stage/map style: ${requiredCss71}`);
+    }
+  }
+  if (!css71.includes('prefers-reduced-motion')) {
+    errors.push('§71: reduced-motion handling missing for stage animations');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));

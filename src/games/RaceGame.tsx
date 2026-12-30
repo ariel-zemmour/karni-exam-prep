@@ -176,7 +176,24 @@ export default function RaceGame({
         </span>
       </div>
 
-      <div className="race-track" dir="ltr" role="img" aria-label={he.games.race.track}>
+      <div
+        className="race-track"
+        dir="ltr"
+        role="img"
+        aria-label={he.games.race.track}
+        data-game-stage="race"
+        data-progress-percent={childPercent}
+      >
+        {/* §71.1 scenery: sun, clouds, start flag, dust particles. */}
+        <svg className="race-scenery" viewBox="0 0 800 90" aria-hidden="true" preserveAspectRatio="none">
+          <circle cx="70" cy="26" r="16" fill="#ffd166" />
+          <ellipse cx="180" cy="24" rx="34" ry="10" fill="#ffffff" opacity="0.85" />
+          <ellipse cx="320" cy="18" rx="26" ry="8" fill="#ffffff" opacity="0.7" />
+          <ellipse cx="560" cy="22" rx="38" ry="10" fill="#ffffff" opacity="0.8" />
+          <path d="M8 78 L40 46 L72 78 Z" fill="#b8e6c9" />
+          <path d="M660 78 L694 44 L728 78 Z" fill="#b8e6c9" />
+        </svg>
+        <span className="race-flag race-flag-start" aria-hidden="true">🚦</span>
         <div className="race-lane">
           <span className="race-lane-label">{he.games.race.childRunner}</span>
           <div

@@ -1085,6 +1085,48 @@ test('§70: games maps are completely separate per track with distinct titles', 
   }
 });
 
+test('§71: adventure map renders, race stage advances runner, feedback auto-advances with end review', async ({
+  page,
+}) => {
+  await page.goto('/#/games');
+  await expect(page.locator('.adventure-map-svg')).toBeVisible();
+  await expect(page.locator('.bear-guide-bubble')).toBeVisible();
+  await expect(page.locator('body')).toContainText('בחירה חופשית');
+  await expect(page.locator('.start-level-btn')).toBeVisible();
+
+  await page.locator('.level-stop').first().locator('a.level-node').click();
+  await page.getByRole('button', { name: /התחל/ }).first().click();
+  await expect(page.locator('[data-game-stage="race"]')).toBeVisible();
+  await expect(page.locator('.race-track')).toBeVisible();
+  await expect(page.locator('.runner-child')).toBeVisible();
+  await expect(page.locator('.runner-computer')).toBeVisible();
+  await expect(page.locator('.finish-line')).toBeVisible();
+  const before = await page
+    .locator('[data-game-stage="race"]')
+    .getAttribute('data-progress-percent');
+
+  // Answer a few questions: auto-advance happens (no next button)
+  // and the runner's progress changes once a correct answer lands.
+  let advanced = false;
+  for (let i = 0; i < 6; i += 1) {
+    const opts = page.locator('.game-option');
+    if ((await opts.count()) === 0) break;
+    await opts.first().click();
+    await page.waitForTimeout(1400);
+    const now = await page
+      .locator('[data-game-stage="race"]')
+      .getAttribute('data-progress-percent')
+      .catch(() => null);
+    if (now !== null && now !== before && now !== '0') {
+      advanced = true;
+      break;
+    }
+    if (await page.locator('.results-card').isVisible().catch(() => false)) break;
+  }
+  expect(advanced).toBe(true);
+  await expect(page.getByRole('button', { name: /הבא/ })).toHaveCount(0);
+});
+
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({
   page,
 }) => {

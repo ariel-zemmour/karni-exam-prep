@@ -191,7 +191,7 @@ export default function WordsGame({ difficulty, seed, paused, onEnd }: WordsGame
         <span className="game-stat">⏱️ {formatClock(timeLeft)}</span>
       </div>
 
-      <div className="card" style={{ marginTop: 14, textAlign: 'center' }}>
+      <div className="card word-stage" style={{ marginTop: 14, textAlign: 'center' }} data-game-stage="word-builder">
         <p>
           <span className="chip">💡 {puzzle.hint}</span>
         </p>

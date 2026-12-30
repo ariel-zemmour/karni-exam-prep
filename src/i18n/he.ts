@@ -388,6 +388,7 @@ const heRaw = {
     levelWord: 'שלב',
     locked: 'נעול',
     lockedHint: 'מרוויחים לפחות כוכב אחד בשלב הקודם כדי לפתוח',
+    startLevel: 'התחל שלב',
     // §69.2: short dynamic bear-guide greeting (instructions stay in-game).
     bearWelcome: 'מוכנים לאתגר? לחצו על שלב 1 והתחילו לשחק!',
     bearNext: 'כל הכבוד! השלב הבא מחכה לכם — לחצו על שלב {n}!',
