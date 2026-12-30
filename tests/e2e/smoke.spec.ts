@@ -1136,7 +1136,7 @@ test('§72: dress-up room changes fur + glasses, saves, and the map bear updates
   await page.getByRole('button', { name: 'דבש זהוב' }).click();
   await page.getByRole('tab', { name: 'משקפיים ואביזרים' }).click();
   await page.getByRole('button', { name: 'משקפיים עגולים' }).click();
-  await page.getByRole('button', { name: /שמירה/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
@@ -1191,7 +1191,7 @@ test('§73: character button by profile circle keeps the same bear across tracks
   await page.reload();
   await expect(page.locator('h1')).toContainText('הדמות שלי');
   await page.getByRole('button', { name: 'שמיים כחולים' }).click();
-  await page.getByRole('button', { name: /שמירה/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
@@ -1237,7 +1237,7 @@ test('§74: dress-up has SVG thumbnails in all 5 tabs and the royal kit equips o
   await page.getByRole('button', { name: 'חולצת כדורגל מלכותית' }).click();
   await page.getByRole('tab', { name: 'מכנסיים' }).click();
   await page.getByRole('button', { name: 'מכנסי כדורגל מלכותיים' }).click();
-  await page.getByRole('button', { name: /שמירה/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
@@ -1248,6 +1248,33 @@ test('§74: dress-up has SVG thumbnails in all 5 tabs and the royal kit equips o
   await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-pants', 'royal-kit');
   await page.goto('/#/games');
   await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-shirt', 'royal-kit');
+  await expect(page.locator('body')).not.toContainText('ממתין לאישור');
+});
+
+test('§65 dress-up: picker, rotation, save, reload — with screenshots', async ({ page }) => {
+  const shots = 'reports/screenshots';
+  await page.goto('/#/dressup');
+  await expect(page.locator('.character-picker')).toBeVisible();
+  await page.screenshot({ path: `${shots}/dressup-65-picker.png` });
+
+  await page.getByRole('button', { name: 'ילד', exact: true }).click();
+  await expect(page.locator('.dressup-preview [data-character="boy"]').first()).toBeVisible();
+  await page.getByRole('tab', { name: 'חולצות' }).click();
+  await page.getByRole('button', { name: 'חולצת כדורגל מלכותית' }).click();
+  await page.getByRole('button', { name: 'סובב ימינה' }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${shots}/dressup-65-human-rotated.png` });
+  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
+    )
+    .toContain('"character":"boy"');
+
+  await page.reload();
+  await expect(page.locator('.dressup-preview [data-character="boy"]').first()).toBeVisible();
+  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-shirt', 'royal-kit');
+  await page.screenshot({ path: `${shots}/dressup-65-after-reload.png` });
   await expect(page.locator('body')).not.toContainText('ממתין לאישור');
 });
 

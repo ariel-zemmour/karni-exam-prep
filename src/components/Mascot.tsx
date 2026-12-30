@@ -58,11 +58,13 @@ export default function Mascot({
       data-name={name}
       data-pose={mood}
       data-fullbody="true"
+      data-character={active.character ?? 'bear'}
       data-fur={active.fur}
       data-hat={active.hat}
       data-accessory={active.accessory}
       data-shirt={active.shirt}
       data-pants={active.pants}
+      data-shoes={active.shoes ?? 'classic'}
     >
       <span dangerouslySetInnerHTML={{ __html: body }} />
       <svg

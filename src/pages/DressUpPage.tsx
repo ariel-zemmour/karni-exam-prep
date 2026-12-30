@@ -6,6 +6,7 @@ import {
   HATS,
   PANTS,
   SHIRTS,
+  SHOES,
   furOf,
 } from '../components/BearLayers';
 import { he } from '../i18n/he';
@@ -17,7 +18,7 @@ import {
 } from '../lib/storage';
 import type { BearOutfit } from '../lib/storage';
 
-type Tab = 'fur' | 'hat' | 'accessory' | 'shirt' | 'pants';
+type Tab = 'fur' | 'hat' | 'accessory' | 'shirt' | 'pants' | 'shoes';
 
 const TABS: { id: Tab; labelHe: string }[] = [
   { id: 'fur', labelHe: 'צבע פרווה' },
@@ -25,7 +26,24 @@ const TABS: { id: Tab; labelHe: string }[] = [
   { id: 'accessory', labelHe: 'משקפיים ואביזרים' },
   { id: 'shirt', labelHe: 'חולצות' },
   { id: 'pants', labelHe: 'מכנסיים' },
+  { id: 'shoes', labelHe: 'נעליים' },
 ];
+
+type CharacterId = 'bear' | 'boy' | 'girl' | 'fox' | 'robot';
+
+const CHARACTERS: { id: CharacterId; labelHe: string }[] = [
+  { id: 'bear', labelHe: 'דובי' },
+  { id: 'boy', labelHe: 'ילד' },
+  { id: 'girl', labelHe: 'ילדה' },
+  { id: 'fox', labelHe: 'שועל' },
+  { id: 'robot', labelHe: 'רובוט' },
+];
+
+/** §65.1: which characters each category fits (fur = bear/fox only). */
+function fitsCharacter(tab: Tab, character: CharacterId): boolean {
+  if (tab === 'fur') return character === 'bear' || character === 'fox';
+  return true;
+}
 
 /** §74.2: inline SVG thumbnail for every option card. */
 function Thumb({ tab, id }: { tab: Tab; id: string }) {
@@ -271,6 +289,8 @@ function categoryDefs(tab: Tab) {
       return SHIRTS;
     case 'pants':
       return PANTS;
+    case 'shoes':
+      return SHOES;
   }
 }
 
@@ -283,8 +303,10 @@ export default function DressUpPage() {
   useStoreVersion();
   const [tab, setTab] = useState<Tab>('fur');
   const [draft, setDraft] = useState<BearOutfit>(() => getBearOutfit());
+  const [rotation, setRotation] = useState(0);
   const stars = useMemo(() => getTotalStarsBothTracks(), []);
   const [saved, setSaved] = useState(false);
+  const character: CharacterId = draft.character ?? 'bear';
 
   const save = () => {
     setBearOutfit(draft);
@@ -292,8 +314,18 @@ export default function DressUpPage() {
     window.setTimeout(() => setSaved(false), 1600);
   };
 
-  const setField = (key: 'fur' | 'hat' | 'accessory' | 'shirt' | 'pants', id: string) =>
-    setDraft((d) => ({ ...d, [key]: id }));
+  const setField = (
+    key: 'fur' | 'hat' | 'accessory' | 'shirt' | 'pants' | 'shoes',
+    id: string,
+  ) => setDraft((d) => ({ ...d, [key]: id }));
+
+  const selectCharacter = (id: CharacterId) => {
+    setDraft((d) => ({ ...d, character: id }));
+    if (!fitsCharacter(tab, id)) setTab('shirt');
+  };
+
+  const rotate = (delta: number) =>
+    setRotation((r) => (((r + delta) % 360) + 360) % 360);
 
   return (
     <div>
@@ -301,14 +333,68 @@ export default function DressUpPage() {
       <p className="page-subtitle">חדר ההלבשה של הדובי</p>
       <p>⭐ {stars}</p>
 
+      {/* §65.1 character picker */}
+      <div className="character-picker" role="group" aria-label="בחירת דמות">
+        {CHARACTERS.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            className={`chip-button${character === c.id ? ' active' : ''}`}
+            aria-pressed={character === c.id}
+            aria-label={c.labelHe}
+            onClick={() => selectCharacter(c.id)}
+          >
+            {c.labelHe}
+          </button>
+        ))}
+      </div>
+
       <div className="dressup-room">
-        <section className="card dressup-preview" aria-label="תצוגה מקדימה של הדובי">
-          <Mascot mood="cheering" outfit={draft} />
+        <section className="card dressup-preview" aria-label="תצוגה מקדימה של הדמות">
+          <div
+            className="dressup-rotate-wrap"
+            style={{ transform: `rotateY(${rotation}deg)` }}
+            data-rotation={rotation}
+          >
+            <Mascot mood="cheering" outfit={draft} />
+          </div>
+          <div className="dressup-rotate-controls" aria-label="סיבוב הדמות">
+            <button
+              type="button"
+              className="chip-button"
+              aria-label="סובב שמאלה"
+              onClick={() => rotate(-45)}
+            >
+              ◀
+            </button>
+            <span aria-hidden="true">360°</span>
+            <button
+              type="button"
+              className="chip-button"
+              aria-label="סובב ימינה"
+              onClick={() => rotate(45)}
+            >
+              ▶
+            </button>
+          </div>
+          <div className="dressup-slots" aria-label="אזורי לבוש">
+            {TABS.filter((t) => fitsCharacter(t.id, character)).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                className={`chip-button${tab === t.id ? ' active' : ''}`}
+                aria-label={t.labelHe}
+                onClick={() => setTab(t.id)}
+              >
+                {t.labelHe}
+              </button>
+            ))}
+          </div>
         </section>
 
-        <section className="card" aria-label="בחירת מראה לדובי">
+        <section className="card" aria-label="בחירת מראה לדמות">
           <div className="dressup-tabs" role="tablist" aria-label="קטגוריות הלבשה">
-            {TABS.map((t) => (
+            {TABS.filter((t) => fitsCharacter(t.id, character)).map((t) => (
               <button
                 key={t.id}
                 type="button"
@@ -350,7 +436,7 @@ export default function DressUpPage() {
           </div>
           <div className="chip-row" style={{ marginTop: 14 }}>
             <button type="button" className="button primary" onClick={save}>
-              {he.common.save}
+              שמור תלבושת
             </button>
             {saved ? (
               <span role="status">✓ {he.settings.saved}</span>

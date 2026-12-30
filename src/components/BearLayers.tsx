@@ -87,6 +87,56 @@ export function furOf(outfit: BearOutfit) {
   return FUR_COLORS.find((f) => f.id === outfit.fur) ?? FUR_COLORS[0]!;
 }
 
+/** §65.1: characters whose clothing templates an item fits. */
+export const SHOES: { id: string; labelHe: string; starCost: number }[] = [
+  { id: 'classic', labelHe: 'נעליים קלאסיות', starCost: 0 },
+  { id: 'sport', labelHe: 'נעלי ספורט', starCost: 0 },
+  { id: 'boots', labelHe: 'מגפיים', starCost: 5 },
+  { id: 'sneakers', labelHe: 'סניקרס צבעוניות', starCost: 15 },
+  { id: 'sandals', labelHe: 'סנדלים', starCost: 5 },
+];
+
+function ShoesLayer({ shoes }: { shoes: string }) {
+  switch (shoes) {
+    case 'sport':
+      return (
+        <g data-accessory="shoes-sport">
+          <ellipse cx="76" cy="244" rx="18" ry="8" fill="#e63946" />
+          <ellipse cx="124" cy="244" rx="18" ry="8" fill="#e63946" />
+        </g>
+      );
+    case 'boots':
+      return (
+        <g data-accessory="shoes-boots">
+          <rect x="64" y="228" width="22" height="18" rx="4" fill="#7a4a21" />
+          <rect x="114" y="228" width="22" height="18" rx="4" fill="#7a4a21" />
+        </g>
+      );
+    case 'sneakers':
+      return (
+        <g data-accessory="shoes-sneakers">
+          <ellipse cx="76" cy="244" rx="18" ry="8" fill="#3ec1d3" />
+          <ellipse cx="124" cy="244" rx="18" ry="8" fill="#ff8fab" />
+        </g>
+      );
+    case 'sandals':
+      return (
+        <g data-accessory="shoes-sandals">
+          <ellipse cx="76" cy="244" rx="16" ry="7" fill="#c99a5b" />
+          <ellipse cx="124" cy="244" rx="16" ry="7" fill="#c99a5b" />
+        </g>
+      );
+    case 'classic':
+    default:
+      return (
+        <g data-accessory="shoes-classic">
+          <ellipse cx="76" cy="244" rx="16" ry="7" fill="#8b5e3c" />
+          <ellipse cx="124" cy="244" rx="16" ry="7" fill="#8b5e3c" />
+        </g>
+      );
+  }
+}
+
 function CrownEmblem({ cx, cy, s = 1 }: { cx: number; cy: number; s?: number }) {
   return (
     <g
@@ -445,11 +495,64 @@ function PantsLayer({ pants }: { pants: string }) {
 }
 
 /** Layers rendered inside the mascot SVG, above the base bear art. */
+/** §65.1: original human/fox/robot full-body templates (SVG, site style). */
+export function CharacterBodyLayers({ outfit }: { outfit: BearOutfit }) {
+  const character = outfit.character ?? 'bear';
+  if (character === 'bear') return null;
+  if (character === 'fox') {
+    return (
+      <g data-character="fox">
+        <polygon points="52,44 40,14 74,34" fill="#e07b39" />
+        <polygon points="148,44 160,14 126,34" fill="#e07b39" />
+        <ellipse cx="100" cy="132" rx="34" ry="24" fill="#ffffff" />
+        <path d="M100 108 L112 122 L88 122Z" fill="#241d4f" />
+        <path d="M86 206 Q100 226 114 206 L118 236 Q100 248 82 236Z" fill="#e07b39" />
+      </g>
+    );
+  }
+  if (character === 'robot') {
+    return (
+      <g data-character="robot">
+        <rect x="52" y="70" width="96" height="64" rx="16" fill="#b9c4d6" stroke="#7d8aa0" strokeWidth="3" />
+        <circle cx="82" cy="98" r="8" fill="#3ec1d3" />
+        <circle cx="118" cy="98" r="8" fill="#3ec1d3" />
+        <line x1="88" y1="118" x2="112" y2="118" stroke="#7d8aa0" strokeWidth="4" strokeLinecap="round" />
+        <line x1="100" y1="70" x2="100" y2="52" stroke="#7d8aa0" strokeWidth="4" />
+        <circle cx="100" cy="48" r="6" fill="#ff8fab" />
+        <rect x="66" y="140" width="68" height="56" rx="10" fill="#d8dee9" stroke="#7d8aa0" strokeWidth="3" />
+        <circle cx="100" cy="168" r="10" fill="#ffd166" />
+      </g>
+    );
+  }
+  // boy / girl: original simple figures with hair + face.
+  const girl = character === 'girl';
+  return (
+    <g data-character={character}>
+      <circle cx="100" cy="96" r="34" fill={girl ? '#f2c79b' : '#f7d9b0'} />
+      {girl ? (
+        <>
+          <path d="M62 92 Q100 44 138 92 L138 138 Q128 120 124 138 L76 138 Q72 120 62 138Z" fill="#6d4226" />
+          <circle cx="64" cy="84" r="10" fill="#6d4226" />
+          <circle cx="136" cy="84" r="10" fill="#6d4226" />
+        </>
+      ) : (
+        <path d="M66 88 Q100 52 134 88 Q100 70 66 88Z" fill="#3d2c1e" />
+      )}
+      <circle cx="88" cy="98" r="4" fill="#241d4f" />
+      <circle cx="112" cy="98" r="4" fill="#241d4f" />
+      <path d="M90 112 Q100 120 110 112" fill="none" stroke="#241d4f" strokeWidth="3" strokeLinecap="round" />
+      {girl ? <polygon points="88,146 112,146 124,196 76,196" fill="#ff8fab" /> : null}
+    </g>
+  );
+}
+
 export function BearAccessoryLayers({ outfit }: { outfit: BearOutfit }) {
   return (
     <>
+      <CharacterBodyLayers outfit={outfit} />
       <PantsLayer pants={outfit.pants} />
       <ShirtLayer shirt={outfit.shirt} />
+      <ShoesLayer shoes={outfit.shoes ?? 'classic'} />
       <FaceLayer accessory={outfit.accessory} />
       <HatLayer hat={outfit.hat} />
     </>

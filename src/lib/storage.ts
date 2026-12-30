@@ -141,7 +141,11 @@ function emit(): void {
 }
 
 // ---- bear outfit (§72/§74): karni.v1.bearOutfit (single global key) ----
+export type CharacterId = 'bear' | 'boy' | 'girl' | 'fox' | 'robot';
+
 export interface BearOutfit {
+  /** §65.1: chosen character (bear is the §72 default). */
+  character?: CharacterId;
   fur: string;
   hat: string;
   /** §74: glasses/accessory slot (was `glasses` in §72). */
@@ -150,17 +154,21 @@ export interface BearOutfit {
   shirt: string;
   /** §74: pants slot (new). */
   pants: string;
+  /** §65.1: shoes slot (new). */
+  shoes?: string;
   /** Legacy *_only_* fields kept for back-compat reads/migration. */
   glasses?: string;
   outfit?: string;
 }
 
 export const DEFAULT_BEAR_OUTFIT: BearOutfit = {
+  character: 'bear',
   fur: 'brown',
   hat: 'none',
   accessory: 'none',
   shirt: 'classic',
   pants: 'classic',
+  shoes: 'classic',
 };
 
 const OLD_OUTFIT_TO_SHIRT: Record<string, string> = {

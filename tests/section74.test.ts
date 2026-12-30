@@ -131,7 +131,7 @@ describe('§74.4/§74.5 royal kit equips immediately and renders layers', () => 
     expect((pantsBtn as HTMLButtonElement).disabled).toBe(false);
     click(pantsBtn);
     const saveBtn = [...container.querySelectorAll('button')].find((b) =>
-      (b.textContent ?? '').includes('שמירה'),
+      (b.textContent ?? '').includes('שמור תלבושת'),
     );
     click(saveBtn);
     expect(getBearOutfit().shirt).toBe('royal-kit');

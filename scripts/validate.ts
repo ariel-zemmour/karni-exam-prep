@@ -2716,6 +2716,61 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §65 character picker, original clothing only, blocked brands ---
+{
+  const read65 = (rel: string): string =>
+    readFileSync(join(process.cwd(), rel), 'utf8');
+  const dress65 = read65('src/pages/DressUpPage.tsx');
+  const layers65 = read65('src/components/BearLayers.tsx');
+  const blocked65 = read65('src/config/blockedBrands.ts');
+  for (const required65 of [
+    'character-picker',
+    'דובי',
+    'ילד',
+    'ילדה',
+    'שועל',
+    'רובוט',
+    '360°',
+    'סובב שמאלה',
+    'סובב ימינה',
+    'שמור תלבושת',
+    'dressup-slots',
+    'data-rotation',
+  ]) {
+    if (!dress65.includes(required65)) {
+      errors.push(`§65: dress-up page missing: ${required65}`);
+    }
+  }
+  for (const brand65 of [
+    'nike', 'adidas', 'real madrid', 'barcelona', 'manchester united',
+    'jeep', 'spotify', 'snapdragon', 'qatar airways', 'etihad',
+  ]) {
+    if (!blocked65.toLowerCase().includes(brand65)) {
+      errors.push(`§65: blockedBrands.ts missing entry: ${brand65}`);
+    }
+  }
+  const { containsBlockedBrand } = await import('../src/config/blockedBrands');
+  const scanTexts65: string[] = [
+    dress65,
+    layers65,
+    ...quizzes.map((q) => `${q.title} ${q.description}`),
+    ...videos.map((v) => `${v.title} ${v.description}`),
+  ];
+  for (const text65 of scanTexts65) {
+    const hit65 = containsBlockedBrand(text65);
+    if (hit65) {
+      errors.push(`§65: blocked brand "${hit65}" found in user-facing text`);
+      break;
+    }
+  }
+  // No Latin letters in dress-up labels (§65.6; digits/° allowed).
+  for (const m65 of dress65.matchAll(/labelHe: '([^']*)'/g)) {
+    if (/[A-Za-z]/.test(m65[1] ?? '')) {
+      errors.push(`§65: Latin letters in dress-up label: ${m65[1]}`);
+    }
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));

@@ -522,7 +522,7 @@ test('prod §72: dress-up room saves outfit and the map bear updates', async ({ 
   await page.getByRole('button', { name: 'דבש זהוב' }).click();
   await page.getByRole('tab', { name: 'משקפיים ואביזרים' }).click();
   await page.getByRole('button', { name: 'משקפיים עגולים' }).click();
-  await page.getByRole('button', { name: /שמירה/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
@@ -553,7 +553,7 @@ test('prod §73: character button by profile, same bear across tracks', async ({
   await page.reload();
   await expect(page.locator('h1')).toContainText('הדמות שלי');
   await page.getByRole('button', { name: 'שמיים כחולים' }).click();
-  await page.getByRole('button', { name: /שמירה/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
   await page.goto('https://karni5.vercel.app/');
   await page.locator('.track-switch-box button').click();
   await expect(page.locator('.character-edit-btn .mascot')).toHaveAttribute('data-fur', 'sky');
@@ -569,7 +569,7 @@ test('prod §74: royal kit equips from thumbnails and shows on the bear', async 
   await page.getByRole('button', { name: 'חולצת כדורגל מלכותית' }).click();
   await page.getByRole('tab', { name: 'מכנסיים' }).click();
   await page.getByRole('button', { name: 'מכנסי כדורגל מלכותיים' }).click();
-  await page.getByRole('button', { name: /שמירה/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
@@ -577,6 +577,24 @@ test('prod §74: royal kit equips from thumbnails and shows on the bear', async 
     .toContain('"shirt":"royal-kit"');
   await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-pants', 'royal-kit');
   await expect(page.locator('body')).not.toContainText('ממתין לאישור');
+});
+
+test('prod §65: dress-up picker saves a human outfit that survives reload', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/dressup');
+  await expect(page.locator('.character-picker')).toBeVisible();
+  await page.getByRole('button', { name: 'ילד', exact: true }).click();
+  await page.getByRole('tab', { name: 'חולצות' }).click();
+  await page.getByRole('button', { name: 'חולצת כדורגל מלכותית' }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
+    )
+    .toContain('"character":"boy"');
+  await page.reload();
+  await expect(page.locator('.dressup-preview [data-character="boy"]').first()).toBeVisible();
+  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-shirt', 'royal-kit');
 });
 
 for (const base of BASES) {

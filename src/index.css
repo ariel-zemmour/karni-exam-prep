@@ -1088,6 +1088,41 @@ select {
   font-weight: 800;
 }
 
+/* §65 character picker + 360° rotation + slot buttons. */
+.character-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.dressup-rotate-wrap {
+  transition: transform 0.35s ease;
+  transform-style: preserve-3d;
+}
+
+.dressup-rotate-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-weight: 800;
+}
+
+.dressup-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dressup-rotate-wrap { transition: none; }
+}
+
 /* §56.3/§56.5: empty Gifted set state (Hebrew message only). */
 .empty-state {
   text-align: center;
