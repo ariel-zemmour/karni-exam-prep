@@ -991,6 +991,103 @@ select {
   }
 }
 
+/* §72: bear customization overlay + dress-up room. */
+.mascot {
+  position: relative;
+  display: inline-block;
+}
+
+.bear-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.propeller-spin {
+  transform-origin: 100px 12px;
+  animation: propeller-spin 1.2s linear infinite;
+}
+
+@keyframes propeller-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .propeller-spin { animation: none; }
+}
+
+.dressup-room {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 700px) {
+  .dressup-room { grid-template-columns: 1fr; }
+}
+
+.dressup-preview {
+  text-align: center;
+}
+
+.dressup-preview .mascot svg {
+  width: min(280px, 80vw);
+  height: auto;
+}
+
+.dressup-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dressup-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dressup-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--line, #c9c2dd);
+  background: var(--surface, #fff);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.dressup-item.selected {
+  border-color: var(--accent, #f5a623);
+  box-shadow: 0 0 0 2px var(--accent, #f5a623);
+}
+
+.dressup-item.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dressup-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(36, 29, 79, 0.35);
+}
+
+.dressup-lock-note {
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
 /* §56.3/§56.5: empty Gifted set state (Hebrew message only). */
 .empty-state {
   text-align: center;

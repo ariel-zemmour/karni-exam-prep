@@ -515,6 +515,24 @@ test('prod §71: adventure map + race stage render on karni5', async ({ page }) 
   await expect(page.locator('.runner-computer')).toBeVisible();
 });
 
+test('prod §72: dress-up room saves outfit and the map bear updates', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/dressup');
+  await expect(page.locator('h1')).toContainText('הדמות שלי');
+  await page.getByRole('button', { name: 'דבש זהוב' }).click();
+  await page.getByRole('tab', { name: 'משקפיים ואביזרים' }).click();
+  await page.getByRole('button', { name: 'משקפי חכמים' }).click();
+  await page.getByRole('button', { name: /שמירה/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
+    )
+    .toContain('"fur":"honey"');
+  await page.goto('https://karni5.vercel.app/#/games');
+  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-fur', 'honey');
+  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-glasses', 'smart');
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

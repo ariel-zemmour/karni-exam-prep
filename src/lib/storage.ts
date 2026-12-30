@@ -140,6 +140,31 @@ function emit(): void {
   });
 }
 
+// ---- bear outfit (§72): karni.v1.bearOutfit ----
+export interface BearOutfit {
+  fur: string;
+  hat: string;
+  glasses: string;
+  outfit: string;
+}
+
+export const DEFAULT_BEAR_OUTFIT: BearOutfit = {
+  fur: 'brown',
+  hat: 'none',
+  glasses: 'none',
+  outfit: 'none',
+};
+
+export function getBearOutfit(): BearOutfit {
+  const saved = getJSON<Partial<BearOutfit>>('bearOutfit', {});
+  return { ...DEFAULT_BEAR_OUTFIT, ...saved };
+}
+
+export function setBearOutfit(outfit: BearOutfit): void {
+  setJSON('bearOutfit', outfit);
+  emit();
+}
+
 // ---- profile ----
 
 export function getName(): string {

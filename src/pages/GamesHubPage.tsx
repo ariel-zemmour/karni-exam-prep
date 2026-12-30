@@ -53,6 +53,9 @@ export default function GamesHubPage() {
         <a className="button" href="#/games">
           🏃 בחירה חופשית / משחק מהיר
         </a>
+        <a className="button primary" href="#/dressup">
+          🧸 הדמות שלי
+        </a>
       </div>
       <svg
         className="adventure-map-svg"

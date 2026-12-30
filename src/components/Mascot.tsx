@@ -1,4 +1,6 @@
 import { he } from '../i18n/he';
+import { getBearOutfit } from '../lib/storage';
+import { BearAccessoryLayers, furOf } from './BearLayers';
 import cheeringRaw from '../assets/mascot/bear/cheering.svg?raw';
 import explainingRaw from '../assets/mascot/bear/explaining.svg?raw';
 import happyRaw from '../assets/mascot/bear/happy.svg?raw';
@@ -33,9 +35,23 @@ export default function Mascot({
   mood = 'happy',
   talking = false,
   className,
-}: MascotProps) {
+  outfit,
+}: MascotProps & { outfit?: import('../lib/storage').BearOutfit }) {
   const svg = BEAR_SVGS[mood];
   void name;
+  const active = outfit ?? getBearOutfit();
+  const fur = furOf(active);
+  // §72.3: recolor the base bear art to the chosen fur, then layer
+  // outfit → glasses/scarf → hat above it (all original inline SVG).
+  const recolored = svg
+    .replaceAll('#8b5e3c', fur.dark)
+    .replaceAll('#a06a42', fur.main)
+    .replaceAll('#f3d9b8', fur.light)
+    .replaceAll('#d9a066', fur.dark);
+  const inner = recolored.replace(
+    '</svg>',
+    '<g class="bear-accessories"></g></svg>',
+  );
   return (
     <span
       className={`mascot${talking ? ' mascot-talking' : ''}${className ? ` ${className}` : ''}`}
@@ -43,7 +59,20 @@ export default function Mascot({
       aria-label={he.common.mascotAlt}
       data-name={name}
       data-pose={mood}
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
+      data-fur={active.fur}
+      data-hat={active.hat}
+      data-glasses={active.glasses}
+      data-outfit={active.outfit}
+    >
+      <span dangerouslySetInnerHTML={{ __html: inner }} />
+      <svg
+        className="bear-overlay"
+        viewBox="0 0 200 200"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <BearAccessoryLayers outfit={active} />
+      </svg>
+    </span>
   );
 }

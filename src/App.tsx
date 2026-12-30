@@ -23,6 +23,7 @@ const VideoPrintPage = lazy(() => import('./pages/VideoPrintPage'));
 const DailyPage = lazy(() => import('./pages/DailyPage'));
 const ParentsPage = lazy(() => import('./pages/ParentsPage'));
 const ReportsGuidePage = lazy(() => import('./pages/ReportsGuidePage'));
+const DressUpPage = lazy(() => import('./pages/DressUpPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
@@ -196,6 +197,14 @@ export default function App() {
               element={
                 <Suspense fallback={<LoadingFallback />}>
                   <ReportsGuidePage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/dressup"
+              element={
+                <Suspense fallback={<LoadingFallback />}>
+                  <DressUpPage />
                 </Suspense>
               }
             />

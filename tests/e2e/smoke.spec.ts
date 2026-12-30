@@ -1127,6 +1127,33 @@ test('§71: adventure map renders, race stage advances runner, feedback auto-adv
   await expect(page.getByRole('button', { name: /הבא/ })).toHaveCount(0);
 });
 
+test('§72: dress-up room changes fur + glasses, saves, and the map bear updates', async ({
+  page,
+}) => {
+  await page.goto('/#/games');
+  await page.getByRole('link', { name: /הדמות שלי/ }).click();
+  await expect(page.locator('h1')).toContainText('הדמות שלי');
+  await page.getByRole('button', { name: 'דבש זהוב' }).click();
+  await page.getByRole('tab', { name: 'משקפיים ואביזרים' }).click();
+  await page.getByRole('button', { name: 'משקפי חכמים' }).click();
+  await page.getByRole('button', { name: /שמירה/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
+    )
+    .toContain('"fur":"honey"');
+  await page.goto('/#/games');
+  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-fur', 'honey');
+  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-glasses', 'smart');
+  // Enter a game: the customized bear is the racer.
+  await page.locator('.level-stop').first().locator('a.level-node').click();
+  await page.getByRole('button', { name: /התחל/ }).first().click();
+  await expect(page.locator('[data-game-stage="race"] .runner-child .mascot')).toHaveAttribute(
+    'data-fur',
+    'honey',
+  );
+});
+
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({
   page,
 }) => {

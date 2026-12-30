@@ -2546,6 +2546,74 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §72 bear dress-up room: Hebrew-only, inline SVG, star unlocks ---
+{
+  const read72 = (rel: string): string =>
+    readFileSync(join(process.cwd(), rel), 'utf8');
+  const dress72 = read72('src/pages/DressUpPage.tsx');
+  const layers72 = read72('src/components/BearLayers.tsx');
+  const mascot72 = read72('src/components/Mascot.tsx');
+  for (const required72 of [
+    'הדמות שלי',
+    'חדר ההלבשה של הדובי',
+    'צבע פרווה',
+    'כובעים',
+    'משקפיים ואביזרים',
+    'בגדים',
+    'נפתח ב-',
+    'karni.v1.bearOutfit',
+  ]) {
+    const hay = required72.startsWith('karni')
+      ? read72('src/lib/storage.ts')
+      : `${dress72}\n${layers72}`;
+    if (!hay.includes(required72)) {
+      errors.push(`§72: missing dress-up text/storage: ${required72}`);
+    }
+  }
+  for (const required72 of [
+    'חום קלאסי',
+    'דבש זהוב',
+    'קוטב לבן',
+    'כובע בוגרים',
+    'כובע חוקרים',
+    'כתר',
+    'קסדת חלל',
+    'כובע מדחף',
+    'משקפי חכמים',
+    'משקפי כוכבים',
+    'עניבת פרפר',
+    'גלימת גיבורים',
+    'צעיף',
+    'חלוק מדענים',
+    'חליפת אסטרונאוט',
+    'חולצת מרוצים',
+    'אפוד חוקרים',
+  ]) {
+    if (!layers72.includes(required72)) {
+      errors.push(`§72: BearLayers missing Hebrew label: ${required72}`);
+    }
+  }
+  // No external image URLs in the mascot/layers (inline SVG only).
+  for (const [label, text] of [
+    ['BearLayers', layers72],
+    ['Mascot', mascot72],
+  ] as const) {
+    if (/https?:\/\//.test(text.replace(/\s+/g, ' ')) && /<img|url\(/.test(text)) {
+      errors.push(`§72: ${label} must use inline SVG only (no external images)`);
+    }
+  }
+  if (!mascot72.includes('Bewear') && !mascot72.includes('BearAccessoryLayers')) {
+    errors.push('§72: Mascot must layer BearAccessoryLayers over the base bear');
+  }
+  if (!mascot72.includes('getBearOutfit')) {
+    errors.push('§72: Mascot must read the saved bear outfit');
+  }
+  const storage72 = read72('src/lib/storage.ts');
+  if (!storage72.includes("setJSON('bearOutfit'") && !storage72.includes('bearOutfit')) {
+    errors.push('§72: bear outfit must persist under karni.v1.bearOutfit');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));
