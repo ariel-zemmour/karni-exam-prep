@@ -444,6 +444,29 @@ test('prod §67: sidebar badge under logo switches with track, incl. mobile draw
   await expect(page.locator('.sidebar.open .track-badge.gifted')).toBeVisible();
 });
 
+test('prod §68: sheet-gifted-1 stems have no rule leaks or internal numbering', async ({
+  page,
+}) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/#/review/sheet-gifted-1/computer');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  for (const n of ['19', '20']) {
+    await page.evaluate((num) => {
+      const btn = [...document.querySelectorAll('.navigator button')].find(
+        (b) => b.textContent?.trim() === num,
+      );
+      (btn as HTMLButtonElement | undefined)?.click();
+    }, n);
+    await page.waitForTimeout(300);
+    const stem = (
+      await page.locator('.question-card').first().locator('.question-stem').innerText()
+    ).trim();
+    expect(stem).not.toMatch(/שאלה\s*\d+/);
+    expect(stem).not.toContain('כל צורה');
+    expect(stem).not.toContain('במטריצה של שלוש על שלוש');
+  }
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

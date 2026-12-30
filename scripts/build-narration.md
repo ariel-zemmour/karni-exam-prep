@@ -672,11 +672,11 @@ npm run narration:manifest
 - `public/audio/gifted-matrix/gifted-matrix-sc02.mp3` — מחפשים מה משתנה בכל צעד: צורה, צבע, גודל, כיוון או כמות.
 - `public/audio/gifted-matrix/gifted-matrix-sc03.mp3` — עצרו רגע וחשבו: מהי התשובה לדעתכם?
 - `public/audio/gifted-matrix/gifted-matrix-sc04.mp3` — משווים צורה לצורה ובודקים מה מתחלף: צבע או מילוי, גודל, כיוון, מספר צלעות או מיקום הנקודה.
-- `public/audio/gifted-matrix/gifted-matrix-sc05.mp3` — שלוש צורות זהות, וצורה אחת שונה מהן.
-- `public/audio/gifted-matrix/gifted-matrix-sc06.mp3` — היא זאת שאינה מתאימה.
+- `public/audio/gifted-matrix/gifted-matrix-sc05.mp3` — בכל שורה ובכל טור כל צורה מופיעה פעם אחת בדיוק.
+- `public/audio/gifted-matrix/gifted-matrix-sc06.mp3` — בשורה הראשונה כבר מופיעים עיגול ומחומש, ובטור הראשון כבר מופיעים עיגול ומחומש. לכן במשבצת החסרה מופיע מעוין — הצורה היחידה שעדיין לא הופיעה שם.
 - `public/audio/gifted-matrix/gifted-matrix-sc07.mp3` — אפשר לפסול צורות אחרות כי הן אינן ממשיכות את החוקיות שמופיעה בכל הצעדים, כמו שמופיע בהסבר.
-- `public/audio/gifted-matrix/gifted-matrix-sc08.mp3` — התשובה הנכונה היא ד: משולש.
-- `public/audio/gifted-matrix/gifted-matrix-sc09.mp3` — התשובה הנכונה היא ד: משולש.
+- `public/audio/gifted-matrix/gifted-matrix-sc08.mp3` — התשובה הנכונה היא א: מעוין.
+- `public/audio/gifted-matrix/gifted-matrix-sc09.mp3` — התשובה הנכונה היא א: מעוין.
 - `public/audio/gifted-matrix/gifted-matrix-sc10.mp3` — נסו עכשיו שאלה דומה בעצמכם.
 
 ## פעולה מוגדרת על מספרים (gifted-defined-operation)

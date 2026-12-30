@@ -1944,12 +1944,17 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     if (outcome.verdict !== 'VALID' || outcome.validIndices.length !== 1) {
       errors.push(`§57: gifted item ${q.id} is not uniquely solvable (verdict ${outcome.verdict})`);
     }
+    // §68: identical neutral figural stems are allowed (figures and
+    // options distinguish items); skip the normalized-duplicate check
+    // for figures, keep it for all other gifted items.
     const norm = normalize57(q.stem);
-    const prev = normStems57.get(norm);
-    if (prev && prev !== q.id) {
-      errors.push(`§57: duplicate normalized stem between ${prev} and ${q.id}`);
+    if (q.topicId !== 'figures') {
+      const prev = normStems57.get(norm);
+      if (prev && prev !== q.id) {
+        errors.push(`§57: duplicate normalized stem between ${prev} and ${q.id}`);
+      }
+      normStems57.set(norm, q.id);
     }
-    normStems57.set(norm, q.id);
     for (const option of q.options) {
       if (option.text && normalize57(option.text).length > 0 && normalize57(option.text) === norm) {
         errors.push(`§57: gifted item ${q.id} option text duplicates its stem`);
@@ -2343,12 +2348,15 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
       if (outcome.verdict !== 'VALID' || outcome.validIndices[0] !== q.correctIndex) {
         errors.push(`§66: exam item ${q.id} in ${quiz.id} is not solver-valid`);
       }
-      const prev66 = seenStems66.get(q.stem);
-      if (prev66 && prev66 !== qid) {
-        errors.push(`§66: duplicate stem across exams (${prev66} / ${qid})`);
-        break;
+      // §68: neutral figural stems repeat by design (figures differ).
+      if (q.topicId !== 'figures') {
+        const prev66 = seenStems66.get(q.stem);
+        if (prev66 && prev66 !== qid) {
+          errors.push(`§66: duplicate stem across exams (${prev66} / ${qid})`);
+          break;
+        }
+        seenStems66.set(q.stem, qid);
       }
-      seenStems66.set(q.stem, qid);
     }
   }
   // §66.4: no two consecutive levels share a game.
@@ -2385,6 +2393,41 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   const css67 = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');
   if (!css67.includes('.track-badge') || !css67.includes('.track-badge.karni') || !css67.includes('.track-badge.gifted')) {
     errors.push('§67: track badge styles (karni/gifted) are missing');
+  }
+}
+
+// --- §68 no rule leaks / internal numbering in stems; dots match figures ---
+{
+  const LEAK68 = [
+    'כל צורה',
+    'כל מילוי',
+    'פעם אחת בכל שורה',
+    'בכל שורה ובכל עמודה',
+    'במטריצה של שלוש על שלוש',
+  ];
+  const numbered68 = /שאלה\s*\d+/;
+  for (const q of questions) {
+    for (const phrase of LEAK68) {
+      if (q.stem.includes(phrase)) {
+        errors.push(`§68: rule-leaking phrase "${phrase}" in stem of ${q.id}: ${q.stem.slice(0, 60)}`);
+      }
+    }
+    if (numbered68.test(q.stem)) {
+      errors.push(`§68: internal "שאלה N" label in stem of ${q.id}: ${q.stem.slice(0, 60)}`);
+    }
+    if (q.stem.includes('נקודות')) {
+      const hasDots = (q.figure?.cells ?? []).some((c) =>
+        c.shapes.some((s) => s.fill === 'dots'),
+      );
+      if (!hasDots) {
+        errors.push(`§68: stem of ${q.id} mentions נקודות but the figure has no dots`);
+      }
+    }
+    if (q.topicId === 'figures' && q.contentTrack === 'gifted') {
+      if (q.stem !== 'איזו צורה חסרה במשבצת השאלה?' && !q.stem.startsWith('איזו צורה חסרה במשבצת השאלה?')) {
+        errors.push(`§68: gifted figural stem of ${q.id} is not the neutral instruction: ${q.stem.slice(0, 60)}`);
+      }
+    }
   }
 }
 

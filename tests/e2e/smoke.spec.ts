@@ -984,6 +984,47 @@ test('§67 sidebar badge: shows track under logo on every page, switches, and fi
   await page.screenshot({ path: `test-results/section67-badge-360.png` });
 });
 
+test('§68: sheet-gifted-1 Q19/Q20 stems are clean (no rule leak, no numbering, dots match)', async ({
+  page,
+}) => {
+  await page.goto('/#/review/sheet-gifted-1/computer');
+  await expect(page.locator('.question-card').first()).toBeVisible();
+  const stems = await page
+    .locator('.question-card .question-stem')
+    .allInnerTexts();
+  expect(stems.length).toBeGreaterThanOrEqual(1);
+  for (const stem of stems) {
+    expect(stem).not.toContain('שאלה 3');
+    expect(stem).not.toContain('שאלה 4');
+    expect(stem).not.toMatch(/שאלה\s*\d+/);
+    expect(stem).not.toContain('כל צורה');
+    expect(stem).not.toContain('כל מילוי');
+    expect(stem).not.toContain('במטריצה של שלוש על שלוש');
+    expect(stem).not.toContain('פעם אחת בכל שורה');
+  }
+  // Q19/Q20 positions: jump via navigator and read their stems.
+  for (const n of ['19', '20']) {
+    await page.evaluate((num) => {
+      const btn = [...document.querySelectorAll('.navigator button')].find(
+        (b) => b.textContent?.trim() === num,
+      );
+      (btn as HTMLButtonElement | undefined)?.click();
+    }, n);
+    await page.waitForTimeout(300);
+    const stem = (await page.locator('.question-card').first().locator('.question-stem').innerText()).trim();
+    expect(stem).not.toMatch(/שאלה\s*\d+/);
+    expect(stem).not.toContain('כל צורה');
+    if (stem.includes('נקודות')) {
+      const svgCount = await page
+        .locator('.question-card')
+        .first()
+        .locator('.question-figure svg circle, .question-figure svg ellipse')
+        .count();
+      expect(svgCount).toBeGreaterThan(0);
+    }
+  }
+});
+
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({
   page,
 }) => {

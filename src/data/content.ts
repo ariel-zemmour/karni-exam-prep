@@ -960,19 +960,10 @@ export function buildContent(): {
         .filter((q) => q.contentTrack !== 'gifted')
         .map((q) => q.stem),
     );
-    // §65 figural variants: the figure generator reuses a small stem
-    // pool. Every gifted figural item gets a chapter suffix PLUS a
-    // per-item ordinal, so no two gifted items share a stem and none
-    //55 equals a Karni stem verbatim (options/figures still differ).
-    let figuralOrdinal62 = 0;
-    const FIGURAL_SUFFIX62: Record<string, string> = {
-      'matrix-3x3': ' במטריצה של שלוש על שלוש, כל צורה וכל מילוי מופיעים פעם אחת בכל שורה ובכל עמודה.',
-      'shape-series-rotation': ' בסדרה, בכל צעד הצורה מסתובבת בצעד אחד קבוע.',
-      'arrow-series': ' בסדרת החיצים, החץ מסתובב בצעדים קבועים.',
-      'mirror-vs-rotation': ' שימו לב להבדל בין תמונת מראה לבין סיבוב.',
-      'odd-figure-out': ' שלוש צורות שייכות לקבוצה ואחת שונה מהן.',
-      'dots-per-column': ' סופרים את הנקודות בכל עמודה.',
-    };
+    // §68: gifted figural stems are neutral instructions ONLY. Rules
+    // live in explanations (§38). Distinctness comes from the figures
+    // and options themselves (deduped via giftedKeys62), never from
+    // appended rule text or "שאלה N" labels in the stem.
     const giftedKeys62 = new Set<string>();
     const genGiftedOne = (
       chapterId: string,
@@ -987,12 +978,10 @@ export function buildContent(): {
         // with solver-valid items (still original, still checked).
         const effectiveKey = generatorKey;
         const raw = genGiftedRaw(effectiveKey, difficulty);
+        // §68.2: figural matrix stems are the neutral instruction only.
         const rawForAccept =
-          raw.topicId === 'figures' && FIGURAL_SUFFIX62[chapterId]
-            ? {
-                ...raw,
-                stem: `${raw.stem}${FIGURAL_SUFFIX62[chapterId]} שאלה ${++figuralOrdinal62}:`,
-              }
+          raw.topicId === 'figures'
+            ? { ...raw, stem: 'איזו צורה חסרה במשבצת השאלה?' }
             : raw;
         if (karniStems62.has(rawForAccept.stem)) {
           reasons62.karniStem = (reasons62.karniStem ?? 0) + 1;
@@ -1141,6 +1130,42 @@ export function buildContent(): {
     if (kept62.length !== questions.length) {
       questions.splice(0, questions.length, ...kept62);
     }
+  }
+
+  // ---- §68 stem cleanup (both sets, after generation) ----
+  // 1) Matrix/figural stems become the neutral instruction only
+  //    (rule text lives in explanations, shown after בדיקה, §38/§68.2).
+  // 2) Trailing "שאלה N:" labels are stripped from every stem.
+  // 3) "נקודות" stems keep the word only when the figure really has dots.
+  {
+    const RULE_LEAK68 = [
+      'כל צורה',
+      'כל מילוי',
+      'פעם אחת בכל שורה',
+      'בכל שורה ובכל עמודה',
+      'במטריצה של שלוש על שלוש',
+    ];
+    for (const q of questions) {
+      if (q.topicId === 'figures' && q.contentTrack === 'gifted' && q.figure) {
+        q.stem = 'איזו צורה חסרה במשבצת השאלה?';
+      } else if (RULE_LEAK68.some((p) => q.stem.includes(p))) {
+        q.stem = q.stem.replace(
+          /\s*(במטריצה של שלוש על שלוש[^\n]*|כל צורה[^\n]*|כל מילוי[^\n]*|פעם אחת בכל שורה[^\n]*|בכל שורה ובכל עמודה[^\n]*)/g,
+          '',
+        ).trim();
+      }
+      q.stem = q.stem.replace(/\s*שאלה\s*\d+\s*:?\s*$/u, '').trim();
+      if (q.stem.includes('נקודות')) {
+        const hasDots = (q.figure?.cells ?? []).some((c) =>
+          c.shapes.some((s) => s.fill === 'dots'),
+        );
+        if (!hasDots) {
+          q.stem = 'איזו צורה אינה מתאימה לשאר?';
+        }
+      }
+    }
+    // Identical neutral stems are fine: figures/options distinguish
+    // items, numbering is rendered by the UI header only (§68.2).
   }
 
   // §56.1: every item carries its content set; the library filters by it.
