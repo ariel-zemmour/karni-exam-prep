@@ -952,6 +952,38 @@ test('§66: clean sheet titles, ≥10 exams per track, interleaved distinct-trac
   await expect(page.locator('.level-stop').first()).toBeVisible();
 });
 
+test('§67 sidebar badge: shows track under logo on every page, switches, and fits the mobile drawer', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.track-badge.karni')).toContainText('מסלול: קרני');
+  await expect(page.locator('.track-badge.karni')).toHaveAttribute(
+    'aria-label',
+    'מסלול פעיל: קרני',
+  );
+  for (const route of ['exams', 'review', 'games'] as const) {
+    await page.goto(`/#/${route}`);
+    await expect(page.locator('.track-badge.karni')).toBeVisible();
+  }
+  // Switch via the home box; badge updates immediately everywhere.
+  await page.goto('/');
+  await page.locator('.track-switch-box button').click();
+  await expect(page.locator('.track-badge.gifted')).toContainText('מסלול: מחוננים');
+  await expect(page.locator('.track-badge.gifted')).toHaveAttribute(
+    'aria-label',
+    'מסלול פעיל: מחוננים',
+  );
+  await page.goto('/#/exams');
+  await expect(page.locator('.track-badge.gifted')).toBeVisible();
+
+  // Mobile drawer at 360px also shows the badge.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  await page.locator('.menu-button').click();
+  await expect(page.locator('.sidebar.open .track-badge.gifted')).toBeVisible();
+  await page.screenshot({ path: `test-results/section67-badge-360.png` });
+});
+
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({
   page,
 }) => {

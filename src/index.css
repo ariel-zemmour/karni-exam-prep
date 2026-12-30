@@ -136,6 +136,28 @@ select {
   line-height: 1.25;
 }
 
+/* §67.1: active-track badge under the logo/title in the sidebar. */
+.track-badge {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.4;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.track-badge.karni {
+  background: #ffd166;
+  color: #3d2c00;
+}
+
+.track-badge.gifted {
+  background: #7bf1a8;
+  color: #04331a;
+}
+
 .main-nav ul {
   list-style: none;
   margin: 0;

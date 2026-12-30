@@ -165,6 +165,18 @@ export default function Layout() {
           <span className="brand-name">{he.brand.name}</span>
         </Link>
 
+        {/* §67.1: active-track badge directly under the logo/title. */}
+        <p
+          className={
+            isGiftedView() ? 'track-badge gifted' : 'track-badge karni'
+          }
+          aria-label={
+            isGiftedView() ? 'מסלול פעיל: מחוננים' : 'מסלול פעיל: קרני'
+          }
+        >
+          {isGiftedView() ? 'מסלול: מחוננים' : 'מסלול: קרני'}
+        </p>
+
         <nav aria-label={he.nav.primary} className="main-nav">
           <ul>
             {buildNavItems(isGiftedView()).map((item) => (

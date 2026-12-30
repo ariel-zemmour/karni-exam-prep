@@ -426,6 +426,24 @@ test('prod §66: clean titles, ≥10 exams per track, interleaved games', async 
   await expect(page.locator('body')).not.toContainText('התוכן יתווסף בקרוב');
 });
 
+test('prod §67: sidebar badge under logo switches with track, incl. mobile drawer', async ({
+  page,
+}) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/');
+  await expect(page.locator('.track-badge.karni')).toContainText('מסלול: קרני');
+  for (const route of ['exams', 'review', 'games'] as const) {
+    await page.goto(`https://karni5.vercel.app/#/${route}`);
+    await expect(page.locator('.track-badge.karni')).toBeVisible();
+  }
+  await page.goto('https://karni5.vercel.app/');
+  await page.locator('.track-switch-box button').click();
+  await expect(page.locator('.track-badge.gifted')).toContainText('מסלול: מחוננים');
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.locator('.menu-button').click();
+  await expect(page.locator('.sidebar.open .track-badge.gifted')).toBeVisible();
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');

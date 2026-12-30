@@ -2362,6 +2362,32 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §67 sidebar active-track badge under the logo ---
+{
+  const layout67 = readFileSync(join(process.cwd(), 'src', 'components', 'Layout.tsx'), 'utf8');
+  const brandIdx67 = layout67.indexOf('className="brand"');
+  const badgeIdx67 = layout67.indexOf('track-badge');
+  if (brandIdx67 < 0 || badgeIdx67 < 0 || badgeIdx67 < brandIdx67) {
+    errors.push('§67: sidebar must render the track badge directly below the logo/title header');
+  }
+  for (const required67 of [
+    'מסלול: קרני',
+    'מסלול: מחוננים',
+    'מסלול פעיל: קרני',
+    'מסלול פעיל: מחוננים',
+    'track-badge karni',
+    'track-badge gifted',
+  ]) {
+    if (!layout67.includes(required67)) {
+      errors.push(`§67: Layout.tsx is missing badge text/class: ${required67}`);
+    }
+  }
+  const css67 = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');
+  if (!css67.includes('.track-badge') || !css67.includes('.track-badge.karni') || !css67.includes('.track-badge.gifted')) {
+    errors.push('§67: track badge styles (karni/gifted) are missing');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));
