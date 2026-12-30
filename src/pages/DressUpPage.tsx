@@ -9,8 +9,8 @@ import {
 import { he } from '../i18n/he';
 import { useStoreVersion } from '../hooks/useStoreVersion';
 import {
-  getAllGameLevels,
   getBearOutfit,
+  getTotalStarsBothTracks,
   setBearOutfit,
 } from '../lib/storage';
 import type { BearOutfit } from '../lib/storage';
@@ -25,10 +25,8 @@ const TABS: { id: Tab; labelHe: string }[] = [
 ];
 
 function totalStars(): number {
-  return Object.values(getAllGameLevels()).reduce(
-    (sum, rec) => sum + (rec?.stars ?? 0),
-    0,
-  );
+  // §73.2: the bear is shared — stars from BOTH tracks unlock items.
+  return getTotalStarsBothTracks();
 }
 
 /**

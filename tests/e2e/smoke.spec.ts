@@ -1154,6 +1154,74 @@ test('§72: dress-up room changes fur + glasses, saves, and the map bear updates
   );
 });
 
+test('§73: character button by profile circle keeps the same bear across tracks', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const btn = page.locator('.character-edit-btn');
+  await expect(btn).toBeVisible();
+  await expect(btn).toHaveAttribute('aria-label', 'עריכת הדמות');
+  await expect(btn).toContainText('הדמות שלי');
+  await expect(btn.locator('.mascot')).toHaveCount(1);
+  // Adjacent to (right of) the profile circle, no overlap at 1280px.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const btnBox = await btn.boundingBox();
+  const profileBox = await page.locator('.topbar-profile .profile-circle').boundingBox();
+  expect(btnBox).not.toBeNull();
+  expect(profileBox).not.toBeNull();
+  const overlaps =
+    btnBox!.x < profileBox!.x + profileBox!.width &&
+    profileBox!.x < btnBox!.x + btnBox!.width &&
+    btnBox!.y < profileBox!.y + profileBox!.height &&
+    profileBox!.y < btnBox!.y + btnBox!.height;
+  expect(overlaps).toBe(false);
+
+  // Sky fur costs 30 stars (§72.2): seed Karni stars so it unlocks.
+  await page.evaluate(() => {
+    const key = 'karni.v1.gameLevels';
+    const all: Record<string, unknown> = {};
+    for (const g of ['mathRace', 'series', 'analogies', 'words', 'memory', 'oddOne', 'shapes', 'ladder']) {
+      for (const d of [1, 2, 3]) {
+        all[`karni.${g}:${d}`] = { stars: 3, best: 0, plays: 1 };
+      }
+    }
+    localStorage.setItem(key, JSON.stringify(all));
+  });
+  await btn.click();
+  await page.reload();
+  await expect(page.locator('h1')).toContainText('הדמות שלי');
+  await page.getByRole('button', { name: 'שמיים כחולים' }).click();
+  await page.getByRole('button', { name: /שמירה/ }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
+    )
+    .toContain('"fur":"sky"');
+
+  // Switch tracks on home: bear stays sky everywhere.
+  await page.goto('/');
+  await page.locator('.track-switch-box button').click();
+  await expect(page.locator('.character-edit-btn .mascot')).toHaveAttribute('data-fur', 'sky');
+  await page.goto('/#/games');
+  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-fur', 'sky');
+
+  // 360px: button still fits without horizontal scroll or overlap.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollW).toBeLessThanOrEqual(361);
+  const btn360 = await page.locator('.character-edit-btn').boundingBox();
+  const prof360 = await page.locator('.topbar-profile .profile-circle').boundingBox();
+  expect(btn360).not.toBeNull();
+  expect(prof360).not.toBeNull();
+  const overlaps360 =
+    btn360!.x < prof360!.x + prof360!.width &&
+    prof360!.x < btn360!.x + btn360!.width &&
+    btn360!.y < prof360!.y + prof360!.height &&
+    prof360!.y < btn360!.y + btn360!.height;
+  expect(overlaps360).toBe(false);
+});
+
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({
   page,
 }) => {

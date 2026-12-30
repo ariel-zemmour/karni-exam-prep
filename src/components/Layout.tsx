@@ -263,6 +263,18 @@ export default function Layout() {
           <span className="topbar-greeting">
             {name ? format(he.home.greeting, { name }) : he.home.greetingNoName}
           </span>
+          {/* §73.1: character editor button next to the profile circle. */}
+          <span className="topbar-character">
+            <Link
+              to="/dressup"
+              className="character-edit-btn"
+              aria-label="עריכת הדמות"
+              title="עריכת הדמות"
+            >
+              <Mascot className="character-edit-mascot" mood="happy" />
+              <span className="character-edit-label">הדמות שלי</span>
+            </Link>
+          </span>
           <span className="topbar-profile">
             <ProfileButton />
           </span>

@@ -1818,11 +1818,61 @@ select {
   color: var(--muted, #6b6480);
 }
 
-/* Profile circle (§23) */
+/* Profile circle (§23) + character editor (§73.1) */
 .topbar-profile {
   margin-right: auto;
   display: flex;
   align-items: center;
+  flex: none;
+}
+
+.topbar-character {
+  margin-right: auto;
+}
+
+.topbar-character {
+  display: flex;
+  align-items: center;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.character-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: var(--surface-soft, #efeaff);
+  color: inherit;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.character-edit-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.character-edit-mascot {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+
+.character-edit-mascot svg {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 899px) {
+  .character-edit-label {
+    display: none;
+  }
 }
 
 .drawer-close-btn {

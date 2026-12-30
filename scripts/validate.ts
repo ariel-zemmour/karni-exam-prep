@@ -2614,6 +2614,32 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §73 character button by profile circle + one shared bear ---
+{
+  const layout73 = readFileSync(join(process.cwd(), 'src', 'components', 'Layout.tsx'), 'utf8');
+  const profileIdx73 = layout73.indexOf('topbar-profile');
+  const charIdx73 = layout73.indexOf('character-edit-btn');
+  if (charIdx73 < 0 || profileIdx73 < 0 || charIdx73 > profileIdx73) {
+    errors.push('§73: character editor button must sit adjacent (before) the profile circle in the topbar');
+  }
+  for (const required73 of ['עריכת הדמות', 'הדמות שלי', '/dressup']) {
+    if (!layout73.includes(required73)) {
+      errors.push(`§73: Layout.tsx missing character button text/route: ${required73}`);
+    }
+  }
+  const storage73 = readFileSync(join(process.cwd(), 'src', 'lib', 'storage.ts'), 'utf8');
+  if (/bearOutfit\.(karni|gifted)/.test(storage73)) {
+    errors.push('§73: bearOutfit must be a single global key (no track suffix)');
+  }
+  if (!storage73.includes('getTotalStarsBothTracks')) {
+    errors.push('§73: total stars must sum both tracks for the shared bear');
+  }
+  const css73 = readFileSync(join(process.cwd(), 'src', 'index.css'), 'utf8');
+  if (!css73.includes('.character-edit-btn') || !css73.includes('min-width: 44px') || !css73.includes('min-height: 44px')) {
+    errors.push('§73: character button needs a ≥44px touch target');
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));

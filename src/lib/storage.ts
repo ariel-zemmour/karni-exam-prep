@@ -334,6 +334,15 @@ export function getAllGameLevels(): Record<string, GameLevelRecord> {
   return allGameLevelsForTrack(trackKeyPrefix());
 }
 
+/** §73.2: total stars summed across BOTH tracks for the shared bear. */
+export function getTotalStarsBothTracks(): number {
+  const karni = allGameLevelsForTrack('karni.');
+  const gifted = allGameLevelsForTrack('gifted.');
+  const sum = (recs: Record<string, GameLevelRecord>) =>
+    Object.values(recs).reduce((a, r) => a + (r?.stars ?? 0), 0);
+  return sum(karni) + sum(gifted);
+}
+
 /** Record a finished level attempt; stars/best only ever grow. */
 export function recordGameLevel(
   gameId: GameId,

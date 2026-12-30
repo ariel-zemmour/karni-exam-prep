@@ -46,7 +46,7 @@ and run under `npm run test:e2e:prod` with `KARNI_PROD_E2E=1`
 
 | Suite | Tests | Passed | Skipped | Reads from |
 | --- | --- | --- | --- | --- |
-| Unit (`npm test`) | 301 | 301 | 0 | shared (+ Karni items; Gifted set contributes items) |
+| Unit (`npm test`) | 305 | 305 | 0 | shared (+ Karni items; Gifted set contributes items) |
 | E2E local (`npm run test:e2e`) | 48 | 34 | 14 (production-only specs skip locally) | shared (Karni flows + Gifted empty-state) |
 | Production smoke (`npm run smoke:prod`) | 2 domains | 2 | 0 | shared (both production addresses) |
 | Production e2e (`npm run test:e2e:prod`) | 14 | 14 | 0 | shared |
@@ -90,6 +90,8 @@ added in §70 (separate maps, disjoint pools, per-track rendering);
 §69 tag expectations were updated in place to the §70 map tags.
 Count change 297 → 301: four `tests/section71.test.ts` tests were
 added in §71 (adventure map, race progress, ladder rungs, stages).
+Count change 301 → 305: four `tests/section73.test.ts` tests were
+added in §73 (button placement, shared bear, summed stars).
 Count change 301 → 304: three `tests/section72.test.ts` tests were
 added in §72 (outfit persistence + layers, locked items, star unlocks).
 
@@ -146,6 +148,7 @@ by design). Counts from `npx vitest list` at the §57 run (232);
 | tests/section70.test.ts | 4 | Both sets (separate maps, disjoint pools) |
 | tests/section71.test.ts | 4 | Both sets (interactive stages, adventure map) |
 | tests/section72.test.ts | 3 | Shared (bear outfit persistence + unlocks) |
+| tests/section73.test.ts | 4 | Shared (character button, shared bear, summed stars) |
 | tests/settings.test.ts | 6 | Shared (settings store) |
 | tests/sidebar.test.ts | 4 | Shared (layout) |
 | tests/siteTour.test.ts | 4 | Shared |

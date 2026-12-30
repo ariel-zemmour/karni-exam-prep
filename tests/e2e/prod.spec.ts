@@ -533,6 +533,34 @@ test('prod §72: dress-up room saves outfit and the map bear updates', async ({ 
   await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-glasses', 'smart');
 });
 
+test('prod §73: character button by profile, same bear across tracks', async ({ page }) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  await page.goto('https://karni5.vercel.app/');
+  const btn = page.locator('.character-edit-btn');
+  await expect(btn).toBeVisible();
+  await expect(btn).toHaveAttribute('aria-label', 'עריכת הדמות');
+  await page.evaluate(() => {
+    const key = 'karni.v1.gameLevels';
+    const all: Record<string, unknown> = {};
+    for (const g of ['mathRace', 'series', 'analogies', 'words', 'memory', 'oddOne', 'shapes', 'ladder']) {
+      for (const d of [1, 2, 3]) {
+        all[`karni.${g}:${d}`] = { stars: 3, best: 0, plays: 1 };
+      }
+    }
+    localStorage.setItem(key, JSON.stringify(all));
+  });
+  await btn.click();
+  await page.reload();
+  await expect(page.locator('h1')).toContainText('הדמות שלי');
+  await page.getByRole('button', { name: 'שמיים כחולים' }).click();
+  await page.getByRole('button', { name: /שמירה/ }).click();
+  await page.goto('https://karni5.vercel.app/');
+  await page.locator('.track-switch-box button').click();
+  await expect(page.locator('.character-edit-btn .mascot')).toHaveAttribute('data-fur', 'sky');
+  await page.goto('https://karni5.vercel.app/#/games');
+  await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-fur', 'sky');
+});
+
 for (const base of BASES) {
   test(`prod: one question on a review sheet works at ${base}`, async ({ page }) => {
     test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
