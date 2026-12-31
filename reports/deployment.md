@@ -159,3 +159,34 @@ Fresh-build check after the fixes: the build events of the new
 production deployment contain only the platform `cache-dir` warning
 (×3 mentions); the deprecated-dependency and install-scripts
 warnings are gone.
+
+## §66 3D dress-up deployment (2026-12-31)
+
+- Commit `1c425fa` "Section 66: real three.js character preview for
+  dress-up…" pushed to `main`.
+- Production deployment `dpl_4Rs2maRPztofZARgWjB9syW5zTsp`
+  (`https://karni-exam-prep-3fx8kdy8q-ariel-9d45.vercel.app`), Ready,
+  promoted to both production aliases.
+- `npm run smoke:prod`: both `karni5.vercel.app` and
+  `karni-exam-prep.vercel.app` serve the same build (SMOKE OK).
+- `KARNI_PROD_E2E=1 npm run test:e2e:prod -- --workers=1`: 26/26
+  passed, including `prod §66: 3D character drags, switches, wears a
+  shirt, rotates, saves and reloads on karni5`.
+- `three@0.188.0` is bundled offline (no CDN) and lives only in the
+  lazy `DressUpPage` chunk (build output: `DressUpPage-*.js` ~669 kB,
+  5 GLB models ~29–34 kB each); the entry chunk does not contain
+  three.js. The main entry bundle is unchanged in behavior.
+- §66 screenshots (production run, `reports/screenshots/`):
+  `prod-dressup-66-initial.png`, `prod-dressup-66-after-drag.png`,
+  `prod-dressup-66-human.png`, `prod-dressup-66-rotated.png`,
+  `prod-dressup-66-reloaded.png`; local run: `dressup-66-initial.png`,
+  `dressup-66-after-drag.png`, `dressup-66-human.png`,
+  `dressup-66-shirt.png`, `dressup-66-rotated.png`,
+  `dressup-66-saved.png`, `dressup-66-reloaded.png`.
+- Build note: Vite prints a >500 kB chunk advisory for the lazy
+  `DressUpPage` chunk only (three.js). It is not suppressed in
+  `vite.config.ts` (§30); the chunk is loaded only when visiting
+  `/dressup`.
+- Higher-quality 3D models need a designer or a licensed asset; the
+  current models are original primitives (see `reports/content-review.md`,
+  §66 note).

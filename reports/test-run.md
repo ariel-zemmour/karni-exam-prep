@@ -6,7 +6,56 @@ as passed (§64.1). Raw outputs: `reports/runs/` (timestamp + commit
 in each filename, §64.2).
 (Reference to the §57 chapter map: זמני, ממתין לאישור מהמכון.)
 
-Latest raw runs (2026-12-29 15:24, commit `a9bd166`):
+Latest raw runs (2026-12-31 15:41, commit `1c425fa` — §66 3D preview):
+
+- Unit: `reports/runs/20261231-154105-1c425fa-unit.txt` — summary:
+  "Test Files 51 passed (51); Tests 327 passed (327)".
+- E2E local: `reports/runs/20261231-154105-1c425fa-e2e-local.txt` —
+  summary: "26 skipped; 46 passed (5.5m)".
+- Smoke: `reports/runs/20261231-154105-1c425fa-smoke.txt` — summary:
+  "SMOKE OK: both addresses serve the same build".
+- E2E production: `reports/runs/20261231-154105-1c425fa-e2e-prod.txt`
+  — summary: "26 passed (2.5m)".
+- Validator: 4010 questions, 43 passages, 106 quizzes; 0 errors.
+- Audits: 3978 checked (3957 VALID, 21 UNDERSPECIFIED, 0 CONTRADICTORY,
+  0 MALFORMED).
+
+### Skipped tests in the latest local E2E run (§64.1)
+
+26 skipped, 0 failed, 46 passed. All 26 skips are the production
+specs in `tests/e2e/prod.spec.ts` (`test.skip` unless
+`KARNI_PROD_E2E=1`); every one of them ran and passed in the
+production suite above (26 passed), so none is counted in the local
+pass total. Names (as listed in the raw run):
+
+1. prod §39: first-visit tour panel on karni5, dismiss persists, settings replays
+2. prod §40: narration OFF in settings silences the tour video (captions only)
+3. prod §41: each renamed grades 7-9 exam has no English words, and a variable equation renders
+4. prod §46: exam pause stops the clock and removes questions from the DOM
+5. prod §47: scratch area draws, pauses hidden, resumes with content, review excludes it
+6. prod §48: exam-a-1 hides Q44/Q45 stems and arithmetic is two-operation
+7. prod §49: scratch area does not cover options and drawing never selects
+8. prod §50: exam-a-1 expressions render as isolated LTR blocks
+9. prod §51: exam-a-1 has 100 items and Q61 is a level-2+ replacement
+10. prod §52: exam-a-1 Q73 malformed equation is hidden, exam keeps 100
+11. prod §53: only=1 shows one question with its own explanation and video button
+12. prod §62: Gifted view shows real exams, sheets, videos and games, no placeholder
+13. prod §55: home switch box toggles Gifted/Karni and the choice survives reload
+14. prod §66: clean titles, ≥10 exams per track, interleaved games
+15. prod §67: sidebar badge under logo switches with track, incl. mobile drawer
+16. prod §68: sheet-gifted-1 stems have no rule leaks or internal numbering
+17. prod §69/§70: clean bear bubble and Gifted defined-operation level-1 tag
+18. prod §70: Karni and Gifted game maps are completely distinct
+19. prod §71: adventure map + race stage render on karni5
+20. prod §72: dress-up room saves outfit and the map bear updates
+21. prod §73: character button by profile, same bear across tracks
+22. prod §74: royal kit equips from thumbnails and shows on the bear
+23. prod §65: dress-up picker saves a human outfit that survives reload
+24. prod §66: 3D character drags, switches, wears a shirt, rotates, saves and reloads on karni5
+25. prod: one question on a review sheet works at https://karni5.vercel.app
+26. prod: one question on a review sheet works at https://karni-exam-prep.vercel.app
+
+Previous raw runs (2026-12-29 15:24, commit `a9bd166`):
 
 - Unit: `reports/runs/20261229-152446-a9bd166-unit.txt` — summary:
   "Test Files 38 passed (38); Tests 265 passed (265)".
@@ -47,9 +96,9 @@ and run under `npm run test:e2e:prod` with `KARNI_PROD_E2E=1`
 | Suite | Tests | Passed | Skipped | Reads from |
 | --- | --- | --- | --- | --- |
 | Unit (`npm test`) | 327 | 327 | 0 | shared (+ Karni items; Gifted set contributes items) |
-| E2E local (`npm run test:e2e`) | 48 | 34 | 14 (production-only specs skip locally) | shared (Karni flows + Gifted empty-state) |
+| E2E local (`npm run test:e2e`) | 72 | 46 | 26 (production-only specs skip locally) | shared (Karni flows + Gifted empty-state) |
 | Production smoke (`npm run smoke:prod`) | 2 domains | 2 | 0 | shared (both production addresses) |
-| Production e2e (`npm run test:e2e:prod`) | 14 | 14 | 0 | shared |
+| Production e2e (`npm run test:e2e:prod`) | 26 | 26 | 0 | shared |
 | Validator (`npm run validate`) | 1 run | passed (0 errors) | 0 | Karni + shared; Gifted guards (§56/§57/§58 blocks) |
 
 Count change 232 → 236: four `tests/section58.test.ts` verification
@@ -96,6 +145,12 @@ Count change 305 → 309: four `tests/section74.test.ts` tests were
 added in §74 (10+ per category, thumbnails, royal kit, migration).
 Count change 301 → 304: three `tests/section72.test.ts` tests were
 added in §72 (outfit persistence + layers, locked items, star unlocks).
+Count change 318 → 327: nine `tests/section66dressup3d.test.ts` tests
+were added in §66 (rotation drag/release/45°/360°, GLB size+parts,
+one-character switch + bear disposal, clothing part attachment,
+incompatible clothing, single-slot replacement); the old §65 rotation
+test in `tests/section65dressup.test.ts` was replaced in place by the
+§66.6 no-WebGL fallback test (file stays at 6 tests).
 
 ## Unit suite by file and set (§58.1)
 
