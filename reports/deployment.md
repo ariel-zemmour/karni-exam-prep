@@ -190,3 +190,30 @@ warnings are gone.
 - Higher-quality 3D models need a designer or a licensed asset; the
   current models are original primitives (see `reports/content-review.md`,
   §66 note).
+
+## §75 3D dressing-room upgrade deployment (2026-12-31)
+
+- Commit `0703d93` "§75: 3D dressing room layout, remove options,
+  full-turn 360, brand/Hebrew validation, tests" pushed to `main`.
+- Production deployment `dpl_BLujABHA3THXiBU1TaHpT9c5G53u`
+  (`https://karni-exam-prep-rehm5jia1-ariel-9d45.vercel.app`), Ready,
+  promoted to both production aliases (`https://karni5.vercel.app`).
+- `npm run smoke:prod`: both `karni5.vercel.app` and
+  `karni-exam-prep.vercel.app` serve the same build (SMOKE OK), raw
+  run `reports/runs/20261231-160401-0703d93-smoke.txt`.
+- `KARNI_PROD_E2E=1 npm run test:e2e:prod -- --workers=1`: 27/27
+  passed, raw run `reports/runs/20261231-160409-0703d93-e2e-prod.txt`,
+  including the new `prod dress-up room: drag, 360° turn, 45° arrows,
+  bear→human, clothing isolation, remove, save+reload - screenshots`.
+- Local suites (`reports/runs/20261231-155651-0703d93-unit.txt`,
+  `reports/runs/20261231-155754-0703d93-e2e-local.txt`): unit
+  337/337 (52 files); E2E local 47 passed, 27 skipped (all
+  production-only specs), 0 failed.
+- No CDN: `three@0.188.0` stays bundled only in the lazy `DressUpPage`
+  chunk (~674 kB; Vite >500 kB advisory only, not suppressed). GLB
+  models are 29–34 kB each.
+- Screenshots (production, `reports/screenshots/`):
+  `prod-dressup-room-01-open.png` through
+  `prod-dressup-room-11-reloaded.png`; local:
+  `dressup-room-01-open.png` through
+  `dressup-room-12-mobile.png` (plus refreshed §65/§66 screenshots).

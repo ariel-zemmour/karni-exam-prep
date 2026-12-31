@@ -6,26 +6,26 @@ as passed (§64.1). Raw outputs: `reports/runs/` (timestamp + commit
 in each filename, §64.2).
 (Reference to the §57 chapter map: זמני, ממתין לאישור מהמכון.)
 
-Latest raw runs (2026-12-31 15:41, commit `1c425fa` — §66 3D preview):
+Latest raw runs (2026-12-31 15:56, commit `0703d93` — §75 3D dressing room):
 
-- Unit: `reports/runs/20261231-154105-1c425fa-unit.txt` — summary:
-  "Test Files 51 passed (51); Tests 327 passed (327)".
-- E2E local: `reports/runs/20261231-154105-1c425fa-e2e-local.txt` —
-  summary: "26 skipped; 46 passed (5.5m)".
-- Smoke: `reports/runs/20261231-154105-1c425fa-smoke.txt` — summary:
+- Unit: `reports/runs/20261231-155651-0703d93-unit.txt` — summary:
+  "Test Files 52 passed (52); Tests 337 passed (337)".
+- E2E local: `reports/runs/20261231-155754-0703d93-e2e-local.txt` —
+  summary: "27 skipped; 47 passed (4.8m)".
+- Smoke: `reports/runs/20261231-160401-0703d93-smoke.txt` — summary:
   "SMOKE OK: both addresses serve the same build".
-- E2E production: `reports/runs/20261231-154105-1c425fa-e2e-prod.txt`
-  — summary: "26 passed (2.5m)".
+- E2E production: `reports/runs/20261231-160409-0703d93-e2e-prod.txt`
+  — summary: "27 passed (2.5m)".
 - Validator: 4010 questions, 43 passages, 106 quizzes; 0 errors.
 - Audits: 3978 checked (3957 VALID, 21 UNDERSPECIFIED, 0 CONTRADICTORY,
   0 MALFORMED).
 
 ### Skipped tests in the latest local E2E run (§64.1)
 
-26 skipped, 0 failed, 46 passed. All 26 skips are the production
+27 skipped, 0 failed, 47 passed. All 27 skips are the production
 specs in `tests/e2e/prod.spec.ts` (`test.skip` unless
 `KARNI_PROD_E2E=1`); every one of them ran and passed in the
-production suite above (26 passed), so none is counted in the local
+production suite above (27 passed), so none is counted in the local
 pass total. Names (as listed in the raw run):
 
 1. prod §39: first-visit tour panel on karni5, dismiss persists, settings replays
@@ -54,6 +54,7 @@ pass total. Names (as listed in the raw run):
 24. prod §66: 3D character drags, switches, wears a shirt, rotates, saves and reloads on karni5
 25. prod: one question on a review sheet works at https://karni5.vercel.app
 26. prod: one question on a review sheet works at https://karni-exam-prep.vercel.app
+27. prod dress-up room: drag, 360° turn, 45° arrows, bear→human, clothing isolation, remove, save+reload — screenshots
 
 Previous raw runs (2026-12-29 15:24, commit `a9bd166`):
 
@@ -95,10 +96,10 @@ and run under `npm run test:e2e:prod` with `KARNI_PROD_E2E=1`
 
 | Suite | Tests | Passed | Skipped | Reads from |
 | --- | --- | --- | --- | --- |
-| Unit (`npm test`) | 327 | 327 | 0 | shared (+ Karni items; Gifted set contributes items) |
-| E2E local (`npm run test:e2e`) | 72 | 46 | 26 (production-only specs skip locally) | shared (Karni flows + Gifted empty-state) |
+| Unit (`npm test`) | 337 | 337 | 0 | shared (+ Karni items; Gifted set contributes items) |
+| E2E local (`npm run test:e2e`) | 74 | 47 | 27 (production-only specs skip locally) | shared (Karni flows + Gifted empty-state) |
 | Production smoke (`npm run smoke:prod`) | 2 domains | 2 | 0 | shared (both production addresses) |
-| Production e2e (`npm run test:e2e:prod`) | 26 | 26 | 0 | shared |
+| Production e2e (`npm run test:e2e:prod`) | 27 | 27 | 0 | shared |
 | Validator (`npm run validate`) | 1 run | passed (0 errors) | 0 | Karni + shared; Gifted guards (§56/§57/§58 blocks) |
 
 Count change 232 → 236: four `tests/section58.test.ts` verification
@@ -151,6 +152,12 @@ one-character switch + bear disposal, clothing part attachment,
 incompatible clothing, single-slot replacement); the old §65 rotation
 test in `tests/section65dressup.test.ts` was replaced in place by the
 §66.6 no-WebGL fallback test (file stays at 6 tests).
+Count change 327 → 337: ten `tests/section-dressup-room.test.ts` tests
+were added in §75 (drag, 45° arrows, full-turn 360° control, model
+parts + hat anchor, one-character switch + bear disposal, incompatible
+clothing, category isolation manager+page, none/remove for every
+category, Hebrew-only catalogs, save + remount restore without
+changing stars/profile); no test was removed.
 
 ## Unit suite by file and set (§58.1)
 
@@ -158,7 +165,8 @@ Set key: **Karni** = reads only the Karni content set; **Shared** =
 shared code with no set-specific content; **Empty-gifted** = asserts
 the Gifted set is empty / filters by view (reads zero Gifted items
 by design). Counts (232 at §57; §65-dressup added 6 → 318; §66-3D added 9
-`tests/section66dressup3d.test.ts` → 327).
+`tests/section66dressup3d.test.ts` → 327; §75 dress-up room added 10
+`tests/section-dressup-room.test.ts` → 337).
 +4 from §58, +1 from §59, +6 from §60, +4 from §61, +9 from §62,
 +9 from §63, +4 from §64, +4 from §65, +8 from §66, +3 from §67,
 +5 from §68, +4 from §69, +4 from §70, +4 from §71, +3 from §72,
@@ -211,13 +219,14 @@ by design). Counts (232 at §57; §65-dressup added 6 → 318; §66-3D added 9
 | tests/section74.test.ts | 3 | Shared (full-body bear, thumbnails, royal kit) |
 | tests/section65dressup.test.ts | 6 | Shared (picker, fallback static preview, brands, locks, saving) |
 | tests/section66dressup3d.test.ts | 9 | Shared (3D rotation controller, GLB models, switching/disposal, clothing parts) |
+| tests/section-dressup-room.test.ts | 10 | Shared (dress-up room UI, 360° turn, none options, models, save/restore) |
 | tests/settings.test.ts | 6 | Shared (settings store) |
 | tests/sidebar.test.ts | 4 | Shared (layout) |
 | tests/siteTour.test.ts | 4 | Shared |
 | tests/solvers.test.ts | 11 | Karni (+ synthetic) |
 | tests/storage.test.ts | 8 | Shared (storage) |
 | tests/videoTimeline.test.ts | 12 | Karni (videos) |
-| **Unit total** | **327** | |
+| **Unit total** | **337** | |
 
 ## §59.2 — the four "checks provisional map" tests
 
