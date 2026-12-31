@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import Mascot from '../components/Mascot';
+import { useMemo, useRef, useState } from 'react';
+import DressUp3DPreview from '../components/DressUp3DPreview';
+import type { DressUp3DPreviewHandle } from '../components/DressUp3DPreview';
 import {
   ACCESSORIES,
   FUR_COLORS,
@@ -7,7 +8,7 @@ import {
   PANTS,
   SHIRTS,
   SHOES,
-  furOf,
+  type DressupItemDef,
 } from '../components/BearLayers';
 import { he } from '../i18n/he';
 import { useStoreVersion } from '../hooks/useStoreVersion';
@@ -277,10 +278,10 @@ function Thumb({ tab, id }: { tab: Tab; id: string }) {
   );
 }
 
-function categoryDefs(tab: Tab) {
+function categoryDefs(tab: Tab): DressupItemDef[] {
   switch (tab) {
     case 'fur':
-      return FUR_COLORS.map((f) => ({ id: f.id, labelHe: f.labelHe, starCost: f.starCost }));
+      return FUR_COLORS;
     case 'hat':
       return HATS;
     case 'accessory':
@@ -294,6 +295,13 @@ function categoryDefs(tab: Tab) {
   }
 }
 
+/** §65.1 / §66.4: only items compatible with the selected character appear. */
+function itemsForCharacter(tab: Tab, character: CharacterId): DressupItemDef[] {
+  return categoryDefs(tab).filter(
+    (item) => !item.fits || item.fits.includes(character),
+  );
+}
+
 /**
  * §74 "הדמות שלי" dress-up room: full-body bear preview + 5 Hebrew
  * tabs, every option card with an inline-SVG thumbnail (§74.2).
@@ -304,6 +312,8 @@ export default function DressUpPage() {
   const [tab, setTab] = useState<Tab>('fur');
   const [draft, setDraft] = useState<BearOutfit>(() => getBearOutfit());
   const [rotation, setRotation] = useState(0);
+  const [webglReady, setWebglReady] = useState<boolean | null>(null);
+  const previewRef = useRef<DressUp3DPreviewHandle | null>(null);
   const stars = useMemo(() => getTotalStarsBothTracks(), []);
   const [saved, setSaved] = useState(false);
   const character: CharacterId = draft.character ?? 'bear';
@@ -324,8 +334,13 @@ export default function DressUpPage() {
     if (!fitsCharacter(tab, id)) setTab('shirt');
   };
 
-  const rotate = (delta: number) =>
-    setRotation((r) => (((r + delta) % 360) + 360) % 360);
+  const rotate = (delta: number) => {
+    if (previewRef.current) {
+      previewRef.current.rotateBy(delta);
+    } else {
+      setRotation((r) => (((r + delta) % 360) + 360) % 360);
+    }
+  };
 
   return (
     <div>
@@ -351,32 +366,37 @@ export default function DressUpPage() {
 
       <div className="dressup-room">
         <section className="card dressup-preview" aria-label="תצוגה מקדימה של הדמות">
-          <div
-            className="dressup-rotate-wrap"
-            style={{ transform: `rotateY(${rotation}deg)` }}
-            data-rotation={rotation}
-          >
-            <Mascot mood="cheering" outfit={draft} />
+          <div className="dressup-rotate-wrap" data-rotation={rotation}>
+            <DressUp3DPreview
+              ref={previewRef}
+              character={character}
+              outfit={draft}
+              onRotationChange={setRotation}
+              onWebglChange={setWebglReady}
+            />
           </div>
-          <div className="dressup-rotate-controls" aria-label="סיבוב הדמות">
-            <button
-              type="button"
-              className="chip-button"
-              aria-label="סובב שמאלה"
-              onClick={() => rotate(-45)}
-            >
-              ◀
-            </button>
-            <span aria-hidden="true">360°</span>
-            <button
-              type="button"
-              className="chip-button"
-              aria-label="סובב ימינה"
-              onClick={() => rotate(45)}
-            >
-              ▶
-            </button>
-          </div>
+          {/* §66.6: rotation buttons are hidden when WebGL is unavailable. */}
+          {webglReady === true ? (
+            <div className="dressup-rotate-controls" aria-label="סיבוב הדמות">
+              <button
+                type="button"
+                className="chip-button"
+                aria-label="סובב שמאלה"
+                onClick={() => rotate(-45)}
+              >
+                ◀
+              </button>
+              <span aria-hidden="true">360°</span>
+              <button
+                type="button"
+                className="chip-button"
+                aria-label="סובב ימינה"
+                onClick={() => rotate(45)}
+              >
+                ▶
+              </button>
+            </div>
+          ) : null}
           <div className="dressup-slots" aria-label="אזורי לבוש">
             {TABS.filter((t) => fitsCharacter(t.id, character)).map((t) => (
               <button
@@ -408,11 +428,9 @@ export default function DressUpPage() {
             ))}
           </div>
           <div className="dressup-items">
-            {categoryDefs(tab).map((item) => {
+            {itemsForCharacter(tab, character).map((item) => {
               const locked = stars < item.starCost;
               const selected = draft[tab] === item.id;
-              const furMain = tab === 'fur' ? furOf(draft).main : undefined;
-              void furMain;
               return (
                 <button
                   key={item.id}

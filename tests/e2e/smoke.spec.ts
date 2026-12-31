@@ -1243,9 +1243,9 @@ test('§74: dress-up has SVG thumbnails in all 5 tabs and the royal kit equips o
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
     )
     .toContain('"shirt":"royal-kit"');
-  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-fullbody', 'true');
-  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-shirt', 'royal-kit');
-  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-pants', 'royal-kit');
+  const preview = page.locator('[data-dressup-3d]');
+  await expect(preview).toHaveAttribute('data-shirt', 'royal-kit');
+  await expect(preview).toHaveAttribute('data-pants', 'royal-kit');
   await page.goto('/#/games');
   await expect(page.locator('.bear-guide .mascot')).toHaveAttribute('data-shirt', 'royal-kit');
   await expect(page.locator('body')).not.toContainText('ממתין לאישור');
@@ -1273,9 +1273,74 @@ test('§65 dress-up: picker, rotation, save, reload — with screenshots', async
 
   await page.reload();
   await expect(page.locator('.dressup-preview [data-character="boy"]').first()).toBeVisible();
-  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-shirt', 'royal-kit');
+  await expect(page.locator('[data-dressup-3d]')).toHaveAttribute('data-shirt', 'royal-kit');
   await page.screenshot({ path: `${shots}/dressup-65-after-reload.png` });
   await expect(page.locator('body')).not.toContainText('ממתין לאישור');
+});
+
+test('§66: 3D character drags, switches, wears a shirt, rotates, saves and survives reload — with screenshots', async ({
+  page,
+}) => {
+  const shots = 'reports/screenshots';
+  await page.goto('/#/dressup');
+  const stage = page.locator('[data-dressup-3d]');
+  await expect(stage).toHaveAttribute('data-webgl', 'true');
+  await expect(page.locator('.dressup-3d-canvas')).toBeVisible();
+  await expect(stage).toHaveAttribute('data-character', 'bear');
+  await expect(stage).toHaveAttribute('data-character-objects', '1');
+  await page.screenshot({ path: `${shots}/dressup-66-initial.png` });
+
+  // Drag horizontally across the preview: character turns with the mouse.
+  const box = await stage.boundingBox();
+  expect(box).not.toBeNull();
+  const startYaw = Number(await stage.getAttribute('data-yaw'));
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width / 2 + 200, box!.y + box!.height / 2, { steps: 12 });
+  await page.mouse.up();
+  const draggedYaw = Number(await stage.getAttribute('data-yaw'));
+  expect(draggedYaw).not.toBe(startYaw);
+  await page.waitForTimeout(150);
+  expect(Number(await stage.getAttribute('data-yaw'))).toBe(draggedYaw);
+  await page.screenshot({ path: `${shots}/dressup-66-after-drag.png` });
+
+  // Switch to the human character: the bear model is replaced (one character object).
+  await page.getByRole('button', { name: 'ילד', exact: true }).click();
+  await expect(stage).toHaveAttribute('data-character', 'boy');
+  await expect(stage).toHaveAttribute('data-model', 'boy');
+  await expect(stage).toHaveAttribute('data-character-objects', '1');
+  await page.screenshot({ path: `${shots}/dressup-66-human.png` });
+
+  // Pick a shirt.
+  await page.getByRole('tab', { name: 'חולצות' }).click();
+  await page.getByRole('button', { name: 'חולצת כדורגל מלכותית' }).click();
+  await expect(stage).toHaveAttribute('data-shirt', 'royal-kit');
+  await page.screenshot({ path: `${shots}/dressup-66-shirt.png` });
+
+  // Arrow rotates exactly 45°.
+  const beforeArrow = Number(await stage.getAttribute('data-yaw'));
+  await page.getByRole('button', { name: 'סובב ימינה' }).click();
+  const afterArrow = Number(await stage.getAttribute('data-yaw'));
+  expect((afterArrow - beforeArrow + 360) % 360).toBe(45);
+  await page.screenshot({ path: `${shots}/dressup-66-rotated.png` });
+
+  // Save, reload: same character and shirt are restored.
+  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')))
+    .toContain('"character":"boy"');
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')))
+    .toContain('"shirt":"royal-kit"');
+  await page.screenshot({ path: `${shots}/dressup-66-saved.png` });
+
+  await page.reload();
+  await expect(page.locator('.dressup-3d-canvas')).toBeVisible();
+  await expect(stage).toHaveAttribute('data-character', 'boy');
+  await expect(stage).toHaveAttribute('data-model', 'boy');
+  await expect(stage).toHaveAttribute('data-shirt', 'royal-kit');
+  await expect(stage).toHaveAttribute('data-character-objects', '1');
+  await page.screenshot({ path: `${shots}/dressup-66-reloaded.png` });
 });
 
 test('regression Q9 (owner report): tapping 166 on sheet-combined-3 stores index 3 and marks correct', async ({

@@ -2771,6 +2771,119 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   }
 }
 
+// --- §66 real 3D character preview (three.js, GLB models, mouse rotation) ---
+{
+  const read66 = (rel: string): string =>
+    readFileSync(join(process.cwd(), rel), 'utf8');
+  const preview66 = read66('src/components/DressUp3DPreview.tsx');
+  const scene66 = read66('src/lib/dressup3d.ts');
+  const dress66 = read66('src/pages/DressUpPage.tsx');
+  const app66 = read66('src/App.tsx');
+  // three.js must come only from the npm package; no CDN URLs anywhere.
+  if (!/from\s+['"]three['"]/.test(preview66)) {
+    errors.push('§66: preview component must import three.js from the npm package');
+  }
+  if (!/from\s+['"]three\/examples\/jsm\/loaders\/GLTFLoader\.js['"]/.test(scene66)) {
+    errors.push('§66: model loader must use three npm GLTFLoader');
+  }
+  if (/https?:\/\//.test(`${preview66}\n${scene66}`)) {
+    errors.push('§66: 3D preview must not reference a CDN or remote URL');
+  }
+  if (!app66.includes("lazy(() => import('./pages/DressUpPage'))")) {
+    errors.push('§66: DressUpPage must stay a lazy route so three.js loads only on it');
+  }
+  if (!dress66.includes("from '../components/DressUp3DPreview'")) {
+    errors.push('§66: dress-up page must render the three.js preview component');
+  }
+  // The 3D preview must only be imported by the dress-up page.
+  const srcFiles66: string[] = [];
+  const walk66 = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) walk66(full);
+      else if (/\.(ts|tsx)$/.test(entry.name)) srcFiles66.push(full);
+    }
+  };
+  walk66(join(process.cwd(), 'src'));
+  for (const file of srcFiles66) {
+    if (file.endsWith('DressUp3DPreview.tsx') || file.endsWith('DressUpPage.tsx')) continue;
+    const text = readFileSync(file, 'utf8');
+    if (text.includes('DressUp3DPreview')) {
+      errors.push(`§66: 3D preview imported outside the dress-up page: ${file}`);
+    }
+  }
+  const characterIds66 = ['bear', 'boy', 'girl', 'fox', 'robot'];
+  const modelParts66: Record<string, Set<string>> = {};
+  for (const id of characterIds66) {
+    const rel = `src/assets/models/${id}.glb`;
+    const file = join(process.cwd(), rel);
+    if (!existsSync(file)) {
+      errors.push(`§66: missing character model file ${rel}`);
+      continue;
+    }
+    const stat = statSync(file);
+    if (stat.size > 1024 * 1024) {
+      errors.push(`§66: model ${rel} exceeds 1 MB (${stat.size} bytes)`);
+    }
+    const buf = readFileSync(file);
+    if (buf.toString('utf8', 0, 4) !== 'glTF') {
+      errors.push(`§66: model ${rel} is not a binary GLB file`);
+      continue;
+    }
+    const jsonLen = buf.readUInt32LE(12);
+    const gltf = JSON.parse(buf.toString('utf8', 20, 20 + jsonLen)) as {
+      nodes?: { name?: string }[];
+    };
+    const names = new Set((gltf.nodes ?? []).map((n) => n.name ?? ''));
+    modelParts66[id] = names;
+    for (const part of ['head', 'torso', 'legs', 'feet']) {
+      if (!names.has(part)) {
+        errors.push(`§66: model ${rel} is missing named part "${part}"`);
+      }
+    }
+  }
+  const { FUR_COLORS, HATS, ACCESSORIES, SHIRTS, PANTS, SHOES } =
+    await import('../src/components/BearLayers');
+  const itemGroups66 = [FUR_COLORS, HATS, ACCESSORIES, SHIRTS, PANTS, SHOES];
+  for (const group of itemGroups66) {
+    for (const item of group) {
+      if (!item.part) {
+        errors.push(`§66: clothing item ${item.id} does not name a model part`);
+        continue;
+      }
+      for (const id of characterIds66) {
+        const parts = modelParts66[id];
+        if (parts && !parts.has(item.part)) {
+          errors.push(`§66: item ${item.id} names part "${item.part}" missing in ${id}.glb`);
+        }
+      }
+    }
+  }
+  // Wrap the model loader / disposal / clothing attachment in the preview.
+  for (const required66 of [
+    'CharacterModelManager',
+    'switchCharacter',
+    'applyOutfit',
+    'CharacterModelManager',
+    'loadCharacterModel',
+    'RotationController',
+    'wheelZoom',
+    'setPointerCapture',
+    'ArrowLeft',
+    'ArrowRight',
+    'onDoubleClick',
+    'ResizeObserver',
+    'setPixelRatio',
+  ]) {
+    const hay66 = required66 === 'ResizeObserver' || required66 === 'setPixelRatio'
+      ? preview66
+      : `${preview66}\n${scene66}`;
+    if (!hay66.includes(required66)) {
+      errors.push(`§66: 3D preview missing required behavior: ${required66}`);
+    }
+  }
+}
+
 // --- §41 no English words anywhere displayed; variables stay; removed items queued ---
 {
   const inAnyQuiz41 = new Set(quizzes.flatMap((q) => q.questionIds));

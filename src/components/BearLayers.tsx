@@ -1,86 +1,100 @@
-import type { BearOutfit } from '../lib/storage';
+import type { BearOutfit, CharacterId } from '../lib/storage';
 
 /**
  * §74 original inline-SVG layers over the FULL-BODY bear (§74.1).
  * Fur recoloring happens in Mascot.tsx; layers here draw pants first
  * (below the torso), then shirt, face accessories and hat.
+ *
+ * §66.4: every item also names the model part it attaches to, and
+ * (optionally) the characters it fits. The 3D preview uses the same
+ * metadata so an item can never attach to a missing part.
  */
 
-export interface FurDef {
+export type ClothingPart = 'head' | 'torso' | 'legs' | 'feet';
+
+export interface DressupItemDef {
   id: string;
   labelHe: string;
+  starCost: number;
+  part: ClothingPart;
+  /** Characters this item fits; undefined = all characters. */
+  fits?: CharacterId[];
+}
+
+export const FUR_CHARACTERS: CharacterId[] = ['bear', 'fox'];
+
+export interface FurDef extends DressupItemDef {
   main: string;
   dark: string;
   light: string;
-  starCost: number;
 }
 
 export const FUR_COLORS: FurDef[] = [
-  { id: 'brown', labelHe: 'חום קלאסי', main: '#a06a42', dark: '#8b5e3c', light: '#f3d9b8', starCost: 0 },
-  { id: 'honey', labelHe: 'דבש זהוב', main: '#d9a441', dark: '#b97f26', light: '#f7e3b0', starCost: 0 },
-  { id: 'polar', labelHe: 'קוטב לבן', main: '#eef2f5', dark: '#c3cedb', light: '#ffffff', starCost: 5 },
-  { id: 'caramel', labelHe: 'קרמל', main: '#b07a4a', dark: '#8a5a34', light: '#ecd3ae', starCost: 5 },
-  { id: 'chocolate', labelHe: 'שוקולד מריר', main: '#5d3a22', dark: '#432818', light: '#a9805c', starCost: 15 },
-  { id: 'lavender', labelHe: 'סגול בהיר', main: '#a78bca', dark: '#8563ad', light: '#e6dcf7', starCost: 15 },
-  { id: 'sky', labelHe: 'שמיים כחולים', main: '#7db8dd', dark: '#5593bd', light: '#d8eefb', starCost: 30 },
-  { id: 'mint', labelHe: 'מנטה ירוקה', main: '#7fd1ae', dark: '#4fae87', light: '#d9f5e8', starCost: 30 },
-  { id: 'coral', labelHe: 'ורוד אלמוג', main: '#f49ac1', dark: '#d96f9e', light: '#fde3ef', starCost: 50 },
-  { id: 'slate', labelHe: 'אפור צפחה', main: '#8d99ae', dark: '#6b778f', light: '#dde3ec', starCost: 50 },
+  { id: 'brown', labelHe: 'חום קלאסי', main: '#a06a42', dark: '#8b5e3c', light: '#f3d9b8', starCost: 0, part: 'head', fits: FUR_CHARACTERS },
+  { id: 'honey', labelHe: 'דבש זהוב', main: '#d9a441', dark: '#b97f26', light: '#f7e3b0', starCost: 0, part: 'head', fits: FUR_CHARACTERS },
+  { id: 'polar', labelHe: 'קוטב לבן', main: '#eef2f5', dark: '#c3cedb', light: '#ffffff', starCost: 5, part: 'head', fits: FUR_CHARACTERS },
+  { id: 'caramel', labelHe: 'קרמל', main: '#b07a4a', dark: '#8a5a34', light: '#ecd3ae', starCost: 5, part: 'head', fits: FUR_CHARACTERS },
+  { id: 'chocolate', labelHe: 'שוקולד מריר', main: '#5d3a22', dark: '#432818', light: '#a9805c', starCost: 15, part: 'head', fits: FUR_CHARACTERS },
+  { id: 'lavender', labelHe: 'סגול בהיר', main: '#a78bca', dark: '#8563ad', light: '#e6dcf7', starCost: 15, part: 'head', fits: FUR_CHARACTERS },
+  { id: 'sky', labelHe: 'שמיים כחולים', main: '#7db8dd', dark: '#5593bd', light: '#d8eefb', starCost: 30, part: 'head', fits: FUR_CHARACTERS },
+  { id: 'mint', labelHe: 'מנטה ירוקה', main: '#7fd1ae', dark: '#4fae87', light: '#d9f5e8', starCost: 30, part: 'head', fits: FUR_CHARACTERS },
+  { id: 'coral', labelHe: 'ורוד אלמוג', main: '#f49ac1', dark: '#d96f9e', light: '#fde3ef', starCost: 50, part: 'head', fits: FUR_CHARACTERS },
+  { id: 'slate', labelHe: 'אפור צפחה', main: '#8d99ae', dark: '#6b778f', light: '#dde3ec', starCost: 50, part: 'head', fits: FUR_CHARACTERS },
 ];
 
-export const HATS: { id: string; labelHe: string; starCost: number }[] = [
-  { id: 'none', labelHe: 'בלי כובע', starCost: 0 },
-  { id: 'graduation', labelHe: 'כובע בוגרים', starCost: 5 },
-  { id: 'explorer', labelHe: 'כובע חוקרים', starCost: 15 },
-  { id: 'crown', labelHe: 'כתר זהב', starCost: 30 },
-  { id: 'astronaut', labelHe: 'קסדת חלל', starCost: 50 },
-  { id: 'propeller', labelHe: 'כובע מדחף', starCost: 15 },
-  { id: 'wizard', labelHe: 'כובע קוסמים', starCost: 15 },
-  { id: 'chef', labelHe: 'כובע שף', starCost: 30 },
-  { id: 'visor', labelHe: 'מצחייה', starCost: 5 },
-  { id: 'beanie', labelHe: 'כובע צמר', starCost: 5 },
+export const HATS: DressupItemDef[] = [
+  { id: 'none', labelHe: 'בלי כובע', starCost: 0, part: 'head' },
+  { id: 'graduation', labelHe: 'כובע בוגרים', starCost: 5, part: 'head' },
+  { id: 'explorer', labelHe: 'כובע חוקרים', starCost: 15, part: 'head' },
+  { id: 'crown', labelHe: 'כתר זהב', starCost: 30, part: 'head' },
+  { id: 'astronaut', labelHe: 'קסדת חלל', starCost: 50, part: 'head' },
+  { id: 'propeller', labelHe: 'כובע מדחף', starCost: 15, part: 'head' },
+  { id: 'wizard', labelHe: 'כובע קוסמים', starCost: 15, part: 'head' },
+  { id: 'chef', labelHe: 'כובע שף', starCost: 30, part: 'head' },
+  { id: 'visor', labelHe: 'מצחייה', starCost: 5, part: 'head' },
+  { id: 'beanie', labelHe: 'כובע צמר', starCost: 5, part: 'head' },
 ];
 
-export const ACCESSORIES: { id: string; labelHe: string; starCost: number }[] = [
-  { id: 'none', labelHe: 'בלי אביזר', starCost: 0 },
-  { id: 'smart', labelHe: 'משקפיים עגולים', starCost: 0 },
-  { id: 'star', labelHe: 'משקפי כוכבים', starCost: 5 },
-  { id: 'pixel', labelHe: 'משקפי פיקסל', starCost: 15 },
-  { id: 'bowtie', labelHe: 'עניבת פרפר', starCost: 0 },
-  { id: 'tie', labelHe: 'עניבה אדומה', starCost: 5 },
-  { id: 'cape', labelHe: 'גלימת גיבורים', starCost: 30 },
-  { id: 'scarf', labelHe: 'צעיף', starCost: 15 },
-  { id: 'medal', labelHe: 'מדליית זהב', starCost: 30 },
-  { id: 'backpack', labelHe: 'תיק גב', starCost: 15 },
+export const ACCESSORIES: DressupItemDef[] = [
+  { id: 'none', labelHe: 'בלי אביזר', starCost: 0, part: 'head' },
+  { id: 'smart', labelHe: 'משקפיים עגולים', starCost: 0, part: 'head' },
+  { id: 'star', labelHe: 'משקפי כוכבים', starCost: 5, part: 'head' },
+  { id: 'pixel', labelHe: 'משקפי פיקסל', starCost: 15, part: 'head' },
+  { id: 'bowtie', labelHe: 'עניבת פרפר', starCost: 0, part: 'torso' },
+  { id: 'tie', labelHe: 'עניבה אדומה', starCost: 5, part: 'torso' },
+  { id: 'cape', labelHe: 'גלימת גיבורים', starCost: 30, part: 'torso' },
+  { id: 'scarf', labelHe: 'צעיף', starCost: 15, part: 'torso' },
+  { id: 'medal', labelHe: 'מדליית זהב', starCost: 30, part: 'torso' },
+  { id: 'backpack', labelHe: 'תיק גב', starCost: 15, part: 'torso' },
 ];
 
 /** Back-compat alias for §72 imports. */
 export const GLASSES = ACCESSORIES;
 
-export const SHIRTS: { id: string; labelHe: string; starCost: number }[] = [
-  { id: 'classic', labelHe: 'חולצה קלאסית', starCost: 0 },
-  { id: 'royal-kit', labelHe: 'חולצת כדורגל מלכותית', starCost: 0 },
-  { id: 'lab', labelHe: 'חלוק מדענים', starCost: 15 },
-  { id: 'space', labelHe: 'חולצת אסטרונאוט', starCost: 50 },
-  { id: 'hero', labelHe: 'חולצת גיבורים', starCost: 30 },
-  { id: 'sailor', labelHe: 'חולצת פסים', starCost: 5 },
-  { id: 'hoodie', labelHe: 'קפוצ׳ון', starCost: 15 },
-  { id: 'explorer', labelHe: 'אפוד חוקרים', starCost: 30 },
-  { id: 'tuxedo', labelHe: 'מקטורן חגיגי', starCost: 30 },
-  { id: 'tiedye', labelHe: 'חולצה צבעונית', starCost: 15 },
+export const SHIRTS: DressupItemDef[] = [
+  { id: 'classic', labelHe: 'חולצה קלאסית', starCost: 0, part: 'torso' },
+  { id: 'royal-kit', labelHe: 'חולצת כדורגל מלכותית', starCost: 0, part: 'torso' },
+  { id: 'lab', labelHe: 'חלוק מדענים', starCost: 15, part: 'torso' },
+  { id: 'space', labelHe: 'חולצת אסטרונאוט', starCost: 50, part: 'torso' },
+  { id: 'hero', labelHe: 'חולצת גיבורים', starCost: 30, part: 'torso' },
+  { id: 'sailor', labelHe: 'חולצת פסים', starCost: 5, part: 'torso' },
+  { id: 'hoodie', labelHe: 'קפוצ׳ון', starCost: 15, part: 'torso' },
+  { id: 'explorer', labelHe: 'אפוד חוקרים', starCost: 30, part: 'torso' },
+  { id: 'tuxedo', labelHe: 'מקטורן חגיגי', starCost: 30, part: 'torso' },
+  { id: 'tiedye', labelHe: 'חולצה צבעונית', starCost: 15, part: 'torso' },
 ];
 
-export const PANTS: { id: string; labelHe: string; starCost: number }[] = [
-  { id: 'classic', labelHe: 'מכנסיים קלאסיים', starCost: 0 },
-  { id: 'royal-kit', labelHe: 'מכנסי כדורגל מלכותיים', starCost: 0 },
-  { id: 'jeans', labelHe: 'מכנסי ג׳ינס', starCost: 5 },
-  { id: 'space', labelHe: 'מכנסי אסטרונאוט', starCost: 50 },
-  { id: 'cargo', labelHe: 'מכנסי חוקרים', starCost: 15 },
-  { id: 'sport', labelHe: 'מכנסי ספורט', starCost: 5 },
-  { id: 'scientist', labelHe: 'מכנסי מדענים', starCost: 15 },
-  { id: 'tuxedo', labelHe: 'מכנסיים חגיגיים', starCost: 30 },
-  { id: 'pajama', labelHe: 'מכנסי כוכבים', starCost: 15 },
-  { id: 'rainbow', labelHe: 'מכנסי קשת', starCost: 30 },
+export const PANTS: DressupItemDef[] = [
+  { id: 'classic', labelHe: 'מכנסיים קלאסיים', starCost: 0, part: 'legs' },
+  { id: 'royal-kit', labelHe: 'מכנסי כדורגל מלכותיים', starCost: 0, part: 'legs' },
+  { id: 'jeans', labelHe: 'מכנסי ג׳ינס', starCost: 5, part: 'legs' },
+  { id: 'space', labelHe: 'מכנסי אסטרונאוט', starCost: 50, part: 'legs' },
+  { id: 'cargo', labelHe: 'מכנסי חוקרים', starCost: 15, part: 'legs' },
+  { id: 'sport', labelHe: 'מכנסי ספורט', starCost: 5, part: 'legs' },
+  { id: 'scientist', labelHe: 'מכנסי מדענים', starCost: 15, part: 'legs' },
+  { id: 'tuxedo', labelHe: 'מכנסיים חגיגיים', starCost: 30, part: 'legs' },
+  { id: 'pajama', labelHe: 'מכנסי כוכבים', starCost: 15, part: 'legs' },
+  { id: 'rainbow', labelHe: 'מכנסי קשת', starCost: 30, part: 'legs' },
 ];
 
 export function furOf(outfit: BearOutfit) {
@@ -88,12 +102,12 @@ export function furOf(outfit: BearOutfit) {
 }
 
 /** §65.1: characters whose clothing templates an item fits. */
-export const SHOES: { id: string; labelHe: string; starCost: number }[] = [
-  { id: 'classic', labelHe: 'נעליים קלאסיות', starCost: 0 },
-  { id: 'sport', labelHe: 'נעלי ספורט', starCost: 0 },
-  { id: 'boots', labelHe: 'מגפיים', starCost: 5 },
-  { id: 'sneakers', labelHe: 'סניקרס צבעוניות', starCost: 15 },
-  { id: 'sandals', labelHe: 'סנדלים', starCost: 5 },
+export const SHOES: DressupItemDef[] = [
+  { id: 'classic', labelHe: 'נעליים קלאסיות', starCost: 0, part: 'feet' },
+  { id: 'sport', labelHe: 'נעלי ספורט', starCost: 0, part: 'feet' },
+  { id: 'boots', labelHe: 'מגפיים', starCost: 5, part: 'feet' },
+  { id: 'sneakers', labelHe: 'סניקרס צבעוניות', starCost: 15, part: 'feet' },
+  { id: 'sandals', labelHe: 'סנדלים', starCost: 5, part: 'feet' },
 ];
 
 function ShoesLayer({ shoes }: { shoes: string }) {

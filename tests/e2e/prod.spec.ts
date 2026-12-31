@@ -575,7 +575,7 @@ test('prod §74: royal kit equips from thumbnails and shows on the bear', async 
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
     )
     .toContain('"shirt":"royal-kit"');
-  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-pants', 'royal-kit');
+  await expect(page.locator('[data-dressup-3d]')).toHaveAttribute('data-pants', 'royal-kit');
   await expect(page.locator('body')).not.toContainText('ממתין לאישור');
 });
 
@@ -594,7 +594,58 @@ test('prod §65: dress-up picker saves a human outfit that survives reload', asy
     .toContain('"character":"boy"');
   await page.reload();
   await expect(page.locator('.dressup-preview [data-character="boy"]').first()).toBeVisible();
-  await expect(page.locator('.dressup-preview .mascot')).toHaveAttribute('data-shirt', 'royal-kit');
+  await expect(page.locator('[data-dressup-3d]')).toHaveAttribute('data-shirt', 'royal-kit');
+});
+
+test('prod §66: 3D character drags, switches, wears a shirt, rotates, saves and reloads on karni5', async ({
+  page,
+}) => {
+  test.skip(!run, 'set KARNI_PROD_E2E=1 to run production e2e');
+  const shots = 'reports/screenshots';
+  await page.goto('https://karni5.vercel.app/#/dressup');
+  const stage = page.locator('[data-dressup-3d]');
+  await expect(stage).toHaveAttribute('data-webgl', 'true');
+  await expect(page.locator('.dressup-3d-canvas')).toBeVisible();
+  await expect(stage).toHaveAttribute('data-character', 'bear');
+  await expect(stage).toHaveAttribute('data-character-objects', '1');
+  await page.screenshot({ path: `${shots}/prod-dressup-66-initial.png` });
+
+  const box = await stage.boundingBox();
+  expect(box).not.toBeNull();
+  const startYaw = Number(await stage.getAttribute('data-yaw'));
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width / 2 + 200, box!.y + box!.height / 2, { steps: 12 });
+  await page.mouse.up();
+  expect(Number(await stage.getAttribute('data-yaw'))).not.toBe(startYaw);
+  await page.screenshot({ path: `${shots}/prod-dressup-66-after-drag.png` });
+
+  await page.getByRole('button', { name: 'ילד', exact: true }).click();
+  await expect(stage).toHaveAttribute('data-character', 'boy');
+  await expect(stage).toHaveAttribute('data-model', 'boy');
+  await expect(stage).toHaveAttribute('data-character-objects', '1');
+  await page.screenshot({ path: `${shots}/prod-dressup-66-human.png` });
+
+  await page.getByRole('tab', { name: 'חולצות' }).click();
+  await page.getByRole('button', { name: 'חולצת כדורגל מלכותית' }).click();
+  await expect(stage).toHaveAttribute('data-shirt', 'royal-kit');
+  const beforeArrow = Number(await stage.getAttribute('data-yaw'));
+  await page.getByRole('button', { name: 'סובב ימינה' }).click();
+  const afterArrow = Number(await stage.getAttribute('data-yaw'));
+  expect((afterArrow - beforeArrow + 360) % 360).toBe(45);
+  await page.screenshot({ path: `${shots}/prod-dressup-66-rotated.png` });
+
+  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')))
+    .toContain('"character":"boy"');
+  await page.reload();
+  await expect(page.locator('.dressup-3d-canvas')).toBeVisible();
+  await expect(stage).toHaveAttribute('data-character', 'boy');
+  await expect(stage).toHaveAttribute('data-model', 'boy');
+  await expect(stage).toHaveAttribute('data-shirt', 'royal-kit');
+  await expect(stage).toHaveAttribute('data-character-objects', '1');
+  await page.screenshot({ path: `${shots}/prod-dressup-66-reloaded.png` });
 });
 
 for (const base of BASES) {

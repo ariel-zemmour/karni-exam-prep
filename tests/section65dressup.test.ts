@@ -100,18 +100,19 @@ describe('§65.1 character picker', () => {
   });
 });
 
-describe('§65.2 rotation controls', () => {
-  it('rotates both directions and returns to start after 360°', () => {
+describe('§66.6 no-WebGL fallback (jsdom has no WebGL)', () => {
+  it('shows the static character with the same outfit and hides rotation buttons, without a setup message', () => {
     renderEl(React.createElement(DressUpPage));
-    const wrap = () => container.querySelector('.dressup-rotate-wrap');
-    expect(wrap()?.getAttribute('data-rotation')).toBe('0');
-    click(byLabel('סובב ימינה'));
-    expect(wrap()?.getAttribute('data-rotation')).toBe('45');
-    click(byLabel('סובב שמאלה'));
-    expect(wrap()?.getAttribute('data-rotation')).toBe('0');
-    for (let i = 0; i < 8; i += 1) click(byLabel('סובב ימינה'));
-    expect(wrap()?.getAttribute('data-rotation')).toBe('0');
-    expect(container.textContent).toContain('360°');
+    const wrap = container.querySelector('.dressup-rotate-wrap');
+    expect(wrap?.getAttribute('data-rotation')).toBe('0');
+    const stage = container.querySelector('.dressup-3d-stage');
+    expect(stage?.getAttribute('data-webgl')).toBe('false');
+    // Same character static image with the same outfit.
+    expect(container.querySelector('.dressup-preview .mascot')).toBeTruthy();
+    expect(byLabel('סובב ימינה')).toBeUndefined();
+    expect(byLabel('סובב שמאלה')).toBeUndefined();
+    const text = container.textContent ?? '';
+    expect(text).not.toMatch(/דפדפן|תלת|ממדי|WebGL|הגדרה/);
   });
 });
 

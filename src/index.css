@@ -1097,9 +1097,49 @@ select {
   margin-bottom: 12px;
 }
 
-.dressup-rotate-wrap {
-  transition: transform 0.35s ease;
-  transform-style: preserve-3d;
+/* §66 three.js preview stage (mouse/touch drag, wheel zoom, keyboard). */
+.dressup-3d-stage {
+  position: relative;
+  width: 100%;
+  height: min(430px, 52vh);
+  min-height: 300px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(36, 29, 79, 0.12);
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #eef1fb 58%, #dfe4f6 100%);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.dressup-3d-stage:active {
+  cursor: grabbing;
+}
+
+.dressup-3d-stage:focus-visible {
+  outline: 3px solid var(--accent, #f5a623);
+  outline-offset: 2px;
+}
+
+.dressup-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.dressup-3d-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dressup-3d-fallback .mascot svg {
+  width: min(300px, 78vw);
+  height: auto;
 }
 
 .dressup-rotate-controls {
@@ -1120,7 +1160,7 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dressup-rotate-wrap { transition: none; }
+  .dressup-3d-stage { scroll-behavior: auto; }
 }
 
 /* §56.3/§56.5: empty Gifted set state (Hebrew message only). */
