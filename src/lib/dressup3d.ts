@@ -30,6 +30,19 @@ export function clampViewValue(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v));
 }
 
+/** Duration of the clickable 360° full-turn animation. */
+export const FULL_TURN_MS = 700;
+
+/**
+ * Smooth full turn: starts at `startDeg`, passes through start+180° at the
+ * midpoint and returns to the same normalized angle after one full 360° turn.
+ */
+export function fullTurnYaw(startDeg: number, progress: number): number {
+  const p = Math.min(1, Math.max(0, progress));
+  const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  return normalizeDeg(startDeg + 360 * eased);
+}
+
 /**
  * §66.2 pure rotation/zoom state used by the 3D preview and unit tests.
  * Horizontal yaw is free (wraps at 360°); camera pitch is clamped so the
@@ -351,6 +364,7 @@ export function buildClothingGroup(slot: ClothingSlot, itemId: string): THREE.Gr
   }
 
   if (slot === 'shoes') {
+    if (itemId === 'none') return null;
     const color = shoesColor(itemId);
     const geo = new THREE.SphereGeometry(0.16, 14, 10);
     if (itemId === 'boots') {
@@ -637,7 +651,11 @@ export class CharacterModelManager {
       this.removeClothing(slot);
       group.userData.part = def.part;
       group.userData.itemId = value;
-      part.add(group);
+      // Hats sit on the named hat anchor when the model provides one.
+      const anchor =
+        slot === 'hat' ? this.current.getObjectByName('hat-anchor') ?? part : part;
+      if (anchor !== part) group.position.sub(anchor.position);
+      anchor.add(group);
       this.attached.set(slot, { slot, itemId: value, part: def.part, node: group });
     }
 

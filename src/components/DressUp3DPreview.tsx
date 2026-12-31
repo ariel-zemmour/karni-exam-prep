@@ -10,7 +10,9 @@ import Mascot from './Mascot';
 import type { BearOutfit, CharacterId } from '../lib/storage';
 import {
   CharacterModelManager,
+  FULL_TURN_MS,
   RotationController,
+  fullTurnYaw,
   loadCharacterModel,
   normalizeDeg,
 } from '../lib/dressup3d';
@@ -38,6 +40,7 @@ const MODEL_URLS: Record<CharacterId, string> = {
 
 export interface DressUp3DPreviewHandle {
   rotateBy(deg: number): void;
+  spinFullTurn(): void;
   resetView(): void;
   getYaw(): number;
 }
@@ -62,6 +65,7 @@ const DressUp3DPreview = forwardRef<DressUp3DPreviewHandle, Props>(
     const characterRef = useRef(character);
     const outfitRef = useRef(outfit);
     const canRenderRef = useRef(false);
+    const spinRafRef = useRef(0);
     const [supported, setSupported] = useState<boolean | null>(null);
     const [modelReady, setModelReady] = useState(false);
     const [activeCharacter, setActiveCharacter] = useState<CharacterId | null>(null);
@@ -101,17 +105,48 @@ const DressUp3DPreview = forwardRef<DressUp3DPreviewHandle, Props>(
       onRotationChange?.(controllerRef.current.yaw);
     };
 
+    const cancelSpin = () => {
+      if (spinRafRef.current) {
+        cancelAnimationFrame(spinRafRef.current);
+        spinRafRef.current = 0;
+      }
+      if (stageRef.current) delete stageRef.current.dataset.spinning;
+    };
+
     const resetView = () => {
+      cancelSpin();
       controllerRef.current.reset();
       if (managerRef.current) managerRef.current.characterLayer.rotation.y = 0;
       publish();
       onRotationChange?.(0);
     };
 
+    const spinFullTurn = () => {
+      cancelSpin();
+      const start = controllerRef.current.yaw;
+      const stage = stageRef.current;
+      if (stage) stage.dataset.spinning = 'true';
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min(1, Math.max(0, (now - t0) / FULL_TURN_MS));
+        applyYaw(fullTurnYaw(start, progress));
+        if (progress < 1 && stageRef.current) {
+          spinRafRef.current = requestAnimationFrame(step);
+        } else {
+          spinRafRef.current = 0;
+          applyYaw(start);
+          if (stageRef.current) delete stageRef.current.dataset.spinning;
+        }
+      };
+      spinRafRef.current = requestAnimationFrame(step);
+    };
+
     useImperativeHandle(ref, () => ({
       rotateBy(deg: number) {
+        cancelSpin();
         applyYaw(controllerRef.current.yaw + deg);
       },
+      spinFullTurn,
       resetView,
       getYaw() {
         return controllerRef.current.yaw;
@@ -234,6 +269,7 @@ const DressUp3DPreview = forwardRef<DressUp3DPreviewHandle, Props>(
         disposed = true;
         canRenderRef.current = false;
         cancelAnimationFrame(raf);
+        if (spinRafRef.current) cancelAnimationFrame(spinRafRef.current);
         if (resizeObserver) resizeObserver.disconnect();
         else window.removeEventListener('resize', resize);
         manager.dispose();
@@ -304,6 +340,12 @@ const DressUp3DPreview = forwardRef<DressUp3DPreviewHandle, Props>(
 
     const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
       if (!canRenderRef.current) return;
+      cancelSpin();
+      try {
+        event.currentTarget.focus({ preventScroll: true });
+      } catch {
+        // focus is optional
+      }
       controllerRef.current.pointerDown(event.clientX, event.clientY);
       try {
         event.currentTarget.setPointerCapture(event.pointerId);

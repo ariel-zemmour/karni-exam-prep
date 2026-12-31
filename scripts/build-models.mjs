@@ -53,6 +53,15 @@ function part(name, position, children) {
   return g;
 }
 
+/** Named anchor node on the head where hats/headwear are positioned. */
+function addHatAnchor(head, y = 0.36) {
+  const anchor = new THREE.Group();
+  anchor.name = 'hat-anchor';
+  anchor.position.set(0, y, 0);
+  head.add(anchor);
+  return anchor;
+}
+
 const SPHERE = new THREE.SphereGeometry(1, 24, 18);
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 18);
@@ -101,7 +110,10 @@ function makeCharacter(characterId) {
       mesh(SPHERE, furLight, 'fur-belly', [0, -0.05, 0.18 * scale], [0.25 * scale, 0.27 * scale, 0.14 * scale]),
       mesh(CYL, furMain, 'fur-arm-l', [-0.44 * scale, 0.06, 0], [0.1, 0.5, 0.1], [0, 0, -0.28]),
       mesh(CYL, furMain, 'fur-arm-r', [0.44 * scale, 0.06, 0], [0.1, 0.5, 0.1], [0, 0, 0.28]),
+      mesh(SPHERE, furMain, 'fur-hand-l', [-0.52 * scale, -0.2 * scale, 0.02], [0.11 * scale, 0.11 * scale, 0.11 * scale]),
+      mesh(SPHERE, furMain, 'fur-hand-r', [0.52 * scale, -0.2 * scale, 0.02], [0.11 * scale, 0.11 * scale, 0.11 * scale]),
     ]);
+    addHatAnchor(head, 0.36 * scale);
     if (fox) {
       torso.add(mesh(CYL, furMain, 'fur-tail', [0.36, -0.25, -0.18], [0.14, 0.5, 0.14], [0.5, 0, -0.6]));
       torso.add(mesh(SPHERE, furLight, 'fur-tail-tip', [0.5, -0.48, -0.32], [0.11, 0.15, 0.11]));
@@ -140,6 +152,7 @@ function makeCharacter(characterId) {
       mesh(SPHERE, metal, 'robot-hand-l', [-0.54, -0.28, 0], [0.12, 0.12, 0.12]),
       mesh(SPHERE, metal, 'robot-hand-r', [0.54, -0.28, 0], [0.12, 0.12, 0.12]),
     ]);
+    addHatAnchor(head, 0.36);
     const legs = part('legs', [0, 0.66, 0], [
       mesh(BOX, darkMetal, 'robot-leg-l', [-0.2, 0, 0], [0.24, 0.56, 0.28]),
       mesh(BOX, darkMetal, 'robot-leg-r', [0.2, 0, 0], [0.24, 0.56, 0.28]),
@@ -177,6 +190,7 @@ function makeCharacter(characterId) {
     head.add(mesh(SPHERE, hair, 'hair-fringe', [0, 0.18, 0.24], [0.26, 0.1, 0.12]));
   }
 
+  addHatAnchor(head, 0.36);
   const torso = part('torso', [0, 1.32, 0], [
     mesh(CYL, shirtBase, 'body-torso', [0, 0, 0], [0.3, 0.72, 0.22]),
     mesh(CYL, skin, 'arm-l', [-0.37, 0.02, 0], [0.085, 0.58, 0.085], [0, 0, -0.2]),

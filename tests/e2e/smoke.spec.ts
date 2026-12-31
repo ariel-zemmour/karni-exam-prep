@@ -1136,7 +1136,7 @@ test('§72: dress-up room changes fur + glasses, saves, and the map bear updates
   await page.getByRole('button', { name: 'דבש זהוב' }).click();
   await page.getByRole('tab', { name: 'משקפיים ואביזרים' }).click();
   await page.getByRole('button', { name: 'משקפיים עגולים' }).click();
-  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).first().click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
@@ -1191,7 +1191,7 @@ test('§73: character button by profile circle keeps the same bear across tracks
   await page.reload();
   await expect(page.locator('h1')).toContainText('הדמות שלי');
   await page.getByRole('button', { name: 'שמיים כחולים' }).click();
-  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).first().click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
@@ -1237,7 +1237,7 @@ test('§74: dress-up has SVG thumbnails in all 5 tabs and the royal kit equips o
   await page.getByRole('button', { name: 'חולצת כדורגל מלכותית' }).click();
   await page.getByRole('tab', { name: 'מכנסיים' }).click();
   await page.getByRole('button', { name: 'מכנסי כדורגל מלכותיים' }).click();
-  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).first().click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
@@ -1264,7 +1264,7 @@ test('§65 dress-up: picker, rotation, save, reload — with screenshots', async
   await page.getByRole('button', { name: 'סובב ימינה' }).click();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${shots}/dressup-65-human-rotated.png` });
-  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).first().click();
   await expect
     .poll(() =>
       page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')),
@@ -1325,7 +1325,7 @@ test('§66: 3D character drags, switches, wears a shirt, rotates, saves and surv
   await page.screenshot({ path: `${shots}/dressup-66-rotated.png` });
 
   // Save, reload: same character and shirt are restored.
-  await page.getByRole('button', { name: /שמור תלבושת/ }).click();
+  await page.getByRole('button', { name: /שמור תלבושת/ }).first().click();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')))
     .toContain('"character":"boy"');
@@ -2041,4 +2041,149 @@ test('visual: sidebar right at 1440/1024/768/360 on home, sheet, game and video'
       }
     }
   }
+});
+
+test('dress-up room: drag, 360° turn, 45° arrows, bear→human, clothing isolation, remove, save+reload - screenshots', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const shots = 'reports/screenshots';
+  // Seed enough stars so the hat and lab-coat items are unlocked.
+  await page.addInitScript(() => {
+    const key = 'karni.v1.gameLevels';
+    const all: Record<string, unknown> = {};
+    for (const g of ['mathRace', 'series', 'analogies', 'words', 'memory', 'oddOne', 'shapes', 'ladder']) {
+      for (const d of [1, 2, 3]) {
+        all[`karni.${g}:${d}`] = { stars: 3, best: 0, plays: 1 };
+      }
+    }
+    localStorage.setItem(key, JSON.stringify(all));
+  });
+  await page.goto('/#/dressup');
+  await expect(page.locator('h1')).toContainText('הדמות שלי');
+  await expect(page.locator('.dressup-items-panel .dressup-tabs')).toBeVisible();
+  await expect(page.locator('.dressup-preview .dressup-slots .dressup-slot').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /שמור תלבושת/ })).toHaveCount(2);
+  const stage = page.locator('[data-dressup-3d]');
+  await expect(stage).toHaveAttribute('data-webgl', 'true');
+  await expect(stage).toHaveAttribute('data-character', 'bear');
+  await expect(stage).toHaveAttribute('data-character-objects', '1');
+  const starsBefore = (await page.locator('.dressup-stars-pill').innerText()).trim();
+  await page.screenshot({ path: `${shots}/dressup-room-01-open.png` });
+
+  // 1) Drag: rotation follows the drag direction and stops on release.
+  const box = (await stage.boundingBox())!;
+  const dragStart = Number(await stage.getAttribute('data-yaw'));
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 160, box.y + box.height / 2, { steps: 10 });
+  await page.mouse.up();
+  const afterDrag = Number(await stage.getAttribute('data-yaw'));
+  expect(afterDrag).not.toBe(dragStart);
+  expect((afterDrag - dragStart + 360) % 360).toBeGreaterThan(0);
+  await page.waitForTimeout(150);
+  expect(Number(await stage.getAttribute('data-yaw'))).toBe(afterDrag);
+  await page.screenshot({ path: `${shots}/dressup-room-02-drag.png` });
+
+  // 2) 360° control: one full turn — mid-way angle changes, ends at start.
+  const beforeSpin = Number(await stage.getAttribute('data-yaw'));
+  await page.getByRole('button', { name: 'סיבוב מלא 360°' }).click();
+  await page.waitForFunction(
+    (start) => {
+      const el = document.querySelector('[data-dressup-3d]');
+      return (
+        el?.getAttribute('data-spinning') === 'true' &&
+        Number(el.getAttribute('data-yaw')) !== start
+      );
+    },
+    beforeSpin,
+  );
+  await page.screenshot({ path: `${shots}/dressup-room-03-spin.png` });
+  await expect(stage).not.toHaveAttribute('data-spinning', 'true');
+  await expect
+    .poll(async () => Number(await stage.getAttribute('data-yaw')))
+    .toBe(beforeSpin);
+
+  // 3) Arrows: exactly ±45°.
+  const beforeRight = Number(await stage.getAttribute('data-yaw'));
+  await page.getByRole('button', { name: 'סובב ימינה' }).click();
+  const afterRight = Number(await stage.getAttribute('data-yaw'));
+  expect((afterRight - beforeRight + 360) % 360).toBe(45);
+  await page.getByRole('button', { name: 'סובב שמאלה' }).click();
+  const afterLeft = Number(await stage.getAttribute('data-yaw'));
+  expect((afterLeft - afterRight + 360) % 360).toBe(315);
+  expect(afterLeft).toBe(beforeRight);
+  await page.screenshot({ path: `${shots}/dressup-room-04-arrows.png` });
+
+  // 4) Bear → human: exactly one character object, bear gone, fur slot hidden.
+  await page.getByRole('button', { name: 'ילד', exact: true }).click();
+  await expect(stage).toHaveAttribute('data-character', 'boy');
+  await expect(stage).toHaveAttribute('data-model', 'boy');
+  await expect(stage).toHaveAttribute('data-character-objects', '1');
+  await expect(page.locator('.dressup-slots .dressup-slot[aria-label="צבע פרווה"]')).toHaveCount(
+    0,
+  );
+  await expect(page.locator('.dressup-preview [data-character="boy"]').first()).toBeVisible();
+  await page.screenshot({ path: `${shots}/dressup-room-05-human.png` });
+
+  // 5) Choose a shirt, then a hat.
+  await page.getByRole('tab', { name: 'חולצות' }).click();
+  await page.getByRole('button', { name: 'חולצת כדורגל מלכותית' }).click();
+  await expect(stage).toHaveAttribute('data-shirt', 'royal-kit');
+  await page.screenshot({ path: `${shots}/dressup-room-06-shirt.png` });
+
+  await page.getByRole('tab', { name: 'כובעים' }).click();
+  await page.getByRole('button', { name: 'כובע צמר' }).click();
+  await expect(stage).toHaveAttribute('data-hat', 'beanie');
+  await page.screenshot({ path: `${shots}/dressup-room-07-hat.png` });
+
+  // 6) Remove the hat via the none option.
+  await page.getByRole('button', { name: 'בלי כובע' }).click();
+  await expect(stage).toHaveAttribute('data-hat', 'none');
+  await page.screenshot({ path: `${shots}/dressup-room-08-hat-removed.png` });
+
+  // 7) Change shirt; the removed hat stays unchanged.
+  await page.getByRole('tab', { name: 'חולצות' }).click();
+  await page.getByRole('button', { name: 'חלוק מדענים' }).click();
+  await expect(stage).toHaveAttribute('data-shirt', 'lab');
+  await expect(stage).toHaveAttribute('data-hat', 'none');
+  await page.screenshot({ path: `${shots}/dressup-room-09-shirt-changed.png` });
+
+  // 8) Save: outfit stored; stars and other storage untouched.
+  const storageBefore = await page.evaluate(() => Object.assign({}, localStorage));
+  await page.locator('.dressup-save-row-preview .dressup-save-btn').click();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')))
+    .toContain('"character":"boy"');
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('karni.v1.bearOutfit')))
+    .toContain('"shirt":"lab"');
+  const storageAfter = await page.evaluate(() => Object.assign({}, localStorage));
+  for (const [key, value] of Object.entries(storageBefore)) {
+    if (key === 'karni.v1.bearOutfit') continue;
+    expect(storageAfter[key], key).toBe(value);
+  }
+  expect((await page.locator('.dressup-stars-pill').innerText()).trim()).toBe(starsBefore);
+  await page.screenshot({ path: `${shots}/dressup-room-10-saved.png` });
+
+  // 9) Reload: same character and full outfit restored.
+  await page.reload();
+  await expect(page.locator('.dressup-3d-canvas')).toBeVisible();
+  await expect(stage).toHaveAttribute('data-webgl', 'true');
+  await expect(stage).toHaveAttribute('data-character', 'boy');
+  await expect(stage).toHaveAttribute('data-model', 'boy');
+  await expect(stage).toHaveAttribute('data-character-objects', '1');
+  await expect(stage).toHaveAttribute('data-shirt', 'lab');
+  await expect(stage).toHaveAttribute('data-hat', 'none');
+  await expect(page.getByRole('button', { name: 'חלוק מדענים' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.screenshot({ path: `${shots}/dressup-room-11-reloaded.png` });
+
+  // 10) Phone width: no horizontal overflow.
+  await page.setViewportSize({ width: 360, height: 740 });
+  const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollW).toBeLessThanOrEqual(361);
+  await page.screenshot({ path: `${shots}/dressup-room-12-mobile.png` });
 });

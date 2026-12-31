@@ -46,9 +46,71 @@ function fitsCharacter(tab: Tab, character: CharacterId): boolean {
   return true;
 }
 
+/** Original outline icons for the vertical category slots (no external assets). */
+function SlotIcon({ tab }: { tab: Tab }) {
+  switch (tab) {
+    case 'fur':
+      return (
+        <svg className="dressup-slot-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="13" r="6" fill="none" stroke="currentColor" strokeWidth="2" />
+          <circle cx="6" cy="6.5" r="2.4" fill="currentColor" />
+          <circle cx="12" cy="4.5" r="2.4" fill="currentColor" />
+          <circle cx="18" cy="6.5" r="2.4" fill="currentColor" />
+        </svg>
+      );
+    case 'hat':
+      return (
+        <svg className="dressup-slot-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 15 Q12 5 19 15 Z" fill="currentColor" />
+          <rect x="3" y="15" width="18" height="3.5" rx="1.75" fill="currentColor" />
+        </svg>
+      );
+    case 'accessory':
+      return (
+        <svg className="dressup-slot-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="7.5" cy="13" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
+          <circle cx="16.5" cy="13" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
+          <line x1="11.5" y1="13" x2="12.5" y2="13" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      );
+    case 'shirt':
+      return (
+        <svg className="dressup-slot-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M8 4 L4 7 L6 11 L8 9.5 V20 H16 V9.5 L18 11 L20 7 L16 4 Q12 8 8 4 Z"
+            fill="currentColor"
+          />
+        </svg>
+      );
+    case 'pants':
+      return (
+        <svg className="dressup-slot-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4 H18 L17 20 H13.5 L12 11 L10.5 20 H7 Z" fill="currentColor" />
+        </svg>
+      );
+    case 'shoes':
+      return (
+        <svg className="dressup-slot-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4 14 V7 H8 L10 12 L17 14 Q20 15 20 18 H4 Z"
+            fill="currentColor"
+          />
+        </svg>
+      );
+  }
+}
+
 /** §74.2: inline SVG thumbnail for every option card. */
 function Thumb({ tab, id }: { tab: Tab; id: string }) {
   if (tab === 'fur') {
+    if (id === 'none') {
+      return (
+        <svg className="dressup-thumb" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="18" fill="none" stroke="#c9c2dd" strokeWidth="3" strokeDasharray="5 4" />
+          <circle cx="24" cy="24" r="7" fill="#a06a42" opacity="0.65" />
+        </svg>
+      );
+    }
     const f = FUR_COLORS.find((x) => x.id === id) ?? FUR_COLORS[0]!;
     return (
       <svg className="dressup-thumb" viewBox="0 0 48 48" aria-hidden="true">
@@ -168,7 +230,15 @@ function Thumb({ tab, id }: { tab: Tab; id: string }) {
   if (tab === 'shirt') {
     return (
       <svg className="dressup-thumb" viewBox="0 0 48 48" aria-hidden="true">
-        {id === 'royal-kit' ? (
+        {id === 'none' ? (
+          <path
+            d="M16 10 L32 10 L38 14 L34 20 L33 38 H15 L14 20 L10 14 Z"
+            fill="none"
+            stroke="#c9c2dd"
+            strokeWidth="2.5"
+            strokeDasharray="5 4"
+          />
+        ) : id === 'royal-kit' ? (
           <>
             <path d="M14 10 L34 10 L40 38 L28 38 L26 26 L22 26 L20 38 L8 38Z" fill="#ffffff" stroke="#c9c2dd" strokeWidth="1.5" />
             <polygon points="20,10 28,10 25,16 23,16" fill="#14532d" />
@@ -229,10 +299,59 @@ function Thumb({ tab, id }: { tab: Tab; id: string }) {
       </svg>
     );
   }
+  if (tab === 'shoes') {
+    return (
+      <svg className="dressup-thumb" viewBox="0 0 48 48" aria-hidden="true">
+        {id === 'none' ? (
+          <path
+            d="M8 32 V20 H17 L22 27 H33 Q40 29 40 35 H8 Z"
+            fill="none"
+            stroke="#c9c2dd"
+            strokeWidth="2.5"
+            strokeDasharray="5 4"
+          />
+        ) : id === 'boots' ? (
+          <>
+            <path d="M12 10 H22 V28 L34 32 Q38 34 38 38 H12 Z" fill="#7a4a21" />
+            <rect x="12" y="35" width="26" height="4" rx="2" fill="#5a3517" />
+          </>
+        ) : id === 'sneakers' ? (
+          <>
+            <path d="M8 32 V22 H16 L21 28 H33 Q40 30 40 35 H8 Z" fill="#3ec1d3" />
+            <path d="M25 29 H36 Q39 31 39 34 H25 Z" fill="#ff8fab" />
+            <rect x="8" y="34" width="32" height="3" rx="1.5" fill="#ffffff" />
+          </>
+        ) : id === 'sandals' ? (
+          <>
+            <rect x="8" y="32" width="32" height="5" rx="2.5" fill="#c99a5b" />
+            <path d="M16 32 L24 20 L32 32" fill="none" stroke="#a97a3d" strokeWidth="4" strokeLinecap="round" />
+          </>
+        ) : id === 'sport' ? (
+          <>
+            <path d="M8 32 V22 H16 L21 28 H33 Q40 30 40 35 H8 Z" fill="#e63946" />
+            <rect x="8" y="34" width="32" height="3" rx="1.5" fill="#ffffff" />
+          </>
+        ) : (
+          <>
+            <path d="M8 32 V22 H16 L21 28 H33 Q40 30 40 35 H8 Z" fill="#8b5e3c" />
+            <rect x="8" y="34" width="32" height="3" rx="1.5" fill="#6d4528" />
+          </>
+        )}
+      </svg>
+    );
+  }
   // pants
   return (
     <svg className="dressup-thumb" viewBox="0 0 48 48" aria-hidden="true">
-      {id === 'royal-kit' ? (
+      {id === 'none' ? (
+        <path
+          d="M13 10 H35 L36 38 H27 L24 22 L21 38 H12 Z"
+          fill="none"
+          stroke="#c9c2dd"
+          strokeWidth="2.5"
+          strokeDasharray="5 4"
+        />
+      ) : id === 'royal-kit' ? (
         <>
           <path d="M12 10 L36 10 L38 36 L27 36 L24 22 L21 36 L10 36Z" fill="#ffffff" stroke="#c9c2dd" strokeWidth="1.5" />
           <rect x="12" y="10" width="24" height="4" fill="#8e2a3c" />
@@ -303,20 +422,28 @@ function itemsForCharacter(tab: Tab, character: CharacterId): DressupItemDef[] {
 }
 
 /**
- * §74 "הדמות שלי" dress-up room: full-body bear preview + 5 Hebrew
- * tabs, every option card with an inline-SVG thumbnail (§74.2).
- * Fur, hat, accessory, shirt and pants save to karni.v1.bearOutfit.
+ * "הדמות שלי" 3D dressing room: two white cards on a purple tone —
+ * character preview with vertical category slots, 360° controls and save
+ * (right), category chips + item grid + save (left). All clothing is
+ * original and Hebrew-named; fur, hat, accessory, shirt, pants and shoes
+ * save to karni.v1.bearOutfit.
  */
 export default function DressUpPage() {
   useStoreVersion();
-  const [tab, setTab] = useState<Tab>('fur');
   const [draft, setDraft] = useState<BearOutfit>(() => getBearOutfit());
+  const [tab, setTab] = useState<Tab>(() => {
+    const saved = getBearOutfit();
+    return fitsCharacter('fur', saved.character ?? 'bear') ? 'fur' : 'shirt';
+  });
   const [rotation, setRotation] = useState(0);
   const [webglReady, setWebglReady] = useState<boolean | null>(null);
   const previewRef = useRef<DressUp3DPreviewHandle | null>(null);
   const stars = useMemo(() => getTotalStarsBothTracks(), []);
   const [saved, setSaved] = useState(false);
   const character: CharacterId = draft.character ?? 'bear';
+  const visibleTabs = TABS.filter((t) => fitsCharacter(t.id, character));
+  // Fur is hidden for human characters; never show an empty category grid.
+  const activeTab: Tab = visibleTabs.some((t) => t.id === tab) ? tab : 'shirt';
 
   const save = () => {
     setBearOutfit(draft);
@@ -331,7 +458,7 @@ export default function DressUpPage() {
 
   const selectCharacter = (id: CharacterId) => {
     setDraft((d) => ({ ...d, character: id }));
-    if (!fitsCharacter(tab, id)) setTab('shirt');
+    if (!fitsCharacter(activeTab, id)) setTab('shirt');
   };
 
   const rotate = (delta: number) => {
@@ -342,11 +469,25 @@ export default function DressUpPage() {
     }
   };
 
+  const fullTurn = () => {
+    if (previewRef.current) {
+      previewRef.current.spinFullTurn();
+    } else {
+      setRotation((r) => (((r + 360) % 360) + 360) % 360);
+    }
+  };
+
   return (
-    <div>
-      <h1 className="page-title">הדמות שלי</h1>
-      <p className="page-subtitle">חדר ההלבשה של הדובי</p>
-      <p>⭐ {stars}</p>
+    <div className="dressup-page">
+      <div className="dressup-head">
+        <div>
+          <h1 className="page-title">הדמות שלי</h1>
+          <p className="page-subtitle">חדר ההלבשה של הדובי</p>
+        </div>
+        <p className="dressup-stars-pill" aria-label="סך הכוכבים">
+          ⭐ <span>{stars}</span>
+        </p>
+      </div>
 
       {/* §65.1 character picker */}
       <div className="character-picker" role="group" aria-label="בחירת דמות">
@@ -366,61 +507,80 @@ export default function DressUpPage() {
 
       <div className="dressup-room">
         <section className="card dressup-preview" aria-label="תצוגה מקדימה של הדמות">
-          <div className="dressup-rotate-wrap" data-rotation={rotation}>
-            <DressUp3DPreview
-              ref={previewRef}
-              character={character}
-              outfit={draft}
-              onRotationChange={setRotation}
-              onWebglChange={setWebglReady}
-            />
-          </div>
-          {/* §66.6: rotation buttons are hidden when WebGL is unavailable. */}
-          {webglReady === true ? (
-            <div className="dressup-rotate-controls" aria-label="סיבוב הדמות">
-              <button
-                type="button"
-                className="chip-button"
-                aria-label="סובב שמאלה"
-                onClick={() => rotate(-45)}
-              >
-                ◀
-              </button>
-              <span aria-hidden="true">360°</span>
-              <button
-                type="button"
-                className="chip-button"
-                aria-label="סובב ימינה"
-                onClick={() => rotate(45)}
-              >
-                ▶
-              </button>
+          <div className="dressup-preview-body">
+            <div className="dressup-slots" aria-label="אזורי לבוש">
+              {visibleTabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`dressup-slot${activeTab === t.id ? ' active' : ''}`}
+                  aria-label={t.labelHe}
+                  aria-pressed={activeTab === t.id}
+                  onClick={() => setTab(t.id)}
+                >
+                  <SlotIcon tab={t.id} />
+                  <span>{t.labelHe}</span>
+                </button>
+              ))}
             </div>
-          ) : null}
-          <div className="dressup-slots" aria-label="אזורי לבוש">
-            {TABS.filter((t) => fitsCharacter(t.id, character)).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={`chip-button${tab === t.id ? ' active' : ''}`}
-                aria-label={t.labelHe}
-                onClick={() => setTab(t.id)}
-              >
-                {t.labelHe}
-              </button>
-            ))}
+
+            <div className="dressup-stage-column">
+              <div className="dressup-rotate-wrap" data-rotation={rotation}>
+                <DressUp3DPreview
+                  ref={previewRef}
+                  character={character}
+                  outfit={draft}
+                  onRotationChange={setRotation}
+                  onWebglChange={setWebglReady}
+                />
+              </div>
+              {/* §66.6: rotation buttons are hidden when WebGL is unavailable. */}
+              {webglReady === true ? (
+                <div className="dressup-rotate-controls" aria-label="סיבוב הדמות">
+                  <button
+                    type="button"
+                    className="chip-button dressup-rotate-btn"
+                    aria-label="סובב שמאלה"
+                    onClick={() => rotate(-45)}
+                  >
+                    ◀
+                  </button>
+                  <button
+                    type="button"
+                    className="dressup-360-btn"
+                    aria-label="סיבוב מלא 360°"
+                    onClick={fullTurn}
+                  >
+                    360°
+                  </button>
+                  <button
+                    type="button"
+                    className="chip-button dressup-rotate-btn"
+                    aria-label="סובב ימינה"
+                    onClick={() => rotate(45)}
+                  >
+                    ▶
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+          <div className="dressup-save-row dressup-save-row-preview">
+            <button type="button" className="button primary dressup-save-btn" onClick={save}>
+              שמור תלבושת
+            </button>
           </div>
         </section>
 
-        <section className="card" aria-label="בחירת מראה לדמות">
+        <section className="card dressup-items-panel" aria-label="בחירת מראה לדמות">
           <div className="dressup-tabs" role="tablist" aria-label="קטגוריות הלבשה">
-            {TABS.filter((t) => fitsCharacter(t.id, character)).map((t) => (
+            {visibleTabs.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 role="tab"
-                aria-selected={tab === t.id}
-                className={tab === t.id ? 'chip-button active' : 'chip-button'}
+                aria-selected={activeTab === t.id}
+                className={activeTab === t.id ? 'chip-button active' : 'chip-button'}
                 onClick={() => setTab(t.id)}
               >
                 {t.labelHe}
@@ -428,9 +588,9 @@ export default function DressUpPage() {
             ))}
           </div>
           <div className="dressup-items">
-            {itemsForCharacter(tab, character).map((item) => {
+            {itemsForCharacter(activeTab, character).map((item) => {
               const locked = stars < item.starCost;
-              const selected = draft[tab] === item.id;
+              const selected = draft[activeTab] === item.id;
               return (
                 <button
                   key={item.id}
@@ -439,9 +599,9 @@ export default function DressUpPage() {
                   disabled={locked}
                   aria-label={item.labelHe}
                   aria-pressed={selected}
-                  onClick={() => setField(tab, item.id)}
+                  onClick={() => setField(activeTab, item.id)}
                 >
-                  <Thumb tab={tab} id={item.id} />
+                  <Thumb tab={activeTab} id={item.id} />
                   <span>{item.labelHe}</span>
                   {locked ? (
                     <span className="dressup-lock-note">
@@ -452,13 +612,11 @@ export default function DressUpPage() {
               );
             })}
           </div>
-          <div className="chip-row" style={{ marginTop: 14 }}>
-            <button type="button" className="button primary" onClick={save}>
+          <div className="dressup-save-row">
+            <button type="button" className="button primary dressup-save-btn" onClick={save}>
               שמור תלבושת
             </button>
-            {saved ? (
-              <span role="status">✓ {he.settings.saved}</span>
-            ) : null}
+            {saved ? <span role="status">✓ {he.settings.saved}</span> : null}
           </div>
         </section>
       </div>

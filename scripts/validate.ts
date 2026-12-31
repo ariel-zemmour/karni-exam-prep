@@ -2744,6 +2744,7 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   for (const brand65 of [
     'nike', 'adidas', 'real madrid', 'barcelona', 'manchester united',
     'jeep', 'spotify', 'snapdragon', 'qatar airways', 'etihad',
+    'emirates', 'argentina',
   ]) {
     if (!blocked65.toLowerCase().includes(brand65)) {
       errors.push(`§65: blockedBrands.ts missing entry: ${brand65}`);
@@ -2767,6 +2768,50 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
   for (const m65 of dress65.matchAll(/labelHe: '([^']*)'/g)) {
     if (/[A-Za-z]/.test(m65[1] ?? '')) {
       errors.push(`§65: Latin letters in dress-up label: ${m65[1]}`);
+    }
+  }
+  // Every item has a Hebrew name, no brand in id/label, and every category has a
+  // none/remove option; model file and texture names are checked too.
+  const {
+    FUR_COLORS: fur65,
+    HATS: hats65,
+    ACCESSORIES: accessories65,
+    SHIRTS: shirts65,
+    PANTS: pants65,
+    SHOES: shoes65,
+  } = await import('../src/components/BearLayers');
+  const hebrew65 = /[\u0590-\u05FF]/;
+  for (const [name65, group65] of [
+    ['FUR_COLORS', fur65],
+    ['HATS', hats65],
+    ['ACCESSORIES', accessories65],
+    ['SHIRTS', shirts65],
+    ['PANTS', pants65],
+    ['SHOES', shoes65],
+  ] as const) {
+    if (!group65.some((item) => item.id === 'none')) {
+      errors.push(`§65: ${name65} is missing a none/remove option`);
+    }
+    for (const item of group65) {
+      if (!item.labelHe || !hebrew65.test(item.labelHe)) {
+        errors.push(`§65: item ${item.id} has no Hebrew name`);
+      }
+      if (/[A-Za-z]/.test(item.labelHe)) {
+        errors.push(`§65: Latin letters in item label: ${item.labelHe}`);
+      }
+      const brandHit = containsBlockedBrand(`${item.id} ${item.labelHe}`);
+      if (brandHit) {
+        errors.push(`§65: blocked brand "${brandHit}" in item ${item.id}`);
+      }
+    }
+  }
+  const modelsDir65 = join(process.cwd(), 'src', 'assets', 'models');
+  if (existsSync(modelsDir65)) {
+    for (const fname of readdirSync(modelsDir65)) {
+      const brandHit = containsBlockedBrand(fname);
+      if (brandHit) {
+        errors.push(`§65: blocked brand "${brandHit}" in model file name ${fname}`);
+      }
     }
   }
 }
@@ -2812,6 +2857,7 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
       errors.push(`§66: 3D preview imported outside the dress-up page: ${file}`);
     }
   }
+  const { containsBlockedBrand: containsBrand66 } = await import('../src/config/blockedBrands');
   const characterIds66 = ['bear', 'boy', 'girl', 'fox', 'robot'];
   const modelParts66: Record<string, Set<string>> = {};
   for (const id of characterIds66) {
@@ -2833,12 +2879,32 @@ for (const relative of ['src/lib/audit.ts', 'src/lib/solvers.ts', 'scripts/audit
     const jsonLen = buf.readUInt32LE(12);
     const gltf = JSON.parse(buf.toString('utf8', 20, 20 + jsonLen)) as {
       nodes?: { name?: string }[];
+      materials?: { name?: string }[];
+      meshes?: { name?: string }[];
+      textures?: { name?: string }[];
+      images?: { name?: string }[];
     };
     const names = new Set((gltf.nodes ?? []).map((n) => n.name ?? ''));
     modelParts66[id] = names;
-    for (const part of ['head', 'torso', 'legs', 'feet']) {
+    for (const part of ['head', 'torso', 'legs', 'feet', 'hat-anchor']) {
       if (!names.has(part)) {
         errors.push(`§66: model ${rel} is missing named part "${part}"`);
+      }
+    }
+    const gltfNames = [
+      rel,
+      ...(gltf.nodes ?? []),
+      ...(gltf.materials ?? []),
+      ...(gltf.meshes ?? []),
+      ...(gltf.textures ?? []),
+      ...(gltf.images ?? []),
+    ]
+      .map((entry) => (typeof entry === 'string' ? entry : entry.name ?? ''))
+      .filter(Boolean);
+    for (const gltfName of gltfNames) {
+      const brandHit = containsBrand66(gltfName);
+      if (brandHit) {
+        errors.push(`§66: blocked brand "${brandHit}" in model name ${gltfName}`);
       }
     }
   }

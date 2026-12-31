@@ -40,6 +40,7 @@ export const FUR_COLORS: FurDef[] = [
   { id: 'mint', labelHe: 'מנטה ירוקה', main: '#7fd1ae', dark: '#4fae87', light: '#d9f5e8', starCost: 30, part: 'head', fits: FUR_CHARACTERS },
   { id: 'coral', labelHe: 'ורוד אלמוג', main: '#f49ac1', dark: '#d96f9e', light: '#fde3ef', starCost: 50, part: 'head', fits: FUR_CHARACTERS },
   { id: 'slate', labelHe: 'אפור צפחה', main: '#8d99ae', dark: '#6b778f', light: '#dde3ec', starCost: 50, part: 'head', fits: FUR_CHARACTERS },
+  { id: 'none', labelHe: 'בלי צבע', main: '#a06a42', dark: '#8b5e3c', light: '#f3d9b8', starCost: 0, part: 'head', fits: FUR_CHARACTERS },
 ];
 
 export const HATS: DressupItemDef[] = [
@@ -82,6 +83,7 @@ export const SHIRTS: DressupItemDef[] = [
   { id: 'explorer', labelHe: 'אפוד חוקרים', starCost: 30, part: 'torso' },
   { id: 'tuxedo', labelHe: 'מקטורן חגיגי', starCost: 30, part: 'torso' },
   { id: 'tiedye', labelHe: 'חולצה צבעונית', starCost: 15, part: 'torso' },
+  { id: 'none', labelHe: 'בלי חולצה', starCost: 0, part: 'torso' },
 ];
 
 export const PANTS: DressupItemDef[] = [
@@ -95,6 +97,7 @@ export const PANTS: DressupItemDef[] = [
   { id: 'tuxedo', labelHe: 'מכנסיים חגיגיים', starCost: 30, part: 'legs' },
   { id: 'pajama', labelHe: 'מכנסי כוכבים', starCost: 15, part: 'legs' },
   { id: 'rainbow', labelHe: 'מכנסי קשת', starCost: 30, part: 'legs' },
+  { id: 'none', labelHe: 'בלי מכנסיים', starCost: 0, part: 'legs' },
 ];
 
 export function furOf(outfit: BearOutfit) {
@@ -108,6 +111,7 @@ export const SHOES: DressupItemDef[] = [
   { id: 'boots', labelHe: 'מגפיים', starCost: 5, part: 'feet' },
   { id: 'sneakers', labelHe: 'סניקרס צבעוניות', starCost: 15, part: 'feet' },
   { id: 'sandals', labelHe: 'סנדלים', starCost: 5, part: 'feet' },
+  { id: 'none', labelHe: 'בלי נעליים', starCost: 0, part: 'feet' },
 ];
 
 function ShoesLayer({ shoes }: { shoes: string }) {
@@ -140,6 +144,8 @@ function ShoesLayer({ shoes }: { shoes: string }) {
           <ellipse cx="124" cy="244" rx="16" ry="7" fill="#c99a5b" />
         </g>
       );
+    case 'none':
+      return null;
     case 'classic':
     default:
       return (
@@ -410,6 +416,8 @@ function ShirtLayer({ shirt }: { shirt: string }) {
           <circle cx="100" cy="186" r="9" fill="#7db8dd" opacity="0.85" />
         </g>
       );
+    case 'none':
+      return null;
     case 'classic':
     default:
       return (
@@ -498,6 +506,8 @@ function PantsLayer({ pants }: { pants: string }) {
           <rect x="64" y="224" width="72" height="7" fill="#7db8dd" />
         </g>
       );
+    case 'none':
+      return null;
     case 'classic':
     default:
       return (
